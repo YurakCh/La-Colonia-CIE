@@ -1,0 +1,21 @@
+route: "/danza-aerea"
+headingId: "faq-title"
+items:
+  - id: "disciplinas-danza-aerea"
+    requires:
+      - "aerial.disciplines"
+    q: "¿Qué disciplinas acrobáticas se imparten en la academia?"
+    a: "En La Colonia impartimos clases estructuradas de telas aereas y lira tradicional para todos los niveles de aprendizaje. Los entrenamientos permiten desarrollar fuerza funcional en el torso, flexibilidad articular y coordinacion espacial mediante progresiones seguras adaptadas a la condicion de cada persona interesada."
+  - id: "clase-prueba-aerea"
+    requires:
+      - "aerial.trialClass"
+    q: "¿Es posible tomar una clase de prueba antes de inscribirse?"
+    a: "Si es posible coordinar una clase de prueba para familiarizarte con las telas o la lira antes de iniciar el ciclo formativo mensual. Puedes agendar tu espacio escribiendo a nuestro WhatsApp oficial, donde te indicaremos la disponibilidad de cupos y las pautas para tu primera sesion en suspension."
+  - id: "indumentaria-danza-aerea"
+    q: "¿Qué ropa se recomienda llevar para la práctica en telas?"
+    a: "Se sugiere vestir ropa deportiva comoda y ajustada al cuerpo, como licras largas y camisetas que cubran torso y hombros para evitar roces con la tela. La actividad se realiza descalzo o con medias tecnicas, retirando anillos, relojes y cadenas para cuidar el material de suspension acrobatico."
+  - id: "tarifas-mensuales-aerea"
+    requires:
+      - "aerial.price"
+    q: "¿Cuánto cuesta la mensualidad de las clases de danza aérea?"
+    a: "Las opciones de mensualidad y planes por numero de sesiones semanales se cotizan de manera directa por nuestro canal de atencion al cliente. Te invitamos a comunicarte por WhatsApp para entregarte los valores actualizados y resolver cualquier duda tecnica sobre el inicio de tus clases en la colonia."

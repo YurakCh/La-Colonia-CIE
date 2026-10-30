@@ -1,0 +1,28 @@
+---
+export interface Props {
+  text: string;
+  title?: string;
+}
+
+const { text, title = 'Datos verificados de La Colonia' } = Astro.props;
+---
+<aside class="fact-block" aria-label={title}>
+  <p class="fact-block-text">{text}</p>
+</aside>
+
+<style>
+  .fact-block {
+    margin: var(--spacing-lg) 0;
+    padding: var(--spacing-md);
+    background-color: var(--bg-warm);
+    color: var(--text-on-light);
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-playful);
+  }
+
+  .fact-block-text {
+    margin: 0;
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import type { GearSafety } from '../data/types';
+import { allRenderable } from '../lib/facts';
+
+export interface Props {
+  gear: GearSafety;
+}
+
+const { gear } = Astro.props;
+const showGear = allRenderable(
+  gear.brands,
+  gear.lastRenewal,
+  gear.inspectionFrequency
+);
+
+const formattedRenewal =
+  showGear && gear.lastRenewal.value
+    ? new Intl.DateTimeFormat('es-EC', {
+        dateStyle: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(gear.lastRenewal.value))
+    : '';
+---
+{
+  showGear && (
+    <section
+      class="equipo-seguridad"
+      id="equipo-seguridad"
+      aria-labelledby="equipo-seguridad-title"
+    >
+      <h2 id="equipo-seguridad-title">Equipo y seguridad</h2>
+      <dl class="equipo-seguridad-list">
+        <div>
+          <dt>Marcas de equipo</dt>
+          <dd>{gear.brands.value?.join(', ')}</dd>
+        </div>
+        <div>
+          <dt>Última renovación de dotación</dt>
+          <dd>{formattedRenewal}</dd>
+        </div>
+        <div>
+          <dt>Frecuencia de inspección</dt>
+          <dd>{gear.inspectionFrequency.value}</dd>
+        </div>
+      </dl>
+    </section>
+  )
+}

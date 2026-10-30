@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SeoHead from '../components/SeoHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.astro';
+import FactBlock from '../components/FactBlock.astro';
+import NapBlock from '../components/NapBlock.astro';
+import Faq from '../components/Faq.astro';
+import { getEntry, render } from 'astro:content';
+import { business } from '../data/business';
+import { INTERNAL_LINKS } from '../data/links';
+import {
+  breadcrumbSchema,
+  localBusinessSchema,
+  faqSchema,
+  resolveFaq,
+} from '../lib/seo';
+
+const siteUrl = 'https://lacolonia.yurakchalen.com';
+const route = '/contacto';
+
+const page = await getEntry('pages', 'contacto');
+if (!page) {
+  throw new Error('Page entry not found for contacto');
+}
+const { Content } = await render(page);
+
+const faqEntry = await getEntry('faq', 'contacto');
+const resolvedFaq = faqEntry ? resolveFaq(faqEntry.data.items, business) : [];
+const internalLinks = INTERNAL_LINKS[route];
+
+const schemas = [
+  breadcrumbSchema(route, siteUrl),
+  localBusinessSchema(business, siteUrl),
+  faqSchema(resolvedFaq),
+];
+
+const canonicalUrl = `${siteUrl}${route}`;
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  canonicalUrl={canonicalUrl}
+>
+  <SeoHead slot="head" meta={page.data} schemas={schemas} siteUrl={siteUrl} />
+  <Header slot="header" currentPath={route} />
+
+  <Hero
+    h1={page.data.h1}
+    subtitle={page.data.description}
+    primaryCta={{ ctx: 'general', label: 'Escríbenos por WhatsApp' }}
+    secondaryCta={{ href: '/planes', label: 'Ver Planes' }}
+  />
+
+  <div class="page-content">
+    <FactBlock text={page.data.factBlock} />
+
+    <section class="page-intro" aria-labelledby="section-intro">
+      <Content />
+    </section>
+
+    <section class="contact-details" aria-label="Información de contacto y ubicación">
+      <h2>Ubicación y Canales Directos</h2>
+      <NapBlock nap={business.nap} hours={business.hours} />
+    </section>
+
+    <Faq items={resolvedFaq} headingId={faqEntry?.data.headingId} />
+
+    <nav class="internal-links" aria-label="Enlaces relacionados">
+      <h2>Explora más de La Colonia</h2>
+      <ul class="internal-links-list">
+        {
+          internalLinks.map((link) => (
+            <li>
+              <a href={link.to}>{link.anchor}</a>
+              <p>{link.context}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .page-content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--spacing-md);
+  }
+
+  .contact-details {
+    margin: var(--spacing-lg) 0;
+    padding: var(--spacing-md);
+    background-color: var(--bg-main);
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-playful);
+  }
+
+  .contact-details h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .internal-links {
+    margin: var(--spacing-xl) 0;
+    padding: var(--spacing-md);
+    background-color: var(--bg-main);
+    border-top: 3px solid var(--color-charcoal);
+  }
+
+  .internal-links h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .internal-links-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  .internal-links-list li {
+    padding: var(--spacing-sm);
+    border: 2px solid var(--color-charcoal);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--bg-warm);
+  }
+
+  .internal-links-list a {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--text-on-light);
+    text-decoration: underline;
+  }
+
+  .internal-links-list p {
+    margin: var(--spacing-xs) 0 0 0;
+    font-size: 0.875rem;
+  }
+</style>

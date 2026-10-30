@@ -1,0 +1,86 @@
+---
+import type { FaqItem } from '../lib/seo';
+
+export interface Props {
+  items: FaqItem[];
+  headingId?: string;
+  title?: string;
+}
+
+const {
+  items,
+  headingId = 'faq-title',
+  title = 'Preguntas frecuentes',
+} = Astro.props;
+---
+{
+  items.length > 0 && (
+    <section class="faq" aria-labelledby={headingId}>
+      <h2 id={headingId} class="faq-heading">
+        {title}
+      </h2>
+      <div class="faq-list">
+        {items.map((item) => (
+          <details class="faq-item" id={item.id}>
+            <summary class="faq-question">{item.q}</summary>
+            <div class="faq-answer">
+              <p>{item.a}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .faq {
+    margin: var(--spacing-xl) 0;
+  }
+
+  .faq-heading {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .faq-item {
+    background-color: var(--bg-main);
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-playful);
+    overflow: hidden;
+  }
+
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.125rem;
+    cursor: pointer;
+    color: var(--text-on-light);
+    background-color: var(--bg-main);
+  }
+
+  .faq-item[open] .faq-question {
+    background-color: var(--bg-energy);
+    color: var(--text-on-yellow);
+    border-bottom: 2px solid var(--color-charcoal);
+  }
+
+  .faq-answer {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .faq-answer p {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+export interface Props {
+  title?: string;
+  variant?: 'default' | 'dark' | 'yellow' | 'accent';
+  tag?: 'article' | 'div';
+  className?: string;
+}
+
+const {
+  title,
+  variant = 'default',
+  tag: Tag = 'article',
+  className = '',
+} = Astro.props;
+
+const classes = ['card', `card--${variant}`, className].filter(Boolean).join(' ');
+---
+<Tag class={classes}>
+  {title && <h3 class="card-title">{title}</h3>}
+  <div class="card-body">
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .card {
+    padding: var(--spacing-md);
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-playful);
+    background-color: var(--bg-main);
+    color: var(--text-on-light);
+  }
+
+  .card--dark {
+    background-color: var(--bg-dark);
+    color: var(--text-on-dark);
+  }
+
+  .card--dark .card-title {
+    color: var(--color-yellow);
+  }
+
+  .card--yellow {
+    background-color: var(--bg-energy);
+    color: var(--text-on-yellow);
+  }
+
+  .card--accent {
+    background-color: var(--color-orange);
+    color: var(--color-charcoal);
+  }
+
+  .card-title {
+    margin: 0 0 var(--spacing-xs) 0;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+  }
+</style>

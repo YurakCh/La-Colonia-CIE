@@ -1,0 +1,21 @@
+route: "/contacto"
+headingId: "faq-title"
+items:
+  - id: "como-llegar-gimnasio"
+    requires:
+      - "nap.landmark"
+    q: "¿Cuál es la mejor referencia para llegar a La Colonia?"
+    a: "Nos ubicamos en la Av. República N35-231 y Francisco Hernández en Quito, exactamente frente a Plaza de las Américas. Es un sector accesible tanto en transporte publico como en automovil particular, contando con opciones de parqueo en los alrededores para facilitar tu llegada al centro de escalada."
+  - id: "atencion-whatsapp-oficial"
+    requires:
+      - "nap.whatsappE164"
+    q: "¿Cómo puedo contactar al equipo para resolver dudas rápidas?"
+    a: "Puedes escribirnos directamente a nuestro WhatsApp oficial al numero +593 99 920 1024 para consultar sobre cursos, horarios o disponibilidad de cupos. Respondemos con prontitud para orientarte sobre la mejor alternativa de entrenamiento y acompanarte en tu proceso de ingreso a la comunidad de la colonia."
+  - id: "requisitos-ingreso-primera-vez"
+    q: "¿Qué implementos debo llevar en mi primera jornada de escalada?"
+    a: "Para tu primer dia de entrenamiento solo requieres acudir con ropa deportiva comoda y una botella de agua para hidratarte. En recepcion te orientaremos sobre el calzado y equipo disponible para que disfrutes de tu sesion en el muro con total tranquilidad y respaldo tecnico desde el primer momento."
+  - id: "coordenadas-mapa-digital"
+    requires:
+      - "nap.geo"
+    q: "¿Cómo ubicar la posición exacta del centro en mapas digitales?"
+    a: "Puedes solicitar el enlace de ubicacion georreferenciada directamente a traves de nuestro canal de WhatsApp para abrirlo en tu aplicacion de navegacion favorita. Tambien puedes buscar La Colonia Centro Integral de Escalada frente a Plaza de las Americas para obtener la ruta mas rapida desde tu punto de partida."

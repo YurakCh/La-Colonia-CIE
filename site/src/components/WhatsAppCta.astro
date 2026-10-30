@@ -1,0 +1,71 @@
+---
+import { buildWhatsAppLink, type WaContext } from '../lib/whatsapp';
+
+export interface Props {
+  ctx: WaContext;
+  label: string;
+  variant?: 'primary' | 'secondary' | 'fab';
+  detail?: string;
+  className?: string;
+}
+
+const { ctx, label, variant = 'primary', detail, className = '' } = Astro.props;
+const href = buildWhatsAppLink(ctx, detail);
+const classes = ['wa-cta', `wa-cta--${variant}`, className].filter(Boolean).join(' ');
+---
+<a
+  href={href}
+  class={classes}
+  target="_blank"
+  rel="noopener"
+  aria-label={`${label} (abre WhatsApp)`}
+>
+  <span class="wa-cta-label">{label}</span>
+</a>
+
+<style>
+  .wa-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    color: var(--color-charcoal);
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-playful);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .wa-cta:hover {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .wa-cta--primary {
+    background-color: var(--color-orange);
+    color: var(--color-charcoal);
+  }
+
+  .wa-cta--secondary {
+    background-color: var(--color-yellow);
+    color: var(--text-on-yellow);
+  }
+
+  .wa-cta--fab {
+    position: fixed;
+    right: var(--spacing-md);
+    bottom: var(--spacing-md);
+    z-index: 900;
+    background-color: var(--color-yellow);
+    color: var(--text-on-yellow);
+    border-radius: var(--border-radius-lg);
+    padding: 0.75rem 1.25rem;
+  }
+</style>

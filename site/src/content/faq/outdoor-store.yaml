@@ -1,0 +1,19 @@
+route: "/outdoor-store"
+headingId: "faq-title"
+items:
+  - id: "productos-disponibles-tienda"
+    requires:
+      - "store.categories"
+    q: "¿Qué tipo de equipamiento de montaña se vende en el local?"
+    a: "En nuestra tienda disponemos de pies de gato para diversas hormas, arneses de escalada deportiva, magnesio en polvo y cuerdas con mosquetones. Contamos con elementos seleccionados para satisfacer las exigencias tecnicas de deportistas que entrenan en sala o realizan expediciones en roca natural en Ecuador."
+  - id: "asesoria-talla-pies-gato"
+    q: "¿Ofrecen asesoría para elegir la talla de pies de gato?"
+    a: "Nuestro personal brinda acompanamiento personalizado para orientarte en la seleccion del calzado segun el tipo de pie y el nivel de precision buscado. Probar diferentes modelos te ayudara a encontrar el equilibrio optimo entre ajuste y comodidad para tus ascensos en roca o en muros artificiales."
+  - id: "accesorios-adicionales-tienda"
+    q: "¿Se pueden comprar accesorios como esparadrapo o cepillos?"
+    a: "En la tienda encontraras esparadrapo para proteccion de tendones, cepillos para limpieza de presas, bolsas de magnesio y cintas de aseguramiento. Estos implementos basicos resultan indispensables para mantener el rendimiento y proteger las manos durante largas sesiones de entrenamiento en boulder o rutas de resistencia continua."
+  - id: "marcas-distribuidas-tienda"
+    requires:
+      - "store.brands"
+    q: "¿Cuáles son las marcas oficiales distribuidas en la tienda?"
+    a: "El inventario de marcas tecnicas y disponibilidad de nuevos lotes de material de montana se actualiza periodicamente en nuestras vitrinas. Puedes consultar por WhatsApp sobre productos especificos o visitarnos frente a Plaza de las Americas para revisar en persona nuestro catalogo de accesorios y calzado de escalada."

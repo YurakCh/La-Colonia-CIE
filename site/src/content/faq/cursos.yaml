@@ -1,0 +1,23 @@
+route: "/cursos"
+headingId: "faq-title"
+items:
+  - id: "edades-cursos-escalada"
+    requires:
+      - "courses.ninos.ageRange"
+    q: "¿Desde qué edad pueden participar los niños en las clases?"
+    a: "Los programas infantiles y juveniles aceptan participantes desde los 5 hasta los 15 anos de edad en grupos organizados. Para deportistas desde los 16 anos en adelante disponemos de cursos de adultos con orientacion tecnica personalizada, cubriendo fundamentos de seguridad y maniobras de ascenso progresivo en roca y muro."
+  - id: "equipo-incluido-cursos"
+    requires:
+      - "courses.ninos.includes"
+    q: "¿Qué equipo de escalada está incluido en la inscripción?"
+    a: "La inscripcion en nuestros cursos regulares incluye todo el equipo necesario certificado de marca Petzl como arnes, pies de gato y casco. Los instructores verifican el ajuste correcto de cada elemento antes de iniciar las practicas para respaldar la ejecucion de ejercicios tecnicos bajo normas de seguridad."
+  - id: "salidas-roca-natural"
+    requires:
+      - "courses.adultos.outdoorRule"
+    q: "¿Los cursos incluyen salidas prácticas a roca natural?"
+    a: "Los cursos de escalada mensuales integran salidas formativas a escenarios de roca natural en los alrededores de la ciudad. Estas jornadas practicas guiadas por entrenadores permiten transferir el aprendizaje del gimnasio a paredes de montana reales, fortaleciendo la tecnica de adherencia, lectura de ruta y confianza grupal."
+  - id: "acceso-libre-ninos"
+    requires:
+      - "courses.ninos.openAccess"
+    q: "¿El curso de niños cuenta con acceso libre fuera de horario?"
+    a: "Las condiciones de acceso libre fuera de las horas asignadas para los alumnos del curso infantil se gestionan segun la modalidad de inscripcion vigente. Recomendamos consultar directamente a traves de WhatsApp para conocer los horarios supervisados adicionales y las politicas de acompanamiento familiar aplicables en la sala deportiva."

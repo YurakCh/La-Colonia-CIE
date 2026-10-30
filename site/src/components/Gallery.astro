@@ -1,0 +1,62 @@
+---
+export interface GalleryImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface Props {
+  images?: GalleryImage[];
+  title?: string;
+}
+
+const { images = [], title = 'Galería de instalaciones' } = Astro.props;
+---
+{
+  images.length > 0 && (
+    <section class="gallery" aria-label={title}>
+      <div class="gallery-grid">
+        {images.map((img) => (
+          <figure class="gallery-item">
+            <img
+              src={img.src}
+              alt={img.alt}
+              width={img.width}
+              height={img.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .gallery {
+    margin: var(--spacing-lg) 0;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  .gallery-item {
+    margin: 0;
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-playful);
+  }
+
+  .gallery-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+</style>

@@ -1,0 +1,258 @@
+{
+  "generatedFrom": "src/data/business.ts",
+  "unknownPaths": [
+    "aerial.minAge",
+    "aerial.price",
+    "aerial.schedule",
+    "courses.ninos.openAccess",
+    "courses.vacacional.ageRange",
+    "courses.vacacional.classesPerMonth",
+    "courses.vacacional.includes",
+    "courses.vacacional.openAccess",
+    "courses.vacacional.outdoorRule",
+    "dayPass.includes",
+    "dayPass.price",
+    "features.outdoorWall",
+    "features.restaurant",
+    "features.ropeWallHeightM",
+    "features.slackline",
+    "firstVisit.conditions",
+    "firstVisit.description",
+    "firstVisit.price",
+    "gear.brands",
+    "gear.inspectionFrequency",
+    "gear.lastRenewal",
+    "mobileWall.footprintM",
+    "mobileWall.heightM",
+    "mobileWall.includesInstructors",
+    "mobileWall.insurance",
+    "mobileWall.invoice",
+    "mobileWall.lanes",
+    "mobileWall.peoplePerHour",
+    "mobileWall.priceFrom",
+    "nap.geo",
+    "promos.jueves-chicas.conditions",
+    "promos.jueves-chicas.description",
+    "promos.jueves-chicas.price",
+    "promos.lunes-2x1.conditions",
+    "promos.lunes-2x1.description",
+    "promos.lunes-2x1.price",
+    "promos.paquete-familiar.conditions",
+    "promos.paquete-familiar.description",
+    "promos.paquete-familiar.price",
+    "promos.viernes-escalada.conditions",
+    "promos.viernes-escalada.description",
+    "promos.viernes-escalada.price",
+    "store.brands",
+    "store.shipping",
+    "store.sizeTrial"
+  ],
+  "pendingPaths": [
+    "courses.adultos.price",
+    "courses.ninos.price",
+    "courses.vacacional.price",
+    "hours"
+  ],
+  "entries": [
+    {
+      "path": "aerial.minAge",
+      "status": "unknown"
+    },
+    {
+      "path": "aerial.price",
+      "status": "unknown"
+    },
+    {
+      "path": "aerial.schedule",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.adultos.price",
+      "status": "pending",
+      "source": "SDD §3.2 social media"
+    },
+    {
+      "path": "courses.ninos.openAccess",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.ninos.price",
+      "status": "pending",
+      "source": "SDD §3.2 social media"
+    },
+    {
+      "path": "courses.vacacional.ageRange",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.vacacional.classesPerMonth",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.vacacional.includes",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.vacacional.openAccess",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.vacacional.outdoorRule",
+      "status": "unknown"
+    },
+    {
+      "path": "courses.vacacional.price",
+      "status": "pending",
+      "source": "SDD §3.2 social media"
+    },
+    {
+      "path": "dayPass.includes",
+      "status": "unknown"
+    },
+    {
+      "path": "dayPass.price",
+      "status": "unknown"
+    },
+    {
+      "path": "features.outdoorWall",
+      "status": "unknown"
+    },
+    {
+      "path": "features.restaurant",
+      "status": "unknown"
+    },
+    {
+      "path": "features.ropeWallHeightM",
+      "status": "unknown"
+    },
+    {
+      "path": "features.slackline",
+      "status": "unknown"
+    },
+    {
+      "path": "firstVisit.conditions",
+      "status": "unknown"
+    },
+    {
+      "path": "firstVisit.description",
+      "status": "unknown"
+    },
+    {
+      "path": "firstVisit.price",
+      "status": "unknown"
+    },
+    {
+      "path": "gear.brands",
+      "status": "unknown"
+    },
+    {
+      "path": "gear.inspectionFrequency",
+      "status": "unknown"
+    },
+    {
+      "path": "gear.lastRenewal",
+      "status": "unknown"
+    },
+    {
+      "path": "hours",
+      "status": "pending",
+      "source": "OD-05"
+    },
+    {
+      "path": "mobileWall.footprintM",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.heightM",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.includesInstructors",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.insurance",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.invoice",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.lanes",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.peoplePerHour",
+      "status": "unknown"
+    },
+    {
+      "path": "mobileWall.priceFrom",
+      "status": "unknown"
+    },
+    {
+      "path": "nap.geo",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.jueves-chicas.conditions",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.jueves-chicas.description",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.jueves-chicas.price",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.lunes-2x1.conditions",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.lunes-2x1.description",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.lunes-2x1.price",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.paquete-familiar.conditions",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.paquete-familiar.description",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.paquete-familiar.price",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.viernes-escalada.conditions",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.viernes-escalada.description",
+      "status": "unknown"
+    },
+    {
+      "path": "promos.viernes-escalada.price",
+      "status": "unknown"
+    },
+    {
+      "path": "store.brands",
+      "status": "unknown"
+    },
+    {
+      "path": "store.shipping",
+      "status": "unknown"
+    },
+    {
+      "path": "store.sizeTrial",
+      "status": "unknown"
+    }
+  ]
+}

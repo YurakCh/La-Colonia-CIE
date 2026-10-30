@@ -1,0 +1,52 @@
+name: CI Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          cd site
+          npm ci
+
+      - name: Static Typecheck
+        run: |
+          cd site
+          npx tsc --noEmit
+
+      - name: Astro Diagnostics
+        run: |
+          cd site
+          npx astro check
+
+      - name: Vitest Comprehensive Test Suite
+        run: |
+          cd site
+          npx vitest run
+
+      - name: Production Static Build
+        run: |
+          cd site
+          npm run build
+
+      - name: QA Automated Gate Verification
+        run: |
+          cd site
+          npx vitest run tests/p6-qa-gates.test.ts

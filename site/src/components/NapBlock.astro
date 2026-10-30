@@ -1,0 +1,119 @@
+---
+import type { Business, DayCode, Nap } from '../data/types';
+import { isRenderable } from '../lib/facts';
+
+export interface Props {
+  nap: Nap;
+  hours: Business['hours'];
+}
+
+const { nap, hours } = Astro.props;
+
+const dayLabels: Record<DayCode, string> = {
+  Mo: 'Lunes',
+  Tu: 'Martes',
+  We: 'Miércoles',
+  Th: 'Jueves',
+  Fr: 'Viernes',
+  Sa: 'Sábado',
+  Su: 'Domingo',
+};
+
+function formatDayGroup(days: DayCode[]): string {
+  if (days.length === 0) return '';
+  if (days.length === 1) return dayLabels[days[0]];
+  return `${dayLabels[days[0]]} a ${dayLabels[days[days.length - 1]]}`;
+}
+---
+<address class="nap-block">
+  {
+    isRenderable(nap.legalName) && (
+      <strong class="nap-name">{nap.legalName.value}</strong>
+    )
+  }
+
+  {
+    isRenderable(nap.streetAddress) && (
+      <p class="nap-address">
+        <span>{nap.streetAddress.value}</span>
+        {isRenderable(nap.landmark) && <span>, {nap.landmark.value}</span>}
+        {isRenderable(nap.locality) && <span> — {nap.locality.value}</span>}
+      </p>
+    )
+  }
+
+  {
+    isRenderable(nap.phoneE164) && (
+      <p class="nap-phone">
+        Teléfono / WhatsApp:{' '}
+        <a href={`tel:${nap.phoneE164.value}`} class="nap-phone-link">
+          {nap.phoneE164.value}
+        </a>
+      </p>
+    )
+  }
+
+  {
+    isRenderable(hours) && (
+      <div class="nap-hours">
+        <p class="nap-hours-heading">
+          Horarios de atención
+          {hours.status === 'pending' && (
+            <span class="nap-pending-badge"> (Horario pendiente de confirmación)</span>
+          )}
+        </p>
+        <ul class="nap-hours-list">
+          {hours.value.map((slot) => (
+            <li>
+              {formatDayGroup(slot.days)}: {slot.opens} – {slot.closes}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</address>
+
+<style>
+  .nap-block {
+    font-style: normal;
+    line-height: 1.6;
+  }
+
+  .nap-name {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .nap-address,
+  .nap-phone {
+    margin: 0 0 var(--spacing-xs) 0;
+  }
+
+  .nap-phone-link {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .nap-hours-heading {
+    font-weight: 700;
+    margin: var(--spacing-sm) 0 var(--spacing-xs) 0;
+  }
+
+  .nap-pending-badge {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-yellow);
+    background-color: var(--color-charcoal);
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--border-radius-sm);
+  }
+
+  .nap-hours-list {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+</style>

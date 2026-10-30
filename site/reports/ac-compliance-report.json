@@ -1,0 +1,135 @@
+{
+  "timestamp": "2026-10-30T10:21:37.794Z",
+  "project": "La Colonia — Centro Integral de Escalada",
+  "generator": "site/scripts/qa/run-ac-gates.ts",
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "allPassed": true
+  },
+  "criteria": {
+    "AC-01": {
+      "id": "AC-01",
+      "description": "Repo at release candidate; dist/ contains 8 HTML routes + robots.txt, llms.txt, sitemap-index.xml",
+      "status": "PASS",
+      "details": "All static routes and crawl assets verified in dist/"
+    },
+    "AC-02": {
+      "id": "AC-02",
+      "description": "Zero banned vocabulary words in dist/ and src/",
+      "status": "PASS",
+      "matchesCount": 0,
+      "details": "0 banned terms detected"
+    },
+    "AC-03": {
+      "id": "AC-03",
+      "description": "Ecuadorian Spanish only (lang=\"es-EC\"), zero English sections",
+      "status": "PASS",
+      "details": "All routes enforce lang=\"es-EC\""
+    },
+    "AC-04": {
+      "id": "AC-04",
+      "description": "Mobile, semantic and accessibility design invariants verified",
+      "status": "PASS",
+      "details": "Images have width, height and descriptive alt text"
+    },
+    "AC-05": {
+      "id": "AC-05",
+      "description": "JSON-LD valid syntax and confirmed fact traceability",
+      "status": "PASS",
+      "details": "All JSON-LD schemas parsed with zero syntax errors"
+    },
+    "AC-06": {
+      "id": "AC-06",
+      "description": "No openingHoursSpecification while hours status is pending",
+      "status": "PASS",
+      "details": "Pending hours filtered from structured data"
+    },
+    "AC-07": {
+      "id": "AC-07",
+      "description": "Equipo y seguridad absent from /espacios when gear facts unknown",
+      "status": "PASS",
+      "details": "Conditional safety gate omitted unconfirmed gear block cleanly"
+    },
+    "AC-08": {
+      "id": "AC-08",
+      "description": "Safety block conditional rendering protocol implemented",
+      "status": "PASS",
+      "details": "EquipoSeguridad component gates facts via allRenderable check"
+    },
+    "AC-09": {
+      "id": "AC-09",
+      "description": "Day pass price unknown; no price text or offer schema emitted",
+      "status": "PASS",
+      "details": "Price table and offer catalog safely filter unknown prices"
+    },
+    "AC-10": {
+      "id": "AC-10",
+      "description": "Official WhatsApp deep links; zero deprecated phone numbers",
+      "status": "PASS",
+      "matchesCount": 0,
+      "details": "Legacy phone perimeter fully clean; official WhatsApp active"
+    },
+    "AC-11": {
+      "id": "AC-11",
+      "description": "NAP: Av. República N35-231 y Francisco Hernández and Plaza de las Américas verified",
+      "status": "PASS",
+      "details": "Canonical address rendered on all page landmarks"
+    },
+    "AC-12": {
+      "id": "AC-12",
+      "description": "robots.txt contains AI crawler agents, Allow: / and Sitemap",
+      "status": "PASS",
+      "details": "robots.txt verified with all required user-agents"
+    },
+    "AC-13": {
+      "id": "AC-13",
+      "description": "llms.txt lists 8 page URLs with zero pending schedule or price leaks",
+      "status": "PASS",
+      "details": "llms.txt contains clean GEO summary without pending leaks"
+    },
+    "AC-14": {
+      "id": "AC-14",
+      "description": "Single h1 per page, meta description 120-160 chars, canonical present",
+      "status": "PASS",
+      "details": "Single h1 and canonical links verified across all 8 routes"
+    },
+    "AC-15": {
+      "id": "AC-15",
+      "description": "FAQ items in JSON-LD match rendered summary questions 1:1",
+      "status": "PASS",
+      "details": "Synchronized FAQ schema and HTML details rendering"
+    },
+    "AC-16": {
+      "id": "AC-16",
+      "description": "Internal linking matrix compliant; zero broken internal links",
+      "status": "PASS",
+      "details": "Internal link graph verified without broken links or generic anchors"
+    },
+    "AC-17": {
+      "id": "AC-17",
+      "description": "Brand docs Git protection via .gitignore and clean git index",
+      "status": "PASS",
+      "details": "Brand-docs-do-not-upload-anywhere/ excluded from repository tracking"
+    },
+    "AC-18": {
+      "id": "AC-18",
+      "description": "Accessible landmarks and skip-link target #contenido",
+      "status": "PASS",
+      "details": "Skip-link and WCAG landmarks verified across all routes"
+    },
+    "AC-19": {
+      "id": "AC-19",
+      "description": "Minimal client script payload (< 2KB non-LD scripts)",
+      "status": "PASS",
+      "details": "Static output free from client framework runtime bloat"
+    },
+    "AC-20": {
+      "id": "AC-20",
+      "description": "Standard climbing terminology present across domains",
+      "status": "PASS",
+      "details": "Verified usage of cuerda, magnesio, boulder, autoaseguro, pies de gato"
+    }
+  }
+}

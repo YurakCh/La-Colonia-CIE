@@ -7,8 +7,11 @@ Brand-docs-do-not-upload-anywhere/
 **/*do-not-upload*/
 **/*do not upload*/
 
-# Dependencias y caché de Cloudflare
+# Dependencias y cache de Cloudflare / Astro (site/)
 node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
 .wrangler/
 .dev.vars
 *.log

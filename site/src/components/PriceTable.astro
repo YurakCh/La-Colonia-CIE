@@ -1,0 +1,162 @@
+---
+import type { Offer } from '../data/types';
+import { isRenderable } from '../lib/facts';
+import WhatsAppCta from './WhatsAppCta.astro';
+
+export interface Props {
+  rows: Offer[];
+  caption: string;
+}
+
+const { rows, caption } = Astro.props;
+const renderableRows = rows.filter((row) => isRenderable(row.price));
+---
+{
+  renderableRows.length > 0 && (
+    <div class="price-table-wrapper">
+      <table class="price-table">
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Plan</th>
+            <th scope="col">Detalle</th>
+            <th scope="col">Precio</th>
+            <th scope="col">Reserva</th>
+          </tr>
+        </thead>
+        <tbody>
+          {renderableRows.map((row) => (
+            <tr>
+              <td>
+                <strong>{row.name}</strong>
+              </td>
+              <td>
+                {isRenderable(row.description) ? row.description.value : 'Consulta condiciones'}
+                {isRenderable(row.conditions) && (
+                  <small class="price-conditions"> ({row.conditions.value})</small>
+                )}
+              </td>
+              <td>
+                {isRenderable(row.price) && (
+                  <span>
+                    ${row.price.value.amount} {row.price.value.currency}
+                    {row.price.value.unit ? ` / ${row.price.value.unit}` : ''}
+                  </span>
+                )}
+                {row.price.status === 'pending' && (
+                  <small class="price-pending-note"> (pendiente de confirmación)</small>
+                )}
+              </td>
+              <td>
+                <WhatsAppCta
+                  ctx="pase"
+                  label={`Consultar ${row.name}`}
+                  detail={row.name}
+                  variant="secondary"
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <dl class="price-cards-mobile" aria-label={caption}>
+        {renderableRows.map((row) => (
+          <div class="price-card-item">
+            <dt>{row.name}</dt>
+            <dd>
+              {isRenderable(row.description) && <p>{row.description.value}</p>}
+              {isRenderable(row.price) && (
+                <p class="price-mobile-amount">
+                  ${row.price.value.amount} {row.price.value.currency}
+                  {row.price.value.unit ? ` / ${row.price.value.unit}` : ''}
+                  {row.price.status === 'pending' && (
+                    <span> (pendiente de confirmación)</span>
+                  )}
+                </p>
+              )}
+              <WhatsAppCta
+                ctx="pase"
+                label={`Consultar ${row.name}`}
+                detail={row.name}
+                variant="secondary"
+              />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+<style>
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 3px solid var(--color-charcoal);
+    background-color: var(--bg-main);
+    box-shadow: var(--shadow-playful);
+  }
+
+  .price-table caption {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: left;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .price-table th,
+  .price-table td {
+    padding: var(--spacing-sm);
+    border: 2px solid var(--color-charcoal);
+    text-align: left;
+  }
+
+  .price-table thead th {
+    background-color: var(--bg-energy);
+    color: var(--text-on-yellow);
+    font-family: var(--font-heading);
+  }
+
+  .price-pending-note {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .price-cards-mobile {
+    display: none;
+  }
+
+  @media (max-width: 680px) {
+    .price-table {
+      display: none;
+    }
+
+    .price-cards-mobile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+      margin: 0;
+    }
+
+    .price-card-item {
+      padding: var(--spacing-sm);
+      border: 3px solid var(--color-charcoal);
+      border-radius: var(--border-radius-md);
+      background-color: var(--bg-main);
+      box-shadow: var(--shadow-playful);
+    }
+
+    .price-card-item dt {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .price-card-item dd {
+      margin: var(--spacing-xs) 0 0 0;
+    }
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import type { WaContext } from '../lib/whatsapp';
+import WhatsAppCta from './WhatsAppCta.astro';
+
+export interface Props {
+  h1: string;
+  subtitle?: string;
+  primaryCta?: {
+    ctx: WaContext;
+    label: string;
+    detail?: string;
+  };
+  secondaryCta?: {
+    href: string;
+    label: string;
+  };
+}
+
+const { h1, subtitle, primaryCta, secondaryCta } = Astro.props;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-content">
+    <h1 id="hero-title" class="hero-heading">
+      {h1}
+    </h1>
+    {subtitle && <p class="hero-subtitle">{subtitle}</p>}
+    {
+      (primaryCta || secondaryCta) && (
+        <div class="hero-actions">
+          {primaryCta && (
+            <WhatsAppCta
+              ctx={primaryCta.ctx}
+              label={primaryCta.label}
+              detail={primaryCta.detail}
+              variant="primary"
+            />
+          )}
+          {secondaryCta && (
+            <a href={secondaryCta.href} class="hero-secondary-link">
+              {secondaryCta.label}
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: var(--spacing-xl) var(--spacing-md);
+    background-color: var(--bg-energy);
+    color: var(--text-on-yellow);
+    border-bottom: 3px solid var(--color-charcoal);
+  }
+
+  .hero-content {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .hero-heading {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    margin: 0 0 var(--spacing-sm) 0;
+    color: var(--text-on-yellow);
+  }
+
+  .hero-subtitle {
+    font-size: 1.15rem;
+    margin: 0 0 var(--spacing-md) 0;
+    max-width: 68ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .hero-secondary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--text-on-light);
+    background-color: var(--bg-main);
+    border: 3px solid var(--color-charcoal);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-playful);
+    text-decoration: none;
+  }
+</style>

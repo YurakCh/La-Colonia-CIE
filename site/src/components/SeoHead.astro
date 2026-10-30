@@ -1,0 +1,35 @@
+---
+import type { JsonLd, PageMeta } from '../lib/seo';
+
+export interface Props {
+  meta: PageMeta;
+  schemas: Array<JsonLd | null | undefined>;
+  siteUrl?: string;
+}
+
+const { meta, schemas, siteUrl } = Astro.props;
+const baseUrl = (siteUrl ?? Astro.site?.toString() ?? 'https://lacolonia.yurakchalen.com').replace(
+  /\/+$/,
+  ''
+);
+const pageUrl = `${baseUrl}${meta.route === '/' ? '/' : meta.route}`;
+const ogImageUrl = meta.ogImage.startsWith('http')
+  ? meta.ogImage
+  : `${baseUrl}${meta.ogImage.startsWith('/') ? '' : '/'}${meta.ogImage}`;
+const validSchemas = schemas.filter((schema): schema is JsonLd => Boolean(schema));
+---
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_EC" />
+<meta property="og:title" content={meta.title} />
+<meta property="og:description" content={meta.description} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={meta.title} />
+<meta name="twitter:description" content={meta.description} />
+<meta name="twitter:image" content={ogImageUrl} />
+{
+  validSchemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))
+}

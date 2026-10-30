@@ -1,0 +1,21 @@
+route: "/"
+headingId: "faq-title"
+items:
+  - id: "primera-visita-requisitos"
+    q: "¿Necesito experiencia previa para escalar en La Colonia?"
+    a: "No necesitas experiencia previa para comenzar a escalar en La Colonia. Nuestras instalaciones cuentan con rutas disenadas para personas que escalan por primera vez, acompanadas de instructores y sistemas de autoaseguro que facilitan una practica accesible y divertida desde tu primera sesion en el gimnasio."
+  - id: "como-reservar-visita"
+    requires:
+      - "nap.phoneE164"
+    q: "¿Cómo puedo reservar mi clase o visita en el centro?"
+    a: "Puedes reservar tu visita directamente comunicandote con nuestro equipo a traves de WhatsApp al numero oficial +593 99 920 1024. Te brindaremos la informacion sobre cupos disponibles, recomendaciones para asistir con ropa comoda y las indicaciones para registrar tu participacion sin complicaciones previas."
+  - id: "modalidades-disponibles"
+    requires:
+      - "features.boulder"
+    q: "¿Qué modalidades de escalada se pueden practicar en el gimnasio?"
+    a: "En nuestras instalaciones puedes practicar escalada deportiva en muro con cuerda, circuitos en zona de boulder y ascenso autonomo con lineas de autoaseguro. Esta variedad de areas permite a escaladores novatos y avanzados entrenar potencia, resistencia y coordinacion motriz en un solo lugar deportivo."
+  - id: "altura-muro-cuerda"
+    requires:
+      - "features.ropeWallHeightM"
+    q: "¿Cuál es la altura exacta del muro de cuerda de La Colonia?"
+    a: "La especificacion tecnica sobre la altura maxima de nuestro muro principal con cuerda se proporciona de forma directa por nuestros canales de atencion. Invitamos a la comunidad a visitarnos frente a Plaza de las Americas para conocer en persona la dimension de las rutas y entrenar con nosotros."

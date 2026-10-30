@@ -1,0 +1,21 @@
+route: "/planes"
+headingId: "faq-title"
+items:
+  - id: "que-incluye-pase-diario"
+    q: "¿Qué incluye el pase diario para entrenar en La Colonia?"
+    a: "El pase diario otorga acceso completo a nuestras instalaciones para entrenar durante toda la jornada en las areas de boulder, muros con cuerda y sectores de autoaseguro. Es la alternativa perfecta para personas que desean practicar escalada deportiva a su propio ritmo sin compromisos de permanencia mensual."
+  - id: "metodos-pago-inscripcion"
+    requires:
+      - "nap.whatsappE164"
+    q: "¿Cuáles son los medios de pago aceptados para los planes?"
+    a: "Aceptamos transferencias bancarias directas y pagos presenciales coordinados con nuestro equipo de recepcion. Para formalizar la compra de un pase o matricula de curso, solo debes remitir el comprobante por WhatsApp al numero oficial +593 99 920 1024 para confirmar inmediatamente tu reserva en el sistema del centro."
+  - id: "beneficios-mensualidad-adultos"
+    requires:
+      - "courses.adultos.openAccess"
+    q: "¿Qué beneficios incluye la mensualidad del curso de adultos?"
+    a: "La mensualidad de adultos incluye entre ocho y doce sesiones tecnicas guiadas, equipo certificado Petzl y una salida formativa a roca natural. Ademas, otorga acceso libre a las instalaciones de escalada durante todo el mes fuera de tus horarios regulares de clase para entrenar de forma continua."
+  - id: "precio-actual-pase-diario"
+    requires:
+      - "dayPass.price"
+    q: "¿Cuál es la tarifa vigente del pase diario individual?"
+    a: "El valor actualizado del pase diario individual se informa directamente a traves de nuestros canales de atencion y recepcion. Sugerimos escribir a nuestro WhatsApp oficial para conocer promociones vigentes de la semana y planificar tu entrenamiento en nuestras paredes de escalada con toda la informacion al dia."

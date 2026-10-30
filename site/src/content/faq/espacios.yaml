@@ -1,0 +1,23 @@
+route: "/espacios"
+headingId: "faq-title"
+items:
+  - id: "como-funciona-autoaseguro"
+    requires:
+      - "features.autoBelay"
+    q: "¿Cómo se utilizan los sistemas de autoaseguro en la sala?"
+    a: "Los dispositivos de autoaseguro permiten escalar rutas con cuerda de manera individual sin necesidad de contar con un acompanante que asegure en la base. El mecanismo retractil desciende suavemente al deportista ante una caida o al culminar la via, garantizando un entrenamiento continuo y autonomo en muro."
+  - id: "area-entrenamiento-funcional"
+    requires:
+      - "features.trainingZone"
+    q: "¿Qué equipamiento tiene la zona de acondicionamiento físico?"
+    a: "Nuestra zona de entrenamiento fisico esta equipada con barras de dominadas, pesas libres, bandas elasticas y un campus board para fortalecer la musculatura especifica de escalada. Es un espacio idoneo para realizar rutinas de calentamiento preventivo antes de comenzar a escalar o completar sesiones de fuerza dirigida."
+  - id: "seguridad-zona-boulder"
+    requires:
+      - "features.boulder"
+    q: "¿Qué medidas de seguridad protegen la zona de boulder?"
+    a: "La zona de boulder dispone de colchonetas continuas de alta densidad que amortiguan impactos al descender o caer de los bloques. Todo el sector esta disenado para absorber energia de manera homogenea, promoviendo una experiencia deportiva dinamica y ordenada para escaladores de todas las etapas formativas."
+  - id: "zona-slackline-equilibrio"
+    requires:
+      - "features.slackline"
+    q: "¿Disponen de línea de equilibrio slackline en las instalaciones?"
+    a: "La disponibilidad y montaje de zonas accesorias de equilibrio como el slackline depende del calendario de actividades del gimnasio. Invitamos a la comunidad a consultar directamente en recepcion o por WhatsApp para conocer las dinamicas especiales y talleres recreativos programados durante cada mes en nuestras instalaciones deportivas."

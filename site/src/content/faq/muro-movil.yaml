@@ -1,0 +1,17 @@
+route: "/muro-movil"
+headingId: "faq-title"
+items:
+  - id: "eventos-aptos-muro-movil"
+    q: "¿Para qué tipo de eventos se puede alquilar el muro móvil?"
+    a: "El muro de escalada móvil es ideal para jornadas empresariales de team building, festivales escolares, celebraciones familiares e integraciones deportivas en Quito. Su presencia ofrece una dinamica participativa que motiva a grupos diversos mediante retos de destreza adaptados tanto a principiantes como a entusiastas de la montana."
+  - id: "espacio-requerido-instalacion"
+    q: "¿Qué requisitos de espacio se necesitan para montar la estructura?"
+    a: "Para la correcta instalacion se precisa una superficie plana y despejada con acceso vehicular adecuado para descargar y ensamblar la estructura. Antes de confirmar el servicio, nuestro equipo tecnico coordina las dimensiones del terreno y verifica que las condiciones permitan una operacion deportiva confiable durante todo el evento."
+  - id: "seguridad-personal-muro-movil"
+    q: "¿El servicio incluye instructores y equipamiento de seguridad?"
+    a: "El servicio de muro móvil comprende la presencia de instructores capacitados que dirigen la actividad y operan las cuerdas durante el evento. Asimismo, proveemos arneses, cascos certificados Petzl y equipo de sujecion homologado para brindar una experiencia recreativa organizada y segura a todos los asistentes."
+  - id: "cotizacion-alquiler-muro"
+    requires:
+      - "mobileWall.priceFrom"
+    q: "¿Cómo se calcula el costo de alquiler del muro de escalada?"
+    a: "El presupuesto de alquiler se formula en funcion de la duracion del evento, la ubicacion geografica y los requerimientos logisticos especificos. Recomendamos escribir a nuestro WhatsApp oficial para remitirte una cotizacion detallada que se ajuste exactamente a las necesidades de tu celebracion corporativa o institucional."
