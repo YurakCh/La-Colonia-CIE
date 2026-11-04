@@ -1,2 +1,4 @@
 # Cloudflare Pages canonical redirects placeholder (La Colonia CIE)
 /index.html / 301
+/outdoor-store /tienda-escalada-quito 301
+/outdoor-store/ /tienda-escalada-quito 301

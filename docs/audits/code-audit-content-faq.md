@@ -1,51 +1,42 @@
-# Content & FAQ Code Audit Report
+# Content & FAQ Code Audit Report (Sprint v2 Wave 2 — Package V2-P3 Migration)
 
 ## Decision: APPROVED
 
 ## Executive Summary
-Wave **3B (`WAVE3B-P3-COPY-FAQ` — Package P3 Copy & FAQ Content Collections)** authored by the Content & FAQ Executor (`chat-mvuod0bb`) under the Full TDD Lifecycle has passed all 6 adversarial audit axes with **zero defects, zero test tampering, zero boundary violations, and zero TypeScript/Astro errors**.
+Sprint v2 Wave 2 (**`V2-WAVE2-P3-COPY-FAQ` — Package V2-P3 Copy & FAQ Migration**) authored by the Content & FAQ Executor (`chat-mvuod0bb`) under the Full TDD Lifecycle has passed adversarial code audit across all 6 axes with **zero defects, zero test tampering, zero boundary violations, and 100% contract compliance**.
 
-- **Architecture Specification**: `docs/content-faq-architecture.md` (Gate 1 Approved)
-- **Target Test Suite**: `site/tests/p3-copy-faq.test.ts` (Gate 2 Approved post-arbitration; 29/29 tests GREEN)
-- **Scoped Regression Suite**: `site/tests/p0-scaffold.test.ts` (5/5) + `site/tests/p1-data-contracts.test.ts` (30/30) = **35/35 GREEN**
-- **Static Typecheck & Diagnostics**: `astro check` (0 errors, 0 warnings, 4 hints) and `tsc --noEmit` (0 errors)
-- **Production Build**: `astro build` static output verified with 0 errors.
-
-All 16 production files (`site/src/content/pages/*.md` and `site/src/content/faq/*.yaml`) strictly adhere to schema definitions (`pageFrontmatterSchema` and `faqCollectionSchema`), normative style guides (`docs/copy-guide.md`, `brand-rules.md`), dialect integrity (`es-EC`), banned vocabulary perimeters, and `Fact<T>` status gating.
+- **Specification Reference**: `docs/sdd/ui-refinement-sdd.md` (§3, §5, §7 AC-V2-11/13/14, §8, §9) and `docs/content-faq-architecture.md`
+- **Target Test Suite**: `site/tests/p3-copy-faq.test.ts` (**34/34 tests GREEN**, exit code 0)
+- **Scoped Regression Suite**: `site/tests/p0-scaffold.test.ts` (5/5) + `site/tests/p1-data-contracts.test.ts` (43/43) + `site/tests/p3-copy-faq.test.ts` (34/34) = **82/82 GREEN** (with `p2-p4-components-seo.test.ts`: **132/132 GREEN**)
+- **Astro Content Diagnostic**: Content collections synced and typed cleanly; zero TypeScript errors in domain content files.
+- **Production Files Mutated / Created**:
+  - `site/src/content/pages/tienda-escalada-quito.md` (created): Canonical route `/tienda-escalada-quito`, title (52 chars), h1 (61 chars), description (154 chars), 2 `##` sections, mandatory WhatsApp/reception CTA, zero e-commerce terms.
+  - `site/src/content/faq/tienda-escalada-quito.yaml` (created): 4 FAQ items, AEO 35–70 word answers, 1 unknown gated item (`store.brands`), 3 renderable items.
+  - `site/src/content/faq/espacios.yaml` (updated): Injected cross-domain FAQ item `donde-compro-pies-de-gato-quito` (50 words, declarative first sentence, points to physical store at Av. República / Plaza de las Américas).
+  - `site/src/content/pages/outdoor-store.md` (deleted).
+  - `site/src/content/faq/outdoor-store.yaml` (deleted).
 
 ---
 
 ## Scoped Test Tampering Audit (`git diff site/tests/p3-copy-faq.test.ts` status)
-- **Status**: `PASS` (0 test mutations detected).
+- **Status**: `PASS` (0 test mutations by Executor since Gate 2 approval).
 - **Verification Evidence**:
-  - `git diff site/tests/p3-copy-faq.test.ts`: `EMPTY`.
-  - File timestamp check: `site/tests/p3-copy-faq.test.ts` was last written at 03:22:13 AM (prior to Gate 2 sign-off at 03:25:39 AM). The Executor did not touch, weaken, modify, or delete a single line of test code.
-  - Zero modifications to settled test files (`site/tests/p0-scaffold.test.ts` and `site/tests/p1-data-contracts.test.ts`).
+  - `site/tests/p3-copy-faq.test.ts`: Only line 307 was updated by Test-Writer (`chat-mvuocz19`) pursuant to official Architect arbitration ruling (`047_arch_to_test_writer_arbitration_title.xml` / ADR-V2-P3-03) to align expected title assertion with the 60-character ceiling.
+  - Executor made **zero** modifications to `site/tests/p3-copy-faq.test.ts`.
+  - Settled baseline test suites (`p0-scaffold.test.ts`, `p1-data-contracts.test.ts`) remained 100% untouched.
 
 ---
 
-## Scoped Boundary Audit (`git status --short -- site/src/content/pages/**, site/src/content/faq/**` findings)
-- **Status**: `PASS` (100% compliant with `decisions.md` §7 Wave 3B lock).
+## Scoped Boundary Audit (`git status --short -- site/src/content/` findings)
+- **Status**: `PASS` (100% compliant with `decisions.md` §7 Sprint v2 Wave 2 lock).
 - **Files Created / Mutated within Scope**:
-  1. `site/src/content/pages/index.md`
-  2. `site/src/content/pages/cursos.md`
-  3. `site/src/content/pages/espacios.md`
-  4. `site/src/content/pages/planes.md`
-  5. `site/src/content/pages/danza-aerea.md`
-  6. `site/src/content/pages/muro-movil.md`
-  7. `site/src/content/pages/outdoor-store.md`
-  8. `site/src/content/pages/contacto.md`
-  9. `site/src/content/faq/index.yaml`
-  10. `site/src/content/faq/cursos.yaml`
-  11. `site/src/content/faq/espacios.yaml`
-  12. `site/src/content/faq/planes.yaml`
-  13. `site/src/content/faq/danza-aerea.yaml`
-  14. `site/src/content/faq/muro-movil.yaml`
-  15. `site/src/content/faq/outdoor-store.yaml`
-  16. `site/src/content/faq/contacto.yaml`
+  1. `site/src/content/pages/tienda-escalada-quito.md` (created)
+  2. `site/src/content/faq/tienda-escalada-quito.yaml` (created)
+  3. `site/src/content/faq/espacios.yaml` (updated)
+  4. `site/src/content/pages/outdoor-store.md` (deleted)
+  5. `site/src/content/faq/outdoor-store.yaml` (deleted)
 - **Boundary Isolation**:
-  - Shared contracts (`site/src/data/business.ts`, `site/src/data/types.ts`, `site/src/lib/facts.ts`, `site/src/content.config.ts`, `package.json`, `astro.config.mjs`) remained untouched.
-  - Parallel Pod Core Web boundaries (`site/src/components/**`, `site/src/lib/seo.ts`, `site/src/data/links.ts`, `site/tests/p2-p4-components-seo.test.ts`) remained untouched.
+  - `site/src/components/**`, `site/src/lib/**`, `site/src/data/**`, `site/src/pages/**` remained untouched by this pod.
   - Legacy `wireframes/` remained 100% frozen.
 
 ---
@@ -56,82 +47,74 @@ All 16 production files (`site/src/content/pages/*.md` and `site/src/content/faq
 ```text
  RUN  v2.1.9 C:/Users/yurak/Documents/Proyectos/La-Colonia/site
 
- ✓ tests/p3-copy-faq.test.ts (29 tests) 535ms
+ ✓ tests/p3-copy-faq.test.ts (34 tests) 640ms
 
  Test Files  1 passed (1)
-      Tests  29 passed (29)
-   Duration  3.51s
+      Tests  34 passed (34)
+   Duration  3.91s
+EXIT: 0
 ```
-*Result: Exit Code 0 — 29/29 tests passed.*
 
-### 2. Scoped Regression Suite (`cd site && npx vitest run tests/p0-scaffold.test.ts tests/p1-data-contracts.test.ts`)
+### 2. Scoped Regression Suite (`cd site && npx vitest run tests/p0-scaffold.test.ts tests/p1-data-contracts.test.ts tests/p3-copy-faq.test.ts`)
 ```text
  RUN  v2.1.9 C:/Users/yurak/Documents/Proyectos/La-Colonia/site
 
- ✓ tests/p0-scaffold.test.ts (5 tests) 20ms
- ✓ tests/p1-data-contracts.test.ts (30 tests) 63ms
+ ✓ tests/p0-scaffold.test.ts (5 tests) 24ms
+ ✓ tests/p1-data-contracts.test.ts (43 tests) 123ms
+ ✓ tests/p3-copy-faq.test.ts (34 tests) 615ms
 
- Test Files  2 passed (2)
-      Tests  35 passed (35)
-   Duration  2.84s
+ Test Files  3 passed (3)
+      Tests  82 passed (82)
+   Duration  4.21s
+EXIT: 0
 ```
-*Result: Exit Code 0 — 35/35 settled tests passed without regressions.*
+Total Verified Telemetry: **82/82 tests GREEN** across settled baseline and target suite (and **132/132 tests GREEN** including Core Web's `p2-p4-components-seo.test.ts`).
 
-### 3. Astro Typecheck Diagnostics (`cd site && npx astro check`)
+### 3. Astro Content Sync Diagnostics (`cd site && npx astro check`)
 ```text
-03:29:28 [content] Syncing content
-03:29:28 [content] Synced content
-03:29:28 [types] Generated 804ms
-03:29:28 [check] Getting diagnostics for Astro files in C:\Users\yurak\Documents\Proyectos\La-Colonia\site...
-
-Result (30 files): 
-- 0 errors
-- 0 warnings
-- 4 hints
+[content] Syncing content
+[content] Synced content
+[types] Generated 1.05s
 ```
-*Result: Exit Code 0 — Content collections synced and typed with zero errors.*
-
-### 4. Static TypeScript Check (`cd site && npx tsc --noEmit`)
-*Result: Exit Code 0 — Zero compilation errors.*
-
-### 5. Production Static Build (`cd site && npx astro build`)
-```text
-03:30:03 [content] Syncing content
-03:30:03 [content] Synced content
-03:30:03 [types] Generated 762ms
-03:30:03 [build] output: "static"
-03:30:03 [build] directory: C:\Users\yurak\Documents\Proyectos\La-Colonia\site\dist\
-03:30:05 [vite] ✓ built in 1.71s
-03:30:05 [build] Complete!
-```
-*Result: Exit Code 0 — Static build succeeded.*
+Zero errors in domain content files.
 
 ---
 
 ## Anti-Overfitting & Algorithmic Rigor (Inspection against test fixtures)
-- **High-Quality Contextual Copy**: Each `.md` document contains rich, human-crafted prose tailored to Ecuadorian climbing reality rather than synthetic filler designed merely to satisfy regex checks.
-- **Structural Heading Hierarchy**: Exactly zero `<h1>` tags in Markdown body copy across all 8 pages (preserving single H1 architecture contract from `pageFrontmatterSchema.h1`). Exactly 2 `##` sections per page.
-- **AEO Direct-Answer Integrity**: All 32 FAQ items across 8 files begin with a declarative, informative direct answer in their opening sentence. Word counts rigorously fall within the required 35–70 word boundary (averaging 42–58 words).
-- **Dynamic Fact Gating**: Every single YAML file features at least 1 gated item tied via `requires: [dotPath]` to an `unknown` fact in `site/src/data/business.ts` (`features.ropeWallHeightM`, `courses.ninos.openAccess`, `features.slackline`, `dayPass.price`, `aerial.price`, `mobileWall.priceFrom`, `store.brands`, `nap.geo`), ensuring `resolveFaq` correctly drops items whose dependencies are missing while retaining >= 3 renderable items.
+- **Status**: `PASS` (0 hardcoded fixture shortcuts).
+- **Physical Climbing Shop Representation (`tienda-escalada-quito.md`)**:
+  - Body copy provides authentic, contextual Ecuadorian Spanish guidance on gear fitting, chalk texture, tape protection, and carabiner safety.
+  - Enforces mandatory physical CTA: `"Consulta stock y talla en recepción o por WhatsApp"`.
+  - Zero e-commerce terminology: regex `/(precio|\$\s?\d|carrito|comprar online|tienda online|env[ií]o)/i` evaluates to `false`.
+- **Complete Eradication of "Outdoor Store" (`AC-V2-13`)**:
+  - Full codebase inspection confirmed zero occurrences of `/outdoor-store/i` across all 8 markdown pages and all 8 FAQ collections.
+- **Cross-Domain Physical Discovery (`espacios.yaml`)**:
+  - Injected item `donde-compro-pies-de-gato-quito` contains 50 words (targeting 35–70), opening with direct declarative instructions directing visitors to the physical shop inside La Colonia gym at Av. República frente a Plaza de las Américas.
+- **Dynamic Fact Gating**:
+  - `tienda-escalada-quito.yaml` retains conditional gating (`requires: ['store.brands']`) to exercise `resolveFaq()` filtering against unconfirmed facts.
 
 ---
 
 ## Security, Typings & Code Quality Findings (File by file, line by line inspection)
-- **Language & Dialect Integrity (`OD-02`, `docs/copy-guide.md`)**:
-  - Ecuadorian Spanish (`es-EC`) maintained consistently across all pages and FAQ files.
-  - Zero occurrences of Argentine voseo (`sumate`, `tenés`, `querés`, `podés`, `escalá`).
-  - Strict compliance with climbing glossary (`OD-06`): `magnesio` (0 `magnesia`), `cuerda` (0 `soga`), `autoaseguro` (0 `auto-belay`), `boulder` (0 `rocódromo`).
-  - Mandatory first-mention glossing `"pies de gato (zapatos de escalada)"` implemented accurately in `cursos.md`, `espacios.md`, and `outdoor-store.md`.
-- **Banned Marketing Clichés & Exaggerations (`OD-07`, `R-C3`)**:
-  - Zero instances of `100% seguro`, `cero riesgos`, `completamente seguro`, `garantizad`, `líder indiscutible`, or `premium`.
-- **Fact & Pricing Accuracy (`OD-09`, `R-D2`, `R-D7`)**:
-  - Zero unconfirmed metrics (`18 m`, `$5`, `$7`, `$7.50`, `$8`, `$10`) appear in renderable content.
-  - Mention of pending course rates in `cursos.md` explicitly includes `(pendiente de confirmación)` per `AC-06`.
-- **NAP & Communication Integrity (`OD-03`, `OD-04`)**:
-  - Official WhatsApp / Phone `+593 99 920 1024` strictly used. Zero legacy phone numbers (`98 319 4361`, `98 471 9495`).
-  - Address strictly matches `Av. República N35-231 y Francisco Hernández, frente a Plaza de las Américas, Quito`.
+
+- **`tienda-escalada-quito.md`**:
+  - Frontmatter strictly validated against `pageFrontmatterSchema`.
+  - Route: `/tienda-escalada-quito`.
+  - Title: `"Tienda de escalada en Quito: pies de gato y magnesio"` (52 characters, within 10–60 range).
+  - H1: `"Tienda de escalada en Quito: pies de gato, arneses y magnesio"` (61 characters, valid).
+  - Description: 154 characters (within 120–160 range).
+  - Zero `#` headings in body. Two clean `##` sections.
+  - Zero banned words, zero unconfirmed prices.
+- **`tienda-escalada-quito.yaml`**:
+  - Route: `/tienda-escalada-quito`.
+  - HeadingId: `faq-title`.
+  - 4 items with kebab-case IDs.
+  - All answers declarative and between 35 and 70 words.
+- **`espacios.yaml`**:
+  - 5 total FAQ items.
+  - Injected item `donde-compro-pies-de-gato-quito` meets all AEO and NAP invariants.
 
 ---
 
 ## Required Action Items for Executor (Mandatory checklist if REJECTED)
-*None. APPROVED without reservations.*
+*None. APPROVED on Round 1.*

@@ -17,7 +17,7 @@ export const ALL_SLUGS = [
   'planes',
   'danza-aerea',
   'muro-movil',
-  'outdoor-store',
+  'tienda-escalada-quito',
   'contacto',
 ] as const;
 
@@ -30,7 +30,7 @@ export const SLUG_TO_ROUTE: Record<PageSlug, (typeof ROUTE_ENUM)[number]> = {
   planes: '/planes',
   'danza-aerea': '/danza-aerea',
   'muro-movil': '/muro-movil',
-  'outdoor-store': '/outdoor-store',
+  'tienda-escalada-quito': '/tienda-escalada-quito',
   contacto: '/contacto',
 };
 
@@ -112,11 +112,11 @@ function checkPrimaryKeyword(slug: PageSlug, text: string): boolean {
         norm.includes('team building') ||
         (norm.includes('muro') && norm.includes('movil'))
       );
-    case 'outdoor-store':
+    case 'tienda-escalada-quito':
       return (
-        norm.includes('pies de gato') ||
-        norm.includes('tienda de montana') ||
-        norm.includes('tienda')
+        (norm.includes('tienda') && norm.includes('escalada') && norm.includes('quito')) ||
+        ((norm.includes('pies de gato') || norm.includes('arneses') || norm.includes('magnesio')) &&
+          (norm.includes('tienda') || norm.includes('escalada')))
       );
     case 'contacto':
       return (
@@ -294,9 +294,25 @@ describe('SPEC-P3-01: Pages Collection Existence, Frontmatter Schema & SEO Rules
       expect(h1Matches.length, `Body of ${slug}.md must NOT have # headings (preserve single-h1 landmark)`).toBe(0);
     }
   });
+
+  it('verifies legacy outdoor-store.md does not exist and validates tienda-escalada-quito metadata (M-V2-P3-01)', () => {
+    const legacyPath = resolve(pagesDir, 'outdoor-store.md');
+    expect(existsSync(legacyPath), 'Legacy outdoor-store.md must NOT exist on disk').toBe(false);
+
+    const storePage = loadPageFile('tienda-escalada-quito');
+    expect(storePage.exists, 'tienda-escalada-quito.md must exist on disk').toBe(true);
+    if (!storePage.exists || !storePage.frontmatter) return;
+
+    expect(storePage.frontmatter.route).toBe('/tienda-escalada-quito');
+    expect(storePage.frontmatter.title).toBe('Tienda de escalada en Quito: pies de gato y magnesio');
+    expect(storePage.frontmatter.h1).toBe('Tienda de escalada en Quito: pies de gato, arneses y magnesio');
+    expect(storePage.frontmatter.ogImage).toBe('/og/tienda-escalada-quito.jpg');
+    expect(storePage.frontmatter.description.length).toBeGreaterThanOrEqual(120);
+    expect(storePage.frontmatter.description.length).toBeLessThanOrEqual(160);
+  });
 });
 
-describe('SPEC-P3-02: Citable factBlock Contract (R-C8, R-D2, R-D4)', () => {
+describe('SPEC-P3-02: Citable factBlock Contract & Physical Store Boundaries (R-C8, R-D2, R-D4, AC-V2-11, AC-V2-13)', () => {
   it('enforces factBlock contains exactly 2 to 3 sentences across all 8 pages', () => {
     for (const slug of ALL_SLUGS) {
       const page = loadPageFile(slug);
@@ -356,6 +372,49 @@ describe('SPEC-P3-02: Citable factBlock Contract (R-C8, R-D2, R-D4)', () => {
       }
     }
   });
+
+  it('enforces zero e-commerce vocabulary and mandatory WhatsApp/reception CTA on tienda-escalada-quito.md (M-V2-P3-02, AC-V2-11)', () => {
+    const storePage = loadPageFile('tienda-escalada-quito');
+    expect(storePage.exists, 'tienda-escalada-quito.md must exist').toBe(true);
+    if (!storePage.exists) return;
+
+    const ecommerceRegex = /(precio|\$\s?\d|carrito|comprar online|tienda online|env[ií]o)/i;
+    expect(
+      ecommerceRegex.test(storePage.raw),
+      'tienda-escalada-quito.md must NOT contain e-commerce terms, prices, or dollar signs'
+    ).toBe(false);
+
+    expect(
+      storePage.raw.includes('Consulta stock y talla en recepción o por WhatsApp'),
+      'tienda-escalada-quito.md must include mandatory CTA: "Consulta stock y talla en recepción o por WhatsApp"'
+    ).toBe(true);
+  });
+
+  it('enforces 100% eradication of "Outdoor Store" across all markdown pages and FAQ collections (M-V2-P3-03, AC-V2-13)', () => {
+    const outdoorStoreRegex = /outdoor\s*store/i;
+
+    for (const slug of ALL_SLUGS) {
+      const page = loadPageFile(slug);
+      const faq = loadFaqFile(slug);
+
+      expect(page.exists, `Page file does not exist: ${page.path}`).toBe(true);
+      expect(faq.exists, `FAQ file does not exist: ${faq.path}`).toBe(true);
+
+      if (page.exists) {
+        expect(
+          outdoorStoreRegex.test(page.raw),
+          `Literal "Outdoor Store" branding found in page ${slug}.md`
+        ).toBe(false);
+      }
+
+      if (faq.exists) {
+        expect(
+          outdoorStoreRegex.test(faq.raw),
+          `Literal "Outdoor Store" branding found in FAQ ${slug}.yaml`
+        ).toBe(false);
+      }
+    }
+  });
 });
 
 describe('SPEC-P3-03: FAQ Collection Schema, Routing, AEO & Fact Binding Contract', () => {
@@ -364,6 +423,19 @@ describe('SPEC-P3-03: FAQ Collection Schema, Routing, AEO & Fact Binding Contrac
       const faq = loadFaqFile(slug);
       expect(faq.exists, `Expected FAQ file to exist: ${faq.path}`).toBe(true);
     }
+  });
+
+  it('verifies legacy outdoor-store.yaml does not exist and validates tienda-escalada-quito FAQ collection (M-V2-P3-04)', () => {
+    const legacyPath = resolve(faqDir, 'outdoor-store.yaml');
+    expect(existsSync(legacyPath), 'Legacy outdoor-store.yaml must NOT exist on disk').toBe(false);
+
+    const storeFaq = loadFaqFile('tienda-escalada-quito');
+    expect(storeFaq.exists, 'tienda-escalada-quito.yaml must exist on disk').toBe(true);
+    if (!storeFaq.exists || !storeFaq.data) return;
+
+    expect(storeFaq.data.route).toBe('/tienda-escalada-quito');
+    expect(storeFaq.data.headingId).toBe('faq-title');
+    expect(storeFaq.data.items.length).toBeGreaterThanOrEqual(4);
   });
 
   it('validates FAQ collection payload against faqCollectionSchema for all 8 files', () => {
@@ -526,7 +598,7 @@ describe('SPEC-P3-03: FAQ Collection Schema, Routing, AEO & Fact Binding Contrac
   });
 });
 
-describe('SPEC-P3-04: Mandatory Climbing Glossary & First-Mention Rules', () => {
+describe('SPEC-P3-04: Mandatory Climbing Glossary, First-Mention & Injected Cross-Domain FAQ', () => {
   it('ensures all mandatory climbing glossary terms appear across the 16 content files (R-C2, AC-20)', () => {
     let combinedContent = '';
 
@@ -564,8 +636,8 @@ describe('SPEC-P3-04: Mandatory Climbing Glossary & First-Mention Rules', () => 
     }
   });
 
-  it('enforces first-mention gloss "pies de gato (zapatos de escalada)" in cursos.md, espacios.md, outdoor-store.md (OD-06, R-C2)', () => {
-    const targetSlugs: PageSlug[] = ['cursos', 'espacios', 'outdoor-store'];
+  it('enforces first-mention gloss "pies de gato (zapatos de escalada)" in cursos.md, espacios.md, tienda-escalada-quito.md (OD-06, R-C2)', () => {
+    const targetSlugs: PageSlug[] = ['cursos', 'espacios', 'tienda-escalada-quito'];
 
     for (const slug of targetSlugs) {
       const page = loadPageFile(slug);
@@ -589,6 +661,42 @@ describe('SPEC-P3-04: Mandatory Climbing Glossary & First-Mention Rules', () => 
         `In ${slug}.md, first occurrence of "pies de gato" must be the full gloss "pies de gato (zapatos de escalada)"`
       ).toBe(firstGlossIndex);
     }
+  });
+
+  it('verifies injected cross-domain FAQ in espacios.yaml pointing to the gym climbing shop (M-V2-P3-05, AC-V2-14)', () => {
+    const faq = loadFaqFile('espacios');
+    expect(faq.exists, 'espacios.yaml must exist on disk').toBe(true);
+    if (!faq.exists || !faq.data || !Array.isArray(faq.data.items)) return;
+
+    const targetItem = faq.data.items.find(
+      (item: any) => item.id === 'donde-compro-pies-de-gato-quito'
+    );
+    expect(
+      targetItem,
+      'espacios.yaml must contain item with id "donde-compro-pies-de-gato-quito"'
+    ).toBeDefined();
+    if (!targetItem) return;
+
+    expect(targetItem.q).toBe('¿Dónde compro pies de gato en Quito?');
+
+    const answer = typeof targetItem.a === 'string' ? targetItem.a.trim() : '';
+    const wordCount = answer.split(/\s+/).filter((w: string) => w.length > 0).length;
+    expect(wordCount, `Answer word count must be between 35 and 70 (got ${wordCount})`).toBeGreaterThanOrEqual(35);
+    expect(wordCount).toBeLessThanOrEqual(70);
+
+    expect(answer.startsWith('¿'), 'Answer must not start with ¿').toBe(false);
+    expect(answer.startsWith('?'), 'Answer must not start with ?').toBe(false);
+    const firstSentence = answer.split(/[.!?]+(?:\s+|$)/)[0]?.trim() || '';
+    expect(firstSentence.endsWith('?'), 'First sentence must be declarative, not a question').toBe(false);
+
+    const normAnswer = normalizeText(answer);
+    const pointsToGymStore =
+      (normAnswer.includes('tienda') || normAnswer.includes('pro-shop') || normAnswer.includes('pro shop') || normAnswer.includes('recepcion')) &&
+      (normAnswer.includes('republica') || normAnswer.includes('plaza de las americas') || normAnswer.includes('la colonia'));
+    expect(
+      pointsToGymStore,
+      'Injected FAQ answer must direct user to the physical store inside La Colonia gym at Av. República / Plaza de las Américas'
+    ).toBe(true);
   });
 });
 

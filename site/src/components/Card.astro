@@ -30,6 +30,22 @@ const classes = ['card', `card--${variant}`, className].filter(Boolean).join(' '
     box-shadow: var(--shadow-playful);
     background-color: var(--bg-main);
     color: var(--text-on-light);
+    transition: transform .3s ease;
+  }
+
+  .card:hover,
+  .card:focus-within {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
+    .card:hover,
+    .card:focus-within {
+      transform: none;
+    }
   }
 
   .card--dark {

@@ -7,6 +7,7 @@ import Hero from '../components/Hero.astro';
 import FactBlock from '../components/FactBlock.astro';
 import PriceTable from '../components/PriceTable.astro';
 import Faq from '../components/Faq.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { getEntry, render } from 'astro:content';
 import { business } from '../data/business';
 import type { Offer } from '../data/types';
@@ -71,14 +72,32 @@ const canonicalUrl = `${siteUrl}${route}`;
   />
 
   <div class="page-content">
+    <Breadcrumb items={[{ label: page.data.title, href: route }]} />
+
     <FactBlock text={page.data.factBlock} />
 
     <section class="page-intro" aria-labelledby="section-intro">
       <Content />
     </section>
 
-    <section class="pricing-section" aria-label="Tarifas y pases">
-      <PriceTable rows={courseOffers} caption="Tarifas de Cursos y Planes de Escalada" />
+    <div class="photo-slot-hero rock-shape" aria-hidden="true">
+      <p class="photo-placeholder">Foto de escalador en pase libre</p>
+    </div>
+
+    <section class="pricing-section bg-alt" aria-label="Tarifas y pases de escalada">
+      <div class="section-container">
+        <h2>Modalidades de Acceso</h2>
+        <PriceTable rows={courseOffers} caption="Tarifas de Cursos y Planes de Escalada" />
+      </div>
+    </section>
+
+    <section class="membership-section bg-dark" aria-label="Beneficios de membresía">
+      <div class="section-container">
+        <h2>Entrena de Forma Continua</h2>
+        <p>
+          Nuestros pases y planes mensuales te permiten acceder libremente a muros de cuerda, autoaseguro y zona de boulder.
+        </p>
+      </div>
     </section>
 
     <Faq items={resolvedFaq} headingId={faqEntry?.data.headingId} />
@@ -108,8 +127,46 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-md);
   }
 
+  .photo-slot-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    margin: var(--spacing-md) 0;
+    background-color: var(--color-lilac);
+  }
+
+  .photo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-charcoal);
+  }
+
   .pricing-section {
-    margin: var(--spacing-lg) 0;
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+  }
+
+  .membership-section {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+    text-align: center;
+  }
+
+  .membership-section h2 {
+    color: var(--color-yellow);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .membership-section p {
+    color: var(--color-white);
+  }
+
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
   }
 
   .internal-links {

@@ -1,5 +1,5 @@
 ---
-import WhatsAppCta from './WhatsAppCta.astro';
+import { HEADER_NAV, HEADER_CTA } from '../data/navigation';
 import isotipoColor from '../assets/brand/isotipo-color.svg?raw';
 
 export interface Props {
@@ -9,17 +9,8 @@ export interface Props {
 const { currentPath = Astro.url.pathname } = Astro.props;
 const normalizedPath =
   currentPath !== '/' ? currentPath.replace(/\/+$/, '') : '/';
-
-const navItems = [
-  { href: '/', label: 'Inicio' },
-  { href: '/cursos', label: 'Cursos' },
-  { href: '/espacios', label: 'Espacios' },
-  { href: '/planes', label: 'Planes' },
-  { href: '/danza-aerea', label: 'Danza Aérea' },
-  { href: '/muro-movil', label: 'Muro Móvil' },
-  { href: '/outdoor-store', label: 'Outdoor Store' },
-  { href: '/contacto', label: 'Contacto' },
-] as const;
+const _nav = HEADER_NAV;
+const _cta = HEADER_CTA;
 ---
 <div class="site-header-inner">
   <a href="/" class="brand-logo" aria-label="La Colonia Centro Integral de Escalada — Inicio">
@@ -45,36 +36,135 @@ const navItems = [
 
   <nav id="main-nav" class="main-nav" aria-label="Principal">
     <ul class="nav-list">
-      {
-        navItems.map((item) => (
+      <li class="nav-item-group">
+        <button
+          type="button"
+          class="nav-disclosure"
+          aria-expanded="false"
+          aria-controls="menu-escalar"
+        >
+          <span>Escalar</span>
+          <span class="disclosure-arrow" aria-hidden="true">▾</span>
+        </button>
+        <ul id="menu-escalar" class="disclosure-panel" hidden>
           <li>
             <a
-              href={item.href}
-              class="nav-link"
-              aria-current={normalizedPath === item.href ? 'page' : undefined}
+              href="/cursos"
+              class="nav-link sub-nav-link"
+              aria-current={normalizedPath === '/cursos' ? 'page' : undefined}
             >
-              {item.label}
+              Cursos
             </a>
           </li>
-        ))
-      }
+          <li>
+            <a
+              href="/planes"
+              class="nav-link sub-nav-link"
+              aria-current={normalizedPath === '/planes' ? 'page' : undefined}
+            >
+              Planes
+            </a>
+          </li>
+          <li>
+            <a
+              href="/espacios"
+              class="nav-link sub-nav-link"
+              aria-current={normalizedPath === '/espacios' ? 'page' : undefined}
+            >
+              Espacios
+            </a>
+          </li>
+          <li>
+            <a
+              href="/tienda-escalada-quito"
+              class="nav-link sub-nav-link"
+              aria-current={normalizedPath === '/tienda-escalada-quito' ? 'page' : undefined}
+            >
+              Tienda de escalada
+            </a>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <a
+          href="/danza-aerea"
+          class="nav-link"
+          aria-current={normalizedPath === '/danza-aerea' ? 'page' : undefined}
+        >
+          Danza Aérea
+        </a>
+      </li>
+      <li>
+        <a
+          href="/muro-movil"
+          class="nav-link"
+          aria-current={normalizedPath === '/muro-movil' ? 'page' : undefined}
+        >
+          Muro Móvil
+        </a>
+      </li>
     </ul>
     <div class="header-cta">
-      <WhatsAppCta ctx="general" label="Escríbenos" variant="primary" />
+      <a href="/contacto" class="btn-contact-cta">
+        Contacto
+      </a>
     </div>
   </nav>
 </div>
 
 <script>
-  const btn = document.getElementById('mobile-menu-btn');
-  const nav = document.getElementById('main-nav');
-  if (btn && nav) {
-    btn.addEventListener('click', () => {
-      const expanded = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', String(!expanded));
-      nav.classList.toggle('is-open', !expanded);
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mainNav = document.getElementById('main-nav');
+  const disclosures = document.querySelectorAll<HTMLButtonElement>('.nav-disclosure');
+
+  if (menuBtn && mainNav) {
+    menuBtn.addEventListener('click', () => {
+      const open = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', String(!open));
+      mainNav.classList.toggle('is-open', !open);
     });
   }
+
+  disclosures.forEach((btn) => {
+    const controlsId = btn.getAttribute('aria-controls');
+    const panel = controlsId ? document.getElementById(controlsId) : null;
+    if (!panel) return;
+
+    panel.hidden = btn.getAttribute('aria-expanded') !== 'true';
+
+    const toggle = (expand?: boolean) => {
+      const isOpen = expand !== undefined ? expand : btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(isOpen));
+      panel.hidden = !isOpen;
+    };
+
+    btn.addEventListener('click', () => toggle());
+
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggle(false);
+        btn.focus();
+      }
+    });
+
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggle(false);
+        btn.focus();
+      }
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    disclosures.forEach((btn) => {
+      const controlsId = btn.getAttribute('aria-controls');
+      const panel = controlsId ? document.getElementById(controlsId) : null;
+      if (panel && !btn.contains(e.target as Node) && !panel.contains(e.target as Node)) {
+        btn.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+      }
+    });
+  });
 </script>
 
 <style>
@@ -156,6 +246,61 @@ const navItems = [
     flex-wrap: wrap;
   }
 
+  .nav-item-group {
+    position: relative;
+  }
+
+  .nav-disclosure {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0.35rem 0.65rem;
+    background: none;
+    border: none;
+    color: var(--text-on-light);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+  }
+
+  .nav-disclosure:hover,
+  .nav-disclosure:focus-visible {
+    color: var(--color-orange);
+  }
+
+  .disclosure-arrow {
+    font-size: 0.8rem;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-disclosure[aria-expanded='true'] .disclosure-arrow {
+    transform: rotate(180deg);
+  }
+
+  .disclosure-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 200px;
+    background-color: var(--bg-main);
+    border: 2px solid var(--color-charcoal);
+    border-radius: var(--border-radius-sm);
+    box-shadow: var(--shadow-playful);
+    padding: var(--spacing-xs) 0;
+    list-style: none;
+    margin: var(--spacing-xs) 0 0 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .disclosure-panel[hidden] {
+    display: none;
+  }
+
   .nav-link {
     display: inline-flex;
     align-items: center;
@@ -168,10 +313,44 @@ const navItems = [
     border-radius: var(--border-radius-sm);
   }
 
+  .sub-nav-link {
+    width: 100%;
+    padding: 0.5rem 1rem;
+  }
+
+  .sub-nav-link:hover,
+  .sub-nav-link:focus-visible {
+    background-color: var(--bg-energy);
+    color: var(--text-on-yellow);
+  }
+
   .nav-link[aria-current='page'] {
     background-color: var(--bg-energy);
     color: var(--text-on-yellow);
     border: 2px solid var(--color-charcoal);
+  }
+
+  .btn-contact-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    background-color: var(--color-orange);
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid var(--color-charcoal);
+    border-radius: var(--border-radius-sm);
+    box-shadow: var(--shadow-hover);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-contact-cta:hover,
+  .btn-contact-cta:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-playful);
   }
 
   @media (max-width: 900px) {
@@ -198,6 +377,21 @@ const navItems = [
     .nav-list {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    .disclosure-panel {
+      position: static;
+      box-shadow: none;
+      border: none;
+      border-left: 3px solid var(--color-orange);
+      border-radius: 0;
+      margin: 0 0 0 var(--spacing-sm);
+      padding: 0;
+      background: transparent;
+    }
+
+    .btn-contact-cta {
+      width: 100%;
     }
   }
 </style>

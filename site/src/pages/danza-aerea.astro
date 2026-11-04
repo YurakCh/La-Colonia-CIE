@@ -7,6 +7,7 @@ import Hero from '../components/Hero.astro';
 import FactBlock from '../components/FactBlock.astro';
 import Card from '../components/Card.astro';
 import Faq from '../components/Faq.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { getEntry, render } from 'astro:content';
 import { business } from '../data/business';
 import { INTERNAL_LINKS } from '../data/links';
@@ -55,20 +56,29 @@ const canonicalUrl = `${siteUrl}${route}`;
   />
 
   <div class="page-content">
+    <Breadcrumb items={[{ label: page.data.title, href: route }]} />
+
     <FactBlock text={page.data.factBlock} />
 
     <section class="page-intro" aria-labelledby="section-intro">
       <Content />
     </section>
 
-    <section class="modalities-section" aria-label="Modalidades de danza aérea">
-      <div class="cards-grid">
-        <Card title="Telas Aéreas" variant="default">
-          <p>Técnica de suspensión y figuras en telas para desarrollar fuerza del tronco superior, elasticidad y coordinación.</p>
-        </Card>
-        <Card title="Lira Acrobática" variant="default">
-          <p>Acrobacia sobre aro suspendido enfocada en control postural, equilibrio y transiciones fluidas en el aire.</p>
-        </Card>
+    <div class="photo-slot-hero rock-shape" aria-hidden="true">
+      <p class="photo-placeholder">Foto de danza aérea</p>
+    </div>
+
+    <section class="modalities-section bg-yellow" aria-label="Modalidades de danza aérea">
+      <div class="section-container">
+        <h2>Modalidades Formativas</h2>
+        <div class="cards-grid">
+          <Card title="Telas Aéreas" variant="default">
+            <p>Técnica de suspensión y figuras en telas para desarrollar fuerza del tronco superior, elasticidad y coordinación.</p>
+          </Card>
+          <Card title="Lira Acrobática" variant="default">
+            <p>Acrobacia sobre aro suspendido enfocada en control postural, equilibrio y transiciones fluidas en el aire.</p>
+          </Card>
+        </div>
       </div>
     </section>
 
@@ -99,11 +109,37 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-md);
   }
 
+  .photo-slot-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    margin: var(--spacing-md) 0;
+    background-color: var(--color-lilac);
+  }
+
+  .photo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-charcoal);
+  }
+
+  .modalities-section {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+  }
+
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
   .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: var(--spacing-md);
-    margin: var(--spacing-lg) 0;
+    margin: var(--spacing-md) 0;
   }
 
   .internal-links {

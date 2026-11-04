@@ -9,9 +9,11 @@ export const ROUTE_ENUM = [
   '/planes',
   '/danza-aerea',
   '/muro-movil',
-  '/outdoor-store',
+  '/tienda-escalada-quito',
   '/contacto',
 ] as const;
+
+export type RoutePath = (typeof ROUTE_ENUM)[number];
 
 export const pageFrontmatterSchema = z.object({
   route: z.enum(ROUTE_ENUM),

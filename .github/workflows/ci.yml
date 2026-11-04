@@ -36,17 +36,37 @@ jobs:
           cd site
           npx astro check
 
-      - name: Vitest Comprehensive Test Suite
-        run: |
-          cd site
-          npx vitest run
-
       - name: Production Static Build
         run: |
           cd site
           npm run build
 
-      - name: QA Automated Gate Verification
+      - name: QA Gate: Banned Words & Vocabulary Perimeter
         run: |
           cd site
-          npx vitest run tests/p6-qa-gates.test.ts
+          node scripts/qa/banned-words.mjs
+
+      - name: QA Gate: JSON-LD Schema Validation
+        run: |
+          cd site
+          node scripts/qa/jsonld-validator.mjs
+
+      - name: QA Gate: Link Checker & 301 Redirects
+        run: |
+          cd site
+          node scripts/qa/link-checker.mjs
+
+      - name: QA Gate: Axe-core Accessibility Audit
+        run: |
+          cd site
+          node scripts/qa/axe-audit.mjs
+
+      - name: QA Gate: Lighthouse CI Budget Enforcement
+        run: |
+          cd site
+          node scripts/qa/lighthouse-ci.mjs
+
+      - name: Vitest Comprehensive Test Suite
+        run: |
+          cd site
+          npx vitest run

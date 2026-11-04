@@ -1,0 +1,70 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+  className?: string;
+}
+
+const { items = [], className = '' } = Astro.props;
+---
+<nav aria-label="Migas de pan" class={`breadcrumb ${className}`.trim()}>
+  <ol class="breadcrumb-list">
+    <li class="breadcrumb-item">
+      <a href="/" class="breadcrumb-link">Inicio</a>
+    </li>
+    {items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      return (
+        <li class="breadcrumb-item">
+          <span class="breadcrumb-separator" aria-hidden="true">›</span>
+          {isLast || !item.href ? (
+            <span class="breadcrumb-current" aria-current="page">{item.label}</span>
+          ) : (
+            <a href={item.href} class="breadcrumb-link">{item.label}</a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    padding: var(--spacing-xs) 0;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: var(--spacing-xs);
+  }
+
+  .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  .breadcrumb-link {
+    color: var(--color-charcoal);
+    text-decoration: underline;
+  }
+
+  .breadcrumb-separator {
+    color: var(--color-brown);
+  }
+
+  .breadcrumb-current {
+    font-weight: 600;
+    color: var(--color-charcoal);
+  }
+</style>

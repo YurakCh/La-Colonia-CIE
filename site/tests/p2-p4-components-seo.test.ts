@@ -17,6 +17,7 @@ import {
   type FaqItem,
   type PageMeta,
 } from '../src/lib/seo';
+import * as seo from '../src/lib/seo';
 import { INTERNAL_LINKS, type RoutePath, type InternalLink } from '../src/data/links';
 import { buildLlmsTxt, GET as getLlmsTxt } from '../src/pages/llms.txt';
 
@@ -282,7 +283,7 @@ describe('SPEC-W3A-02: JSON-LD Schema Builders & isSchemaEligible Gates (R-D3, R
       { route: '/planes', label: 'Planes' },
       { route: '/danza-aerea', label: 'Danza Aérea' },
       { route: '/muro-movil', label: 'Muro Móvil' },
-      { route: '/outdoor-store', label: 'Outdoor Store' },
+      { route: '/tienda-escalada-quito', label: 'Tienda de escalada en Quito' },
       { route: '/contacto', label: 'Contacto' },
     ];
 
@@ -399,11 +400,11 @@ describe('SPEC-W3A-03: Internal Linking Matrix (INTERNAL_LINKS in links.ts - SDD
   const expectedRouteTargets: Record<RoutePath, RoutePath[]> = {
     '/': ['/cursos', '/planes', '/espacios', '/contacto', '/danza-aerea'],
     '/cursos': ['/planes', '/espacios', '/contacto'],
-    '/espacios': ['/planes', '/muro-movil', '/outdoor-store', '/cursos'],
+    '/espacios': ['/planes', '/muro-movil', '/tienda-escalada-quito', '/cursos'],
     '/planes': ['/cursos', '/contacto', '/espacios'],
     '/danza-aerea': ['/planes', '/contacto'],
     '/muro-movil': ['/espacios', '/contacto'],
-    '/outdoor-store': ['/espacios', '/cursos', '/contacto'],
+    '/tienda-escalada-quito': ['/espacios', '/cursos', '/contacto'],
     '/contacto': ['/planes', '/cursos'],
   };
 
@@ -498,7 +499,7 @@ describe('SPEC-W3A-04: GEO Crawl Assets (robots.txt & llms.txt.ts - R-S3, R-S4, 
       '/planes',
       '/danza-aerea',
       '/muro-movil',
-      '/outdoor-store',
+      '/tienda-escalada-quito',
       '/contacto',
     ];
 
@@ -617,7 +618,7 @@ describe('SPEC-W3A-06: Astro Component Library Structural & WCAG Contracts (comp
       '/planes',
       '/danza-aerea',
       '/muro-movil',
-      '/outdoor-store',
+      '/tienda-escalada-quito',
       '/contacto',
     ];
     for (const sub of subroutes) {
@@ -797,5 +798,250 @@ describe('SPEC-W3A-07: Zero Technical Debt, Banned Vocabulary & Legacy Phone Per
         expect(content).not.toContain(phone);
       }
     }
+  });
+});
+
+describe('SPEC-V2-W2-01: SEO Schema Builders (gymWithStoreSchema & Breadcrumbs)', () => {
+  it('exports gymWithStoreSchema returning ExerciseGym with nested SportingGoodsStore department', () => {
+    expect(typeof (seo as Record<string, unknown>).gymWithStoreSchema).toBe('function');
+    const { gymWithStoreSchema } = seo as any;
+    const schema = gymWithStoreSchema(business, siteUrl);
+
+    expect(schema['@context']).toBe('https://schema.org');
+    expect(schema['@type']).toBe('ExerciseGym');
+    expect(schema.name).toBe('La Colonia Centro Integral de Escalada');
+    expect(schema.url).toBe(`${siteUrl}/`);
+    expect(schema.telephone).toBe('+593999201024');
+
+    const address = schema.address as Record<string, unknown>;
+    expect(address['@type']).toBe('PostalAddress');
+    expect(address.addressLocality).toBe('Quito');
+    expect(address.addressCountry).toBe('EC');
+
+    const dept = schema.department as Record<string, unknown>;
+    expect(dept).toBeDefined();
+    expect(dept['@type']).toBe('SportingGoodsStore');
+    expect(dept.url).toBe(`${siteUrl}/tienda-escalada-quito`);
+    expect(dept.telephone).toBe('+593999201024');
+    expect(dept.address).toEqual(address);
+    expect(dept.keywords).toContain('pies de gato, magnesio, arneses, cuerdas y mosquetones');
+
+    // Zero Product or Offer nodes on store schema
+    expect(schema.offers).toBeUndefined();
+    expect(dept.offers).toBeUndefined();
+    expect(schema.products).toBeUndefined();
+    expect(dept.products).toBeUndefined();
+
+    const rawString = JSON.stringify(schema);
+    expect(rawString).not.toContain('"@type":"Product"');
+    expect(rawString).not.toContain('"@type":"Offer"');
+  });
+
+  it('builds breadcrumbSchema for /tienda-escalada-quito returning Position 2 "Tienda de escalada en Quito"', () => {
+    const bc = breadcrumbSchema('/tienda-escalada-quito', siteUrl);
+    expect(bc['@context']).toBe('https://schema.org');
+    expect(bc['@type']).toBe('BreadcrumbList');
+
+    const items = bc.itemListElement as Array<Record<string, unknown>>;
+    expect(items).toHaveLength(2);
+    expect(items[0]).toEqual({
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Inicio',
+      item: `${siteUrl}/`,
+    });
+    expect(items[1]).toEqual({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Tienda de escalada en Quito',
+      item: `${siteUrl}/tienda-escalada-quito`,
+    });
+  });
+});
+
+describe('SPEC-V2-W2-02: GEO llms.txt & Crawl Assets', () => {
+  it('builds llms.txt containing the exact physical store line and zero "Outdoor Store" occurrences', () => {
+    const llmsContent = buildLlmsTxt(business, siteUrl);
+
+    const expectedStoreLine =
+      'Tienda de escalada (física, dentro del gimnasio; sin tienda online): pies de gato, magnesio, arneses, cuerdas y mosquetones — https://lacolonia.yurakchalen.com/tienda-escalada-quito';
+    expect(llmsContent).toContain(expectedStoreLine);
+
+    expect(llmsContent).toContain(`${siteUrl}/tienda-escalada-quito`);
+    expect(llmsContent).not.toContain(`${siteUrl}/outdoor-store`);
+    expect(llmsContent.toLowerCase()).not.toContain('outdoor store');
+  });
+});
+
+describe('SPEC-V2-W2-03: Header Component APG Disclosure & Semantics (Header.astro)', () => {
+  it('imports HEADER_NAV and HEADER_CTA from ../data/navigation', () => {
+    const headerPath = resolve(siteRoot, 'src/components/Header.astro');
+    expect(existsSync(headerPath)).toBe(true);
+    const content = readFileSync(headerPath, 'utf-8');
+
+    expect(content).toMatch(/import\s+.*HEADER_NAV.*from\s+['"].*data\/navigation['"]/);
+    expect(content).toMatch(/import\s+.*HEADER_CTA.*from\s+['"].*data\/navigation['"]/);
+  });
+
+  it('implements APG disclosure button for "Escalar" with aria-expanded and aria-controls', () => {
+    const headerPath = resolve(siteRoot, 'src/components/Header.astro');
+    const content = readFileSync(headerPath, 'utf-8');
+
+    expect(content).toContain('aria-expanded');
+    expect(content).toContain('aria-controls');
+    expect(content).toMatch(/<button[^>]*class="[^"]*nav-disclosure[^"]*"[^>]*>/i);
+    expect(content).toContain('Escalar');
+  });
+
+  it('renders sublinks containing /cursos, /planes, /espacios, /tienda-escalada-quito', () => {
+    const headerPath = resolve(siteRoot, 'src/components/Header.astro');
+    const content = readFileSync(headerPath, 'utf-8');
+
+    expect(content).toContain('/cursos');
+    expect(content).toContain('/planes');
+    expect(content).toContain('/espacios');
+    expect(content).toContain('/tienda-escalada-quito');
+    expect(content).not.toContain('/outdoor-store');
+  });
+
+  it('renders Contacto CTA linking to /contacto and zero links to home "/" in main-nav', () => {
+    const headerPath = resolve(siteRoot, 'src/components/Header.astro');
+    const content = readFileSync(headerPath, 'utf-8');
+
+    expect(content).toContain('href="/contacto"');
+    expect(content).toContain('Contacto');
+
+    const navMatch = content.match(/<nav[\s\S]*?<\/nav>/i);
+    expect(navMatch).not.toBeNull();
+    if (navMatch) {
+      expect(navMatch[0]).not.toMatch(/href="\/"[^>]*>\s*Inicio/i);
+      expect(navMatch[0]).not.toMatch(/>\s*Inicio\s*<\/a>/i);
+    }
+  });
+
+  it('keeps header script size strictly under 2048 bytes uncompressed', () => {
+    const headerPath = resolve(siteRoot, 'src/components/Header.astro');
+    const content = readFileSync(headerPath, 'utf-8');
+
+    const scriptMatch = content.match(/<script[\s\S]*?<\/script>/i);
+    expect(scriptMatch).not.toBeNull();
+    if (scriptMatch) {
+      const scriptBytes = Buffer.byteLength(scriptMatch[0], 'utf-8');
+      expect(scriptBytes).toBeLessThan(2048);
+    }
+  });
+});
+
+describe('SPEC-V2-W2-04: Footer Component Sitemap (Footer.astro)', () => {
+  it('imports FOOTER_SITEMAP from ../data/navigation', () => {
+    const footerPath = resolve(siteRoot, 'src/components/Footer.astro');
+    expect(existsSync(footerPath)).toBe(true);
+    const content = readFileSync(footerPath, 'utf-8');
+
+    expect(content).toMatch(/import\s+.*FOOTER_SITEMAP.*from\s+['"].*data\/navigation['"]/);
+  });
+
+  it('renders site map links to all 8 routes including /tienda-escalada-quito and excluding /outdoor-store', () => {
+    const footerPath = resolve(siteRoot, 'src/components/Footer.astro');
+    const content = readFileSync(footerPath, 'utf-8');
+
+    const expectedRoutes = [
+      '/',
+      '/cursos',
+      '/planes',
+      '/espacios',
+      '/tienda-escalada-quito',
+      '/danza-aerea',
+      '/muro-movil',
+      '/contacto',
+    ];
+    for (const route of expectedRoutes) {
+      expect(content).toContain(route);
+    }
+    expect(content).not.toContain('/outdoor-store');
+  });
+
+  it('renders official stacked slogan VIVE, RESPIRA, ESCALA, REPITE', () => {
+    const footerPath = resolve(siteRoot, 'src/components/Footer.astro');
+    const content = readFileSync(footerPath, 'utf-8');
+
+    expect(content).toContain('VIVE');
+    expect(content).toContain('RESPIRA');
+    expect(content).toContain('ESCALA');
+    expect(content).toContain('REPITE');
+  });
+});
+
+describe('SPEC-V2-W2-05: RockShape Component Structure (RockShape.astro)', () => {
+  it('verifies site/src/components/RockShape.astro exists on disk', () => {
+    const rockShapePath = resolve(siteRoot, 'src/components/RockShape.astro');
+    expect(existsSync(rockShapePath)).toBe(true);
+  });
+
+  it('applies --border-radius-blob token, 4px border, and playful shadow', () => {
+    const rockShapePath = resolve(siteRoot, 'src/components/RockShape.astro');
+    if (!existsSync(rockShapePath)) {
+      expect(existsSync(rockShapePath)).toBe(true);
+      return;
+    }
+    const content = readFileSync(rockShapePath, 'utf-8');
+
+    expect(content).toContain('var(--border-radius-blob)');
+    expect(content).toContain('border: 4px solid var(--color-charcoal)');
+    expect(content).toContain('var(--shadow-playful)');
+    expect(content).toContain('overflow: hidden');
+  });
+
+  it('supports hero variant with --border-radius-blob-hero and height clamp', () => {
+    const rockShapePath = resolve(siteRoot, 'src/components/RockShape.astro');
+    if (!existsSync(rockShapePath)) {
+      expect(existsSync(rockShapePath)).toBe(true);
+      return;
+    }
+    const content = readFileSync(rockShapePath, 'utf-8');
+
+    expect(content).toContain('var(--border-radius-blob-hero)');
+    expect(content).toContain('clamp(');
+  });
+});
+
+describe('SPEC-V2-W2-06: Breadcrumb Component Structure (Breadcrumb.astro)', () => {
+  it('verifies site/src/components/Breadcrumb.astro exists on disk', () => {
+    const breadcrumbPath = resolve(siteRoot, 'src/components/Breadcrumb.astro');
+    expect(existsSync(breadcrumbPath)).toBe(true);
+  });
+
+  it('renders landmark nav with aria-label="Migas de pan" and ol breadcrumb-list', () => {
+    const breadcrumbPath = resolve(siteRoot, 'src/components/Breadcrumb.astro');
+    if (!existsSync(breadcrumbPath)) {
+      expect(existsSync(breadcrumbPath)).toBe(true);
+      return;
+    }
+    const content = readFileSync(breadcrumbPath, 'utf-8');
+
+    expect(content).toContain('aria-label="Migas de pan"');
+    expect(content).toContain('<ol');
+    expect(content).toContain('breadcrumb');
+  });
+});
+
+describe('SPEC-V2-W2-07: Card Climb Motion & Global Section Colors (Card.astro & global.css)', () => {
+  it('verifies Card.astro implements transition and hover/focus transform translateY(-5px) rotate(-1deg)', () => {
+    const cardPath = resolve(siteRoot, 'src/components/Card.astro');
+    expect(existsSync(cardPath)).toBe(true);
+    const content = readFileSync(cardPath, 'utf-8');
+
+    expect(content).toContain('transition: transform .3s ease');
+    expect(content).toContain('translateY(-5px) rotate(-1deg)');
+  });
+
+  it('verifies global.css defines .bg-dark, .bg-yellow, and .bg-alt section utilities', () => {
+    const globalCssPath = resolve(siteRoot, 'src/styles/global.css');
+    expect(existsSync(globalCssPath)).toBe(true);
+    const content = readFileSync(globalCssPath, 'utf-8');
+
+    expect(content).toContain('.bg-dark');
+    expect(content).toContain('.bg-yellow');
+    expect(content).toContain('.bg-alt');
   });
 });

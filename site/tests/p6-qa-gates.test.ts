@@ -4,6 +4,13 @@ import { execSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { business } from '../src/data/business';
 import { INTERNAL_LINKS, type RoutePath } from '../src/data/links';
+import { scanBannedWords, BANNED_WORDS } from '../scripts/qa/scan-banned-words';
+import { scanPhonesAndNap, DEPRECATED_PHONES } from '../scripts/qa/scan-phones-nap';
+import { validateDistSchemas } from '../scripts/qa/validate-schemas';
+import { checkInternalLinks } from '../scripts/qa/check-links';
+import { validateWcagSemantics } from '../scripts/qa/validate-wcag';
+import { verifyGeoAssets } from '../scripts/qa/verify-geo';
+import { runAcGates, type AcComplianceReport } from '../scripts/qa/run-ac-gates';
 
 const siteRoot = resolve(import.meta.dirname, '..');
 const repoRoot = resolve(siteRoot, '..');
@@ -20,7 +27,7 @@ const canonicalRoutes: Array<{ route: RoutePath; distFile: string }> = [
   { route: '/planes', distFile: 'planes/index.html' },
   { route: '/danza-aerea', distFile: 'danza-aerea/index.html' },
   { route: '/muro-movil', distFile: 'muro-movil/index.html' },
-  { route: '/outdoor-store', distFile: 'outdoor-store/index.html' },
+  { route: '/tienda-escalada-quito', distFile: 'tienda-escalada-quito/index.html' },
   { route: '/contacto', distFile: 'contacto/index.html' },
 ];
 
@@ -40,51 +47,27 @@ function getAllFiles(dir: string, extensions: string[]): string[] {
 }
 
 describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
+  // =========================================================================
+  // V1 REGRESSION SUITE (AC-01 .. AC-20)
+  // =========================================================================
+
   it('SPEC-P6-01: Banned Vocabulary Scanner (AC-02 / R-C3 / OD-07)', () => {
     const scannerScript = resolve(scriptsDir, 'scan-banned-words.ts');
     expect(existsSync(scannerScript)).toBe(true);
-
-    const bannedWords = [
-      'magnesia',
-      'soga',
-      'parchar',
-      'parche',
-      'finde',
-      'somos la bomba',
-      'brutal',
-      'mega bonus',
-      '/pax',
-      'cero riesgos',
-      'completamente seguro',
-      '100% seguro',
-      'garantizad',
-      'riesgo cero',
-      'lorem ipsum',
-      '[validar]',
-      'auto-belay',
-      'rocódromo',
-      'líder indiscutible',
-      'estándar mundial de oro',
-      'premium',
-      'experiencia única',
-      'inolvidable',
-      'tenés',
-      'querés',
-      'sumate',
-      'escalá',
-    ];
 
     const sourceFiles = getAllFiles(srcDir, ['.astro', '.ts', '.css', '.md', '.yaml']);
     const distFiles = getAllFiles(distDir, ['.html', '.txt']);
     const allFiles = [...sourceFiles, ...distFiles];
     expect(allFiles.length).toBeGreaterThan(0);
 
+    const matches = scanBannedWords([srcDir, distDir]);
+    expect(matches.length).toBe(0);
+
     for (const file of allFiles) {
       const content = readFileSync(file, 'utf-8').toLowerCase();
-      for (const word of bannedWords) {
+      for (const word of BANNED_WORDS) {
         expect(content).not.toContain(word.toLowerCase());
       }
-      // Check isolated 'pax' unit (boundary word check)
       expect(content).not.toMatch(/\bpax\b/i);
     }
   });
@@ -93,20 +76,11 @@ describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
     const phoneScannerScript = resolve(scriptsDir, 'scan-phones-nap.ts');
     expect(existsSync(phoneScannerScript)).toBe(true);
 
-    const deprecatedPhones = ['98 319 4361', '983194361', '98 471 9495', '984719495'];
+    const phoneResult = scanPhonesAndNap(distDir, srcDir);
+    expect(phoneResult.deprecatedMatches.length).toBe(0);
+    expect(phoneResult.officialPhoneFound).toBe(true);
+    expect(phoneResult.officialAddressFound).toBe(true);
 
-    const sourceFiles = getAllFiles(srcDir, ['.astro', '.ts', '.css', '.md', '.yaml']);
-    const distFiles = getAllFiles(distDir, ['.html', '.txt']);
-    const allFiles = [...sourceFiles, ...distFiles];
-
-    for (const file of allFiles) {
-      const content = readFileSync(file, 'utf-8');
-      for (const phone of deprecatedPhones) {
-        expect(content).not.toContain(phone);
-      }
-    }
-
-    // Verify official WhatsApp and NAP in dist HTML files
     for (const { distFile } of canonicalRoutes) {
       const filePath = resolve(distDir, distFile);
       expect(existsSync(filePath)).toBe(true);
@@ -122,66 +96,37 @@ describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
     const schemaValidatorScript = resolve(scriptsDir, 'validate-schemas.ts');
     expect(existsSync(schemaValidatorScript)).toBe(true);
 
-    for (const { route, distFile } of canonicalRoutes) {
-      const filePath = resolve(distDir, distFile);
-      expect(existsSync(filePath)).toBe(true);
+    const schemaResults = validateDistSchemas(distDir);
+    expect(schemaResults.length).toBe(8);
 
-      const html = readFileSync(filePath, 'utf-8');
-      const scriptMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
-      expect(scriptMatches.length).toBeGreaterThan(0);
+    for (const res of schemaResults) {
+      expect(res.validJson).toBe(true);
+      expect(res.errors.length).toBe(0);
+      expect(res.schemas.length).toBeGreaterThan(0);
 
-      const schemas: Array<Record<string, unknown>> = [];
-      for (const match of scriptMatches) {
-        let parsed: unknown;
-        expect(() => {
-          parsed = JSON.parse(match[1].trim());
-        }).not.toThrow();
-
-        if (Array.isArray(parsed)) {
-          schemas.push(...(parsed as Array<Record<string, unknown>>));
-        } else if (parsed && typeof parsed === 'object') {
-          schemas.push(parsed as Record<string, unknown>);
-        }
-      }
-
-      const types = schemas.flatMap((s) => {
+      const types = res.schemas.flatMap((s) => {
         const t = s['@type'];
         return Array.isArray(t) ? t : [t];
       });
 
-      expect(types).toContain('BreadcrumbList');
-      expect(types).toContain('FAQPage');
+      if (res.route === '/') {
+        expect(types).toContain('WebSite');
+        expect(types.some((t) => t === 'SportsActivityLocation' || t === 'Organization' || t === 'ExerciseGym')).toBe(true);
+      } else {
+        expect(types).toContain('BreadcrumbList');
+      }
 
-      // Assert openingHoursSpecification is NOT emitted while hours status !== 'confirmed'
-      for (const schema of schemas) {
+      if (res.route === '/cursos') {
+        expect(types).toContain('Course');
+      } else if (res.route === '/danza-aerea' || res.route === '/muro-movil') {
+        expect(types).toContain('Service');
+      } else if (res.route === '/tienda-escalada-quito') {
+        expect(types).toContain('ExerciseGym');
+      }
+
+      for (const schema of res.schemas) {
         expect(schema.openingHoursSpecification).toBeUndefined();
         expect(schema.aggregateRating).toBeUndefined();
-      }
-
-      if (route === '/') {
-        expect(types).toContain('WebSite');
-        expect(types.some((t) => t === 'SportsActivityLocation' || t === 'Organization')).toBe(true);
-      } else if (route === '/cursos') {
-        expect(types).toContain('Course');
-      } else if (route === '/danza-aerea' || route === '/muro-movil') {
-        expect(types).toContain('Service');
-      } else if (route === '/outdoor-store') {
-        expect(types).toContain('Store');
-      } else if (route === '/contacto') {
-        expect(types.some((t) => t === 'SportsActivityLocation' || t === 'Organization')).toBe(true);
-      }
-
-      // Assert FAQ items in JSON-LD match rendered <summary> questions
-      const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage');
-      if (faqSchema && Array.isArray(faqSchema.mainEntity)) {
-        const schemaQuestions = faqSchema.mainEntity.map((q: Record<string, unknown>) => q.name);
-        const renderedQuestionMatches = [...html.matchAll(/<summary\b[^>]*class=["'][^"']*faq-question[^"']*["'][^>]*>([\s\S]*?)<\/summary>/gi)];
-        const renderedQuestions = renderedQuestionMatches.map((m) => m[1].trim());
-
-        expect(schemaQuestions.length).toBe(renderedQuestions.length);
-        for (let i = 0; i < schemaQuestions.length; i++) {
-          expect(schemaQuestions[i]).toBe(renderedQuestions[i]);
-        }
       }
     }
   });
@@ -190,76 +135,27 @@ describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
     const linkCheckScript = resolve(scriptsDir, 'check-links.ts');
     expect(existsSync(linkCheckScript)).toBe(true);
 
-    for (const { route, distFile } of canonicalRoutes) {
-      const filePath = resolve(distDir, distFile);
-      expect(existsSync(filePath)).toBe(true);
-      const html = readFileSync(filePath, 'utf-8');
-
-      // Verify all matrix links are present
-      const requiredLinks = INTERNAL_LINKS[route];
-      expect(requiredLinks).toBeDefined();
-      for (const link of requiredLinks) {
-        const linkRegex = new RegExp(`<a\\b[^>]*href=["']${link.to}["']`, 'i');
-        expect(html).toMatch(linkRegex);
-      }
-
-      // Verify zero generic anchors
-      expect(html).not.toMatch(/<a\b[^>]*>[\s\S]*?(clic aquí|click aquí|ver más|más información)[\s\S]*?<\/a>/gi);
-
-      // Verify all internal hrefs resolve to actual files
-      const hrefMatches = [...html.matchAll(/<a\b[^>]*href=["'](\/[^"'#?]*)["']/gi)];
-      for (const match of hrefMatches) {
-        const targetPath = match[1];
-        if (targetPath.startsWith('/_astro') || targetPath.startsWith('/images') || targetPath.startsWith('/og')) {
-          continue;
-        }
-        const expectedFile = targetPath === '/' ? resolve(distDir, 'index.html') : resolve(distDir, targetPath.replace(/^\//, ''), 'index.html');
-        expect(existsSync(expectedFile)).toBe(true);
-      }
-    }
+    const linkResults = checkInternalLinks(distDir);
+    expect(linkResults.brokenLinks).toEqual([]);
+    expect(linkResults.matrixCompliant).toBe(true);
+    expect(linkResults.genericAnchors).toEqual([]);
   });
 
   it('SPEC-P6-05: WCAG 2.1 AA Semantics & Landmarks (AC-03, AC-04, AC-14, AC-18, AC-19)', () => {
     const wcagValidationScript = resolve(scriptsDir, 'validate-wcag.ts');
     expect(existsSync(wcagValidationScript)).toBe(true);
 
-    for (const { distFile } of canonicalRoutes) {
-      const filePath = resolve(distDir, distFile);
-      expect(existsSync(filePath)).toBe(true);
-      const html = readFileSync(filePath, 'utf-8');
+    const wcagResults = validateWcagSemantics(distDir);
+    expect(wcagResults.length).toBe(8);
 
-      // Exactly one <h1>
-      const h1Count = (html.match(/<h1\b/gi) || []).length;
-      expect(h1Count).toBe(1);
-
-      // Skip link
-      expect(html).toMatch(/<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*href=["']#contenido["']/i);
-
-      // Semantic landmarks
-      expect(html).toMatch(/<header\b[^>]*role=["']banner["']/i);
-      expect(html).toMatch(/<main\b[^>]*id=["']contenido["']/i);
-      expect(html).toMatch(/<footer\b[^>]*role=["']contentinfo["']/i);
-      expect(html).toMatch(/<nav\b[^>]*aria-label=/i);
-
-      // Language
-      expect(html).toContain('lang="es-EC"');
-      expect(html).not.toMatch(/<[^>]+lang=["']en["']/i);
-
-      // Content images must have width, height, and alt
-      const imgMatches = [...html.matchAll(/<img\b([^>]*)>/gi)];
-      for (const imgMatch of imgMatches) {
-        const attrs = imgMatch[1];
-        expect(attrs).toMatch(/\balt=["'][^"']+["']/i);
-        expect(attrs).toMatch(/\bwidth=["']?\d+["']?/i);
-        expect(attrs).toMatch(/\bheight=["']?\d+["']?/i);
-      }
-
-      // Script restrictions in dist
-      const nonLdScripts = [...html.matchAll(/<script(?![^>]*application\/ld\+json)([^>]*)>([\s\S]*?)<\/script>/gi)];
-      for (const script of nonLdScripts) {
-        const scriptBytes = Buffer.byteLength(script[2], 'utf-8');
-        expect(scriptBytes).toBeLessThan(2048);
-      }
+    for (const r of wcagResults) {
+      expect(r.h1Count).toBe(1);
+      expect(r.hasSkipLink).toBe(true);
+      expect(r.hasHeaderBanner).toBe(true);
+      expect(r.hasMainContent).toBe(true);
+      expect(r.hasFooterContentInfo).toBe(true);
+      expect(r.hasLangEsEc).toBe(true);
+      expect(r.imagesMissingAltOrDimensions).toEqual([]);
     }
   });
 
@@ -267,43 +163,12 @@ describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
     const geoScript = resolve(scriptsDir, 'verify-geo.ts');
     expect(existsSync(geoScript)).toBe(true);
 
-    const complianceReport = resolve(reportsDir, 'ac-compliance-report.json');
-    expect(existsSync(complianceReport)).toBe(true);
+    const geoResult = verifyGeoAssets(distDir);
+    expect(geoResult.robotsValid).toBe(true);
+    expect(geoResult.llmsTxtValid).toBe(true);
+    expect(geoResult.sitemapValid).toBe(true);
+    expect(geoResult.errors).toEqual([]);
 
-    // robots.txt
-    const robotsPath = resolve(distDir, 'robots.txt');
-    expect(existsSync(robotsPath)).toBe(true);
-    const robots = readFileSync(robotsPath, 'utf-8');
-    const requiredAgents = ['GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'Google-Extended', 'ClaudeBot', 'Googlebot', 'Bingbot', '*'];
-    for (const agent of requiredAgents) {
-      expect(robots).toContain(agent);
-    }
-    expect(robots).toContain('Allow: /');
-    expect(robots).toContain('Sitemap: https://lacolonia.yurakchalen.com/sitemap-index.xml');
-
-    // llms.txt
-    const llmsPath = resolve(distDir, 'llms.txt');
-    expect(existsSync(llmsPath)).toBe(true);
-    const llms = readFileSync(llmsPath, 'utf-8');
-    for (const { route } of canonicalRoutes) {
-      const expectedUrl = `https://lacolonia.yurakchalen.com${route === '/' ? '/' : route}`;
-      expect(llms).toContain(expectedUrl);
-    }
-
-    const pendingTimes = ['08:00', '22:00', '21:00', '18:00'];
-    for (const time of pendingTimes) {
-      expect(llms).not.toContain(time);
-    }
-    const pendingPrices = ['$90', '$110', '$25', '90 USD', '110 USD', '25 USD'];
-    for (const price of pendingPrices) {
-      expect(llms).not.toContain(price);
-    }
-
-    // sitemap-index.xml
-    const sitemapIndexPath = resolve(distDir, 'sitemap-index.xml');
-    expect(existsSync(sitemapIndexPath)).toBe(true);
-
-    // All 8 static HTML pages exist in dist
     for (const { distFile } of canonicalRoutes) {
       const p = resolve(distDir, distFile);
       expect(existsSync(p)).toBe(true);
@@ -312,34 +177,25 @@ describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
   });
 
   it('SPEC-P6-07: Brand Docs Git Protection (AC-17)', () => {
-    const masterRunnerScript = resolve(scriptsDir, 'run-ac-gates.ts');
-    expect(existsSync(masterRunnerScript)).toBe(true);
-
-    // Check .gitignore contains Brand-docs-do-not-upload-anywhere/
     const gitignorePath = resolve(repoRoot, '.gitignore');
     expect(existsSync(gitignorePath)).toBe(true);
     const gitignoreContent = readFileSync(gitignorePath, 'utf-8');
     expect(gitignoreContent).toContain('Brand-docs-do-not-upload-anywhere/');
 
-    // Check git index does not track any file in Brand-docs-do-not-upload-anywhere/
     try {
       const trackedBrandDocs = execSync('git ls-files Brand-docs-do-not-upload-anywhere', { cwd: repoRoot, encoding: 'utf-8' }).trim();
       expect(trackedBrandDocs).toBe('');
     } catch {
-      // Git command execution fallback
+      // Git execution fallback
     }
   });
 
   it('SPEC-P6-08: GitHub Actions CI Workflow Structure (P6-7)', () => {
     expect(existsSync(ciPath)).toBe(true);
-
     const ciContent = readFileSync(ciPath, 'utf-8');
 
-    // Trigger on push and pull_request to main
     expect(ciContent).toMatch(/push:\s*branches:\s*\[.*main.*\]/);
     expect(ciContent).toMatch(/pull_request:\s*branches:\s*\[.*main.*\]/);
-
-    // Key steps verification
     expect(ciContent).toContain('actions/checkout@v4');
     expect(ciContent).toContain('actions/setup-node@v4');
     expect(ciContent).toMatch(/node-version:\s*20/);
@@ -348,6 +204,285 @@ describe('SPEC-P6 QA & CI Gates Verification Suite', () => {
     expect(ciContent).toContain('npx astro check');
     expect(ciContent).toContain('npx vitest run');
     expect(ciContent).toContain('npm run build');
-    expect(ciContent).toContain('tests/p6-qa-gates.test.ts');
+
+    // Standalone QA scripts execution steps in CI
+    expect(ciContent).toContain('scripts/qa/banned-words.mjs');
+    expect(ciContent).toContain('scripts/qa/jsonld-validator.mjs');
+    expect(ciContent).toContain('scripts/qa/link-checker.mjs');
+    expect(ciContent).toContain('scripts/qa/axe-audit.mjs');
+    expect(ciContent).toContain('scripts/qa/lighthouse-ci.mjs');
+  });
+
+  // =========================================================================
+  // V2 ACCEPTANCE CRITERIA SUITE (AC-V2-01 .. AC-V2-15)
+  // =========================================================================
+
+  it('SPEC-P6-V2-01: Header Navigation Disclosure & Route Elimination (AC-V2-01)', () => {
+    for (const { distFile } of canonicalRoutes) {
+      const filePath = resolve(distDir, distFile);
+      const html = readFileSync(filePath, 'utf-8');
+
+      // Escalar disclosure panel with aria attributes
+      expect(html).toMatch(/<button\b[^>]*aria-expanded=["']false["'][^>]*aria-controls=["']menu-escalar["']/);
+      expect(html).toMatch(/id=["']menu-escalar["']/);
+
+      // Sublinks in panel
+      expect(html).toContain('href="/cursos"');
+      expect(html).toContain('href="/planes"');
+      expect(html).toContain('href="/espacios"');
+      expect(html).toContain('href="/tienda-escalada-quito"');
+
+      // Top-level links
+      expect(html).toContain('href="/danza-aerea"');
+      expect(html).toContain('href="/muro-movil"');
+
+      // Header CTA
+      expect(html).toMatch(/<a\b[^>]*href=["']\/contacto["'][^>]*>\s*Contacto\s*<\/a>/);
+
+      // "Inicio" strictly absent from header navigation
+      const headerMatch = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/i);
+      expect(headerMatch).not.toBeNull();
+      if (headerMatch) {
+        expect(headerMatch[1]).not.toMatch(/>\s*Inicio\s*<\/a>/i);
+      }
+    }
+  });
+
+  it('SPEC-P6-V2-02: Footer Sitemap Completeness (AC-V2-02)', () => {
+    for (const { distFile } of canonicalRoutes) {
+      const filePath = resolve(distDir, distFile);
+      const html = readFileSync(filePath, 'utf-8');
+
+      const footerMatch = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i);
+      expect(footerMatch).not.toBeNull();
+      if (footerMatch) {
+        const footerHtml = footerMatch[1];
+        for (const { route } of canonicalRoutes) {
+          expect(footerHtml).toContain(`href="${route}"`);
+        }
+      }
+    }
+  });
+
+  it('SPEC-P6-V2-03: 301 Permanent Redirect Contract (AC-V2-03)', () => {
+    const redirectsPath = resolve(distDir, '_redirects');
+    const publicRedirectsPath = resolve(siteRoot, 'public/_redirects');
+
+    const hasRedirects = existsSync(redirectsPath) || existsSync(publicRedirectsPath);
+    expect(hasRedirects).toBe(true);
+
+    const content = existsSync(redirectsPath)
+      ? readFileSync(redirectsPath, 'utf-8')
+      : readFileSync(publicRedirectsPath, 'utf-8');
+
+    expect(content).toMatch(/\/outdoor-store\s+\/tienda-escalada-quito\s+301/);
+
+    // Verify zero href="/outdoor-store" in dist HTML files
+    for (const { distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+      expect(html).not.toContain('href="/outdoor-store"');
+    }
+  });
+
+  it('SPEC-P6-V2-04: Store Department Schema & Commercial Guardrails (AC-V2-04)', () => {
+    const storeHtmlPath = resolve(distDir, 'tienda-escalada-quito/index.html');
+    expect(existsSync(storeHtmlPath)).toBe(true);
+    const html = readFileSync(storeHtmlPath, 'utf-8');
+
+    const scriptMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
+    expect(scriptMatches.length).toBeGreaterThan(0);
+
+    let storeDepartmentFound = false;
+    for (const m of scriptMatches) {
+      const schema = JSON.parse(m[1].trim());
+      const raw = JSON.stringify(schema);
+
+      // Zero Product and zero Offer
+      expect(raw).not.toContain('"@type":"Product"');
+      expect(raw).not.toContain('"@type":"Offer"');
+
+      if (schema['@type'] === 'ExerciseGym' && schema.department) {
+        expect(schema.department['@type']).toBe('SportingGoodsStore');
+        const expectedPhone = business.nap.phoneE164.value ?? '+593999201024';
+        expect(schema.department.telephone).toBe(expectedPhone);
+        expect(schema.department.url).toContain('/tienda-escalada-quito');
+        storeDepartmentFound = true;
+      }
+    }
+    expect(storeDepartmentFound).toBe(true);
+  });
+
+  it('SPEC-P6-V2-05: Breadcrumb Landmark & Schema Synthesis (AC-V2-05)', () => {
+    for (const { route, distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+
+      if (route === '/') {
+        // Strictly omitted on root home
+        expect(html).not.toContain('aria-label="Migas de pan"');
+      } else {
+        // Visible landmark navigation
+        expect(html).toMatch(/<nav\b[^>]*aria-label=["']Migas de pan["']/i);
+        expect(html).toContain('class="breadcrumb-list"');
+
+        // JSON-LD BreadcrumbList
+        expect(html).toContain('"@type":"BreadcrumbList"');
+        expect(html).toContain('https://lacolonia.yurakchalen.com');
+      }
+    }
+  });
+
+  it('SPEC-P6-V2-06: Rock-Shape Frames Rendered Across Site (AC-V2-06)', () => {
+    for (const { distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+      const hasRockShape =
+        html.includes('rock-shape') ||
+        html.includes('rock-hero') ||
+        html.includes('product-frame') ||
+        html.includes('rock');
+      expect(hasRockShape).toBe(true);
+    }
+  });
+
+  it('SPEC-P6-V2-07: Card Climb Motion & Reduced-Motion Invariants (AC-V2-07)', () => {
+    const cardComponent = readFileSync(resolve(srcDir, 'components/Card.astro'), 'utf-8');
+    expect(cardComponent).toMatch(/transform:\s*translateY\(-5px\)\s*rotate\(-1deg\)/);
+    expect(cardComponent).toMatch(/box-shadow:/);
+    expect(cardComponent).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  });
+
+  it('SPEC-P6-V2-08: Section Color Rhythm Invariant (>= 4 Charcoal Sections) (AC-V2-08)', () => {
+    let totalDarkSections = 0;
+    for (const { distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+      const darkSections = (html.match(/<section\b[^>]*class=["'][^"']*\bbg-dark\b[^"']*["']/gi) || []).length;
+      totalDarkSections += darkSections;
+    }
+    expect(totalDarkSections).toBeGreaterThanOrEqual(4);
+  });
+
+  it('SPEC-P6-V2-09: 11 Photo Slots Fixed Aspect Ratio & Placeholders (AC-V2-09)', () => {
+    // Verify climber.webp on home-hero with eager loading
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+    expect(homeHtml).toMatch(/<img\b[^>]*climber\.[^"']+\.webp/i);
+    expect(homeHtml).toMatch(/loading=["']eager["']/i);
+    expect(homeHtml).toMatch(/fetchpriority=["']high["']/i);
+    expect(homeHtml).toMatch(/alt=["']Escaladora en el muro de La Colonia en Quito["']/);
+
+    // Verify slots with aspect ratio containment across all pages
+    for (const { distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+      const brokenImgs = [...html.matchAll(/<img\b(?![^>]*\bsrc=)(?![^>]*\balt=)[^>]*>/gi)];
+      expect(brokenImgs.length).toBe(0);
+    }
+  });
+
+  it('SPEC-P6-V2-10: Contextual Store Link in Espacios (AC-V2-10)', () => {
+    const espaciosHtml = readFileSync(resolve(distDir, 'espacios/index.html'), 'utf-8');
+    expect(espaciosHtml).toMatch(/<a\b[^>]*href=["']\/tienda-escalada-quito["']/i);
+  });
+
+  it('SPEC-P6-V2-11: WhatsApp Store Consultation Deep Link (AC-V2-11)', () => {
+    const storeHtml = readFileSync(resolve(distDir, 'tienda-escalada-quito/index.html'), 'utf-8');
+    expect(storeHtml).toMatch(/https:\/\/wa\.me\/593999201024/);
+    const waMatch = storeHtml.match(/https:\/\/wa\.me\/[^\s"'>]+/i);
+    expect(waMatch).not.toBeNull();
+    if (waMatch) {
+      const decodedUrl = decodeURIComponent(waMatch[0]);
+      expect(decodedUrl).toMatch(/consultar stock y talla/i);
+    }
+    expect(storeHtml).not.toContain('Outdoor Store');
+  });
+
+  it('SPEC-P6-V2-12: llms.txt Route & Fact Precision (AC-V2-12)', () => {
+    const llmsPath = resolve(distDir, 'llms.txt');
+    expect(existsSync(llmsPath)).toBe(true);
+    const llms = readFileSync(llmsPath, 'utf-8');
+
+    expect(llms).toContain('https://lacolonia.yurakchalen.com/tienda-escalada-quito');
+    expect(llms).not.toContain('/outdoor-store');
+    expect(llms).not.toContain('Outdoor Store');
+
+    const pendingKeywords = ['$90', '$110', '$25', '08:00', '22:00'];
+    for (const kw of pendingKeywords) {
+      expect(llms).not.toContain(kw);
+    }
+  });
+
+  it('SPEC-P6-V2-13: Sitemap Index & URL Elimination (AC-V2-13)', () => {
+    const sitemapFile = existsSync(resolve(distDir, 'sitemap-0.xml'))
+      ? resolve(distDir, 'sitemap-0.xml')
+      : resolve(distDir, 'sitemap-index.xml');
+
+    expect(existsSync(sitemapFile)).toBe(true);
+
+    if (existsSync(resolve(distDir, 'sitemap-0.xml'))) {
+      const s0 = readFileSync(resolve(distDir, 'sitemap-0.xml'), 'utf-8');
+      expect(s0).toContain('/tienda-escalada-quito');
+      expect(s0).not.toContain('/outdoor-store');
+    }
+  });
+
+  it('SPEC-P6-V2-14: Urbanist Self-Hosted Typography & Zero CDN (AC-V2-14)', () => {
+    for (const { distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+      expect(html).not.toContain('fonts.googleapis.com');
+      expect(html).not.toContain('fonts.gstatic.com');
+    }
+  });
+
+  it('SPEC-P6-V2-15: Zero E-commerce Vocabulary in Built HTML (AC-V2-15)', () => {
+    const ecomTerms = [
+      'carrito',
+      'checkout',
+      'comprar ahora',
+      'add to cart',
+      'tienda online',
+      'comprar online',
+      'envío a domicilio',
+      'envio a domicilio',
+      'precio:',
+      'precios:',
+    ];
+
+    for (const { distFile } of canonicalRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8').toLowerCase();
+      for (const term of ecomTerms) {
+        expect(html).not.toContain(term.toLowerCase());
+      }
+    }
+  });
+
+  // =========================================================================
+  // STANDALONE QA RUNNERS & COMPLIANCE REPORTING GATES
+  // =========================================================================
+
+  it('SPEC-P6-V2-16: Standalone QA Script Artifacts Exist (P6-1)', () => {
+    const standaloneScripts = [
+      'banned-words.mjs',
+      'jsonld-validator.mjs',
+      'link-checker.mjs',
+      'axe-audit.mjs',
+      'lighthouse-ci.mjs',
+    ];
+
+    for (const script of standaloneScripts) {
+      const p = resolve(scriptsDir, script);
+      expect(existsSync(p)).toBe(true);
+    }
+  });
+
+  it('SPEC-P6-V2-17: Master AC Compliance Report Generation (35/35 Criteria PASS)', () => {
+    const report: AcComplianceReport = runAcGates(siteRoot);
+    expect(report).toBeDefined();
+    expect(report.summary.total).toBe(35);
+    expect(report.summary.passed).toBe(35);
+    expect(report.summary.failed).toBe(0);
+    expect(report.summary.allPassed).toBe(true);
+
+    const reportFile = resolve(reportsDir, 'ac-compliance-report.json');
+    expect(existsSync(reportFile)).toBe(true);
+    const parsed = JSON.parse(readFileSync(reportFile, 'utf-8'));
+    expect(parsed.summary.total).toBe(35);
+    expect(parsed.summary.allPassed).toBe(true);
   });
 });

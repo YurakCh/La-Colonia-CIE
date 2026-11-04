@@ -1,39 +1,39 @@
-# Pre-Inspection Briefing para Yurak (Gate 3 — Content & FAQ)
+# Pre-Inspection Briefing para Yurak (Gate 3 — Sprint v2 Wave 2: Content & FAQ)
 
 ## Estado del Sistema & Rutas Verificadas
-- **Dominio auditado:** Wave 3B (`Package P3: Copy & FAQ Content Collections`).
-- **Colecciones de contenido validadas (16/16 archivos):**
-  - **Páginas Markdown (`site/src/content/pages/*.md`):** `index.md`, `cursos.md`, `espacios.md`, `planes.md`, `danza-aerea.md`, `muro-movil.md`, `outdoor-store.md`, `contacto.md`.
-  - **Preguntas frecuentes YAML (`site/src/content/faq/*.yaml`):** `index.yaml`, `cursos.yaml`, `espacios.yaml`, `planes.yaml`, `danza-aerea.yaml`, `muro-movil.yaml`, `outdoor-store.yaml`, `contacto.yaml`.
-- **Servidor Dev & Estado de Red:** Servidor local activo en `http://localhost:4321`. HTTP 200 OK en ruta raíz, waterfall limpio y CSS institucional cargado correctamente.
-- **Topología de Rutas y Próxima Ola:** De acuerdo con `decisions.md` §2 y §7, las páginas físicas `site/src/pages/*.astro` para las 8 rutas se ensamblan en Wave 4 (`Pod P5 — Page Assembly`). En esta fase Wave 3B se verificó exhaustivamente el 100% de los datos fuente, frontmatters, metadatos SEO y respuestas AEO que alimentarán dichas páginas.
-- **Compilación y Pruebas Unitarias/Regresión:**
-  - `astro check`: 0 errores, 0 advertencias.
-  - `astro build`: Compilación estática exitosa con 0 errores.
-  - `vitest run tests/p3-copy-faq.test.ts`: **29/29 tests en verde**.
-  - Regresión completa (`vitest run`): **96/96 tests en verde** (P0, P1, P2-P4 y P3).
+- **Dominio auditado:** `content-faq` (Sprint v2 Wave 2 — Package V2-P3 Copy & FAQ Migration).
+- **Colecciones de contenido validadas:**
+  - `site/src/content/pages/tienda-escalada-quito.md` (creado: ruta canónica `/tienda-escalada-quito`, title de 52 caracteres arbitrado bajo la cota de 60, h1 de 61 caracteres, descripción de 154 caracteres, 2 secciones temáticas, cero términos de comercio electrónico).
+  - `site/src/content/faq/tienda-escalada-quito.yaml` (creado: 4 ítems AEO de 35–70 palabras, 3 ítems renderizables y 1 condicional vinculado al hecho `store.brands`).
+  - `site/src/content/faq/espacios.yaml` (actualizado: ítem cross-domain inyectado `donde-compro-pies-de-gato-quito` apuntando a la tienda física en Av. República / Plaza de las Américas).
+  - Eliminación definitiva certificada: `site/src/content/pages/outdoor-store.md` y `site/src/content/faq/outdoor-store.yaml` borrados del repositorio.
+- **Rutas en Servidor Dev (`http://localhost:4321`):**
+  - `/espacios`: 200 OK. Renderiza en vivo el nuevo ítem cross-domain de preguntas frecuentes sobre compra de pies de gato en Quito.
+  - Nota de arquitectura de rutas: La página Astro física `site/src/pages/tienda-escalada-quito.astro` está reservada para ensamblaje en Wave 3 (`Pod Core Web: V2-P5 Page Assembly`) de acuerdo con la matriz de `decisions.md` §7.
+- **Batería de Pruebas Unitarias y Regresión:**
+  - Vitest target `p3-copy-faq.test.ts`: **34/34 tests en verde**.
+  - Regresión combinada con Wave 1 y Wave 2 (`p0`, `p1`, `p2-p4`, `p3`): **132/132 tests en verde**.
 
 ## Hallazgos Visuales & Detalles de Experiencia
-- **Comportamiento Multi-Viewport (`http://localhost:4321`):**
-  - **Mobile (390x844):** Verificado en Chromium. `scrollWidth <= innerWidth`, sin desbordamiento horizontal ni bleeding (`overflow-x`).
-  - **Tablet (768x1024):** Proporciones visuales estables, alineación limpia y márgenes simétricos.
-  - **Desktop (1440x900):** Escala de tipografía y espaciados de acuerdo con los tokens institucionales.
-- **Estructura y Redacción AEO (Answer Engine Optimization):**
-  - Las 32 preguntas frecuentes cumplen la regla mandatoria de responder de forma directa y concluyente en la primera oración.
-  - Rango de extensión estrictamente controlado entre 35 y 70 palabras por respuesta para favorecer citas precisas en motores de búsqueda generativa (AI Overviews, ChatGPT, Perplexity).
+- **Comportamiento Multi-Viewport (`/espacios`):**
+  - **Mobile (390x844):** Verificado en Chromium DevTools. `scrollWidth <= innerWidth` estricto (487px/502px), sin desbordamiento horizontal ni pérdidas en el margen derecho.
+  - **Tablet (768x1024):** Alineación centrada de bloques y acordeones de preguntas frecuentes.
+  - **Desktop (1440x900):** Estructura armónica y visualmente consistente con los tokens de diseño institucional.
+- **Interacción con FAQ Inyectado (`donde-compro-pies-de-gato-quito`):**
+  - Verificado en el DOM: el acordeón semántico `<details id="donde-compro-pies-de-gato-quito">` se encuentra presente y activo en `/espacios`.
+  - Al interactuar (`click` en `<summary>`), el componente abre de forma fluida mostrando la respuesta directa ("Puedes adquirir pies de gato directamente en la tienda física de La Colonia ubicada en la Av. República frente a Plaza de las Américas..."), respetando el rango de 50 palabras.
 - **Gating de Hechos no Confirmados (`Fact<T>`):**
-  - Todas las preguntas que involucran datos clasificados como `unknown` (ej. altura no confirmada de muro de cuerda, tarifas no validadas) cuentan con directiva `requires[]` vinculada a `site/src/data/business.ts`. Al procesarse con `resolveFaq()`, son filtradas automáticamente para evitar cualquier promesa falsa o dato impreciso.
-- **Integridad Dialectal y Reglas de Marca:**
-  - Español ecuatoriano formal/cercano (`es-EC`), con tuteo natural y cero voseo rioplatense (`tenés`, `querés`, `sumate`).
-  - Cero apariciones de términos prohibidos (`magnesia`, `soga`, `cero riesgos`, `100% seguro`, `brutal`, `rocodromo`).
-  - Cero números de teléfono antiguos (`98 319 4361`, `98 471 9495`). Uso exclusivo del WhatsApp oficial `+593 99 920 1024`.
+  - En `espacios.yaml`, el ítem `zona-slackline-equilibrio` condicionado a `features.slackline` (`unknown`) permanece filtrado de la UI.
+  - En `tienda-escalada-quito.yaml`, el ítem condicionado a `store.brands` (`unknown`) queda filtrado deterministicamente por `resolveFaq()`.
+- **Integridad de Vocabulario y Dialecto `es-EC`:**
+  - 100% erradicación del término obsoleto *"Outdoor Store"*, sin menciones a compra en línea, carritos ni despachos nacionales.
+  - Uso estricto de *"magnesio"*, *"pies de gato (zapatos de escalada)"*, tuteo formal ecuatoriano y cero voseo.
 
 ## Telemetría de Navegador
-- **Errores de Consola:** 0 excepciones JavaScript no capturadas, 0 rechazos de promesas, 0 advertencias de hidratación de Astro.
-- **Waterfall de Red:** Recursos CSS cargados con código HTTP 200 y parsing inmediato.
-- **Resiliencia en Rutas de Rescate:** Solicitudes a rutas aún no ensambladas (`/cursos`, etc.) son gestionadas limpiamente sin volcados de pila ni fallas de servidor.
+- **Errores de Consola:** 0 excepciones JavaScript no capturadas, 0 rechazos de promesas, 0 fallas de hidratación en la ruta `/espacios`.
+- **Waterfall de Red:** Hojas de estilos y componentes cargando con HTTP 200/304 limpios.
 
 ## Ruta Recomendada de Inspección Humana
-1. **Inspección de Colecciones de Páginas:** Revisar `site/src/content/pages/` y validar que cada uno de los 8 archivos `.md` contiene su frontmatter completo (`route`, `title`, `description`, `h1`, `ogImage`, `factBlock`).
-2. **Inspección de Colecciones FAQ:** Abrir `site/src/content/faq/` para verificar las 32 preguntas y comprobar la estructura AEO directa en la primera oración y los filtros `requires[]`.
-3. **Verificación de Suite Automatizada:** Ejecutar en terminal `cd site && npx vitest run tests/p3-copy-faq.test.ts` para constatar los 29 tests en verde que blindan el contrato de contenidos de La Colonia CIE.
+1. **Inspección de Colección Tienda:** Revisar `site/src/content/pages/tienda-escalada-quito.md` para constatar los metadatos frontmatter (`title`, `description`, `factBlock`) y la ausencia de términos anglosajones de tienda online.
+2. **Prueba Interactiva en `/espacios`:** Navegar en navegador a `http://localhost:4321/espacios`, desplazarse a la sección de Preguntas Frecuentes y pulsar la pregunta *"¿Dónde compro pies de gato en Quito?"* para confirmar el despliegue de la respuesta orientada a la tienda física.
+3. **Verificación Automatizada:** Ejecutar en terminal `cd site && npx vitest run tests/p3-copy-faq.test.ts` para validar los 34 tests en verde que blindan la migración de contenidos hacia la nueva ruta de tienda.

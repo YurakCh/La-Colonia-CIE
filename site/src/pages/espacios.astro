@@ -8,6 +8,7 @@ import FactBlock from '../components/FactBlock.astro';
 import Card from '../components/Card.astro';
 import EquipoSeguridad from '../components/EquipoSeguridad.astro';
 import Faq from '../components/Faq.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { getEntry, render } from 'astro:content';
 import { business } from '../data/business';
 import { INTERNAL_LINKS } from '../data/links';
@@ -54,26 +55,56 @@ const canonicalUrl = `${siteUrl}${route}`;
   />
 
   <div class="page-content">
+    <Breadcrumb items={[{ label: page.data.title, href: route }]} />
+
     <FactBlock text={page.data.factBlock} />
 
     <section class="page-intro" aria-labelledby="section-intro">
       <Content />
     </section>
 
-    <section class="features-section" aria-label="Zonas del gimnasio">
-      <div class="cards-grid">
-        <Card title="Muro de Cuerda" variant="default">
-          <p>Vías continuas de escalada con descuelgues y seguros verificados para entrenamiento deportivo.</p>
-        </Card>
-        <Card title="Zona de Boulder" variant="default">
-          <p>Muro de bloque con distintas inclinaciones y problemas técnicos protegidos con colchonetas.</p>
-        </Card>
-        <Card title="Autoaseguro" variant="default">
-          <p>Líneas equipadas con sistemas de autoaseguro para practicar ascensos de forma independiente.</p>
-        </Card>
-        <Card title="Acondicionamiento Físico" variant="default">
-          <p>Espacio equipado con barras, pesas y campus board para complementar tu fuerza y resistencia.</p>
-        </Card>
+    <div class="photo-slots-row">
+      <div class="rock-shape photo-slot-item">
+        <p class="photo-placeholder">Foto boulder</p>
+      </div>
+      <div class="rock-shape photo-slot-item">
+        <p class="photo-placeholder">Foto entrenamiento</p>
+      </div>
+      <div class="rock-shape photo-slot-item">
+        <p class="photo-placeholder">Foto comunidad</p>
+      </div>
+    </div>
+
+    <section class="features-section bg-dark" aria-label="Zonas del gimnasio">
+      <div class="section-container">
+        <h2>Áreas Especializadas de Escalada</h2>
+        <div class="cards-grid">
+          <Card title="Muro de Cuerda" variant="dark">
+            <p>Vías continuas de escalada con descuelgues y seguros verificados para entrenamiento deportivo.</p>
+          </Card>
+          <Card title="Zona de Boulder" variant="dark">
+            <p>Muro de bloque con distintas inclinaciones y problemas técnicos protegidos con colchonetas.</p>
+          </Card>
+          <Card title="Autoaseguro" variant="dark">
+            <p>Líneas equipadas con sistemas de autoaseguro para practicar ascensos de forma independiente.</p>
+          </Card>
+          <Card title="Acondicionamiento Físico" variant="dark">
+            <p>Espacio equipado con barras, pesas y campus board para complementar tu fuerza y resistencia.</p>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <section class="equipment-highlight bg-yellow" aria-label="Equipamiento y tienda">
+      <div class="section-container">
+        <h2>Equípate en Nuestras Instalaciones</h2>
+        <p>
+          Antes o después de tu sesión, visita nuestra{' '}
+          <a href="/tienda-escalada-quito" class="store-highlight-link">
+            tienda de escalada en Quito: pies de gato, magnesio y arneses
+          </a>{' '}
+          ubicada directamente en la recepción del gimnasio.
+        </p>
       </div>
     </section>
 
@@ -106,11 +137,60 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-md);
   }
 
+  .photo-slots-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-md);
+    margin: var(--spacing-md) 0;
+  }
+
+  .photo-slot-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    background-color: var(--color-lilac);
+  }
+
+  .photo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-charcoal);
+  }
+
+  .features-section {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+  }
+
+  .features-section h2 {
+    color: var(--color-yellow);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .equipment-highlight {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+    text-align: center;
+  }
+
+  .store-highlight-link {
+    color: var(--color-charcoal);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
   .cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: var(--spacing-md);
-    margin: var(--spacing-lg) 0;
   }
 
   .internal-links {

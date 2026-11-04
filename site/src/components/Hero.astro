@@ -5,6 +5,16 @@ import WhatsAppCta from './WhatsAppCta.astro';
 export interface Props {
   h1: string;
   subtitle?: string;
+  descriptor?: string;
+  variant?: 'default' | 'split';
+  primaryButton?: {
+    href: string;
+    label: string;
+  };
+  secondaryButton?: {
+    href: string;
+    label: string;
+  };
   primaryCta?: {
     ctx: WaContext;
     label: string;
@@ -16,30 +26,63 @@ export interface Props {
   };
 }
 
-const { h1, subtitle, primaryCta, secondaryCta } = Astro.props;
+const {
+  h1,
+  subtitle,
+  descriptor,
+  variant = 'default',
+  primaryButton,
+  secondaryButton,
+  primaryCta,
+  secondaryCta,
+} = Astro.props;
+
+const isSplit = variant === 'split';
 ---
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-content">
-    <h1 id="hero-title" class="hero-heading">
-      {h1}
-    </h1>
-    {subtitle && <p class="hero-subtitle">{subtitle}</p>}
+
+<section class:list={['hero', { 'hero--split': isSplit }]} aria-labelledby="hero-title">
+  <div class:list={isSplit ? 'hero-split' : 'hero-content'}>
+    <div class:list={isSplit ? 'hero-copy' : 'hero-main'}>
+      {descriptor && <span class="hero-descriptor">{descriptor}</span>}
+      <h1 id="hero-title" class="hero-heading" set:html={h1} />
+      {subtitle && <p class="hero-subtitle">{subtitle}</p>}
+      {
+        (secondaryButton || primaryButton) ? (
+          <div class="btn-group">
+            {secondaryButton && (
+              <a href={secondaryButton.href} class="btn btn-secondary">
+                {secondaryButton.label}
+              </a>
+            )}
+            {primaryButton && (
+              <a href={primaryButton.href} class="btn btn-primary">
+                {primaryButton.label}
+              </a>
+            )}
+          </div>
+        ) : (primaryCta || secondaryCta) && (
+          <div class="hero-actions">
+            {primaryCta && (
+              <WhatsAppCta
+                ctx={primaryCta.ctx}
+                label={primaryCta.label}
+                detail={primaryCta.detail}
+                variant="primary"
+              />
+            )}
+            {secondaryCta && (
+              <a href={secondaryCta.href} class="hero-secondary-link">
+                {secondaryCta.label}
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
     {
-      (primaryCta || secondaryCta) && (
-        <div class="hero-actions">
-          {primaryCta && (
-            <WhatsAppCta
-              ctx={primaryCta.ctx}
-              label={primaryCta.label}
-              detail={primaryCta.detail}
-              variant="primary"
-            />
-          )}
-          {secondaryCta && (
-            <a href={secondaryCta.href} class="hero-secondary-link">
-              {secondaryCta.label}
-            </a>
-          )}
+      isSplit && (
+        <div class="hero-photo">
+          <slot name="media" />
         </div>
       )
     }
@@ -48,10 +91,17 @@ const { h1, subtitle, primaryCta, secondaryCta } = Astro.props;
 
 <style>
   .hero {
-    padding: var(--spacing-xl) var(--spacing-md);
     background-color: var(--bg-energy);
     color: var(--text-on-yellow);
     border-bottom: 3px solid var(--color-charcoal);
+  }
+
+  .hero:not(.hero--split) {
+    padding: var(--spacing-xl) var(--spacing-md);
+  }
+
+  .hero--split {
+    padding: 0;
   }
 
   .hero-content {
@@ -59,16 +109,48 @@ const { h1, subtitle, primaryCta, secondaryCta } = Astro.props;
     margin: 0 auto;
   }
 
+  .hero-split {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy {
+    background: var(--color-yellow);
+    color: var(--color-charcoal);
+    padding: clamp(2.5rem, 7vw, 5.5rem) clamp(1.25rem, 5vw, 4.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-descriptor {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-charcoal);
+    margin-bottom: var(--spacing-xs);
+  }
+
   .hero-heading {
-    font-size: clamp(2rem, 4.5vw, 3.25rem);
-    margin: 0 0 var(--spacing-sm) 0;
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--spacing-xs) 0;
     color: var(--text-on-yellow);
   }
 
   .hero-subtitle {
     font-size: 1.15rem;
-    margin: 0 0 var(--spacing-md) 0;
-    max-width: 68ch;
+    line-height: 1.5;
+    max-width: 36rem;
+    margin: var(--spacing-xs) 0 var(--spacing-sm) 0;
+    color: var(--text-on-yellow);
   }
 
   .hero-actions {
@@ -76,6 +158,7 @@ const { h1, subtitle, primaryCta, secondaryCta } = Astro.props;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
   }
 
   .hero-secondary-link {
@@ -93,5 +176,64 @@ const { h1, subtitle, primaryCta, secondaryCta } = Astro.props;
     border-radius: var(--border-radius-md);
     box-shadow: var(--shadow-playful);
     text-decoration: none;
+  }
+
+  .hero-copy :global(.btn:not(.btn-primary)) {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+    border-color: var(--color-charcoal);
+  }
+
+  .hero-copy :global(.btn:not(.btn-primary):hover) {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+  }
+
+  .hero-photo {
+    min-height: 320px;
+    background: var(--color-yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .hero-photo :global(.rock-shape.hero-media) {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+  }
+
+  .hero-photo :global(.rock-shape.hero-media img) {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    object-fit: cover;
+    object-position: 28% center;
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .hero-split {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+
+    .hero-photo {
+      padding: 2rem 2.5rem 2rem 0.5rem;
+    }
+
+    .hero-photo :global(.rock-shape.hero-media) {
+      width: 100%;
+      height: clamp(520px, 72vh, 700px);
+      min-height: 0;
+      align-self: center;
+      border-radius: var(--border-radius-blob-hero);
+    }
+
+    .hero-photo :global(.rock-shape.hero-media img) {
+      min-height: 0;
+      height: 100%;
+    }
   }
 </style>

@@ -15,7 +15,7 @@ const CANONICAL_ROUTES = [
   { route: '/planes', distFile: 'planes/index.html' },
   { route: '/danza-aerea', distFile: 'danza-aerea/index.html' },
   { route: '/muro-movil', distFile: 'muro-movil/index.html' },
-  { route: '/outdoor-store', distFile: 'outdoor-store/index.html' },
+  { route: '/tienda-escalada-quito', distFile: 'tienda-escalada-quito/index.html' },
   { route: '/contacto', distFile: 'contacto/index.html' },
 ];
 

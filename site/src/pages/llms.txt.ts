@@ -93,7 +93,9 @@ export function buildLlmsTxt(
   }
 
   if (isSchemaEligible(b.store.categories)) {
-    lines.push(`- Outdoor Store: ${b.store.categories.value.join(', ')}`);
+    lines.push(
+      `- Tienda de escalada (física, dentro del gimnasio; sin tienda online): ${b.store.categories.value.join(', ')} — ${baseUrl}/tienda-escalada-quito`
+    );
   }
   lines.push('');
 

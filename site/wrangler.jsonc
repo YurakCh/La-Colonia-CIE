@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "la-colonia-cie",
+  "name": "la-colonia-cie-test",
   "compatibility_date": "2026-10-16",
   "workers_dev": true,
   "observability": {
@@ -14,8 +14,19 @@
   },
   "routes": [
     {
-      "pattern": "lacolonia.yurakchalen.com",
+      "pattern": "test.yurakchalen.com",
       "custom_domain": true
     }
-  ]
+  ],
+  "env": {
+    "production": {
+      "name": "la-colonia-cie",
+      "routes": [
+        {
+          "pattern": "lacolonia.yurakchalen.com",
+          "custom_domain": true
+        }
+      ]
+    }
+  }
 }

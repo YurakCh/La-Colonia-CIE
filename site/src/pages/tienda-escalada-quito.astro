@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SeoHead from '../components/SeoHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.astro';
+import FactBlock from '../components/FactBlock.astro';
+import Card from '../components/Card.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { getEntry, render } from 'astro:content';
+import { business } from '../data/business';
+import { INTERNAL_LINKS } from '../data/links';
+import {
+  breadcrumbSchema,
+  gymWithStoreSchema,
+  faqSchema,
+  resolveFaq,
+} from '../lib/seo';
+
+const siteUrl = 'https://lacolonia.yurakchalen.com';
+const route = '/tienda-escalada-quito';
+
+const page = await getEntry('pages', 'tienda-escalada-quito');
+if (!page) {
+  throw new Error('Page entry not found for tienda-escalada-quito');
+}
+const { Content } = await render(page);
+
+const faqEntry = await getEntry('faq', 'tienda-escalada-quito');
+const resolvedFaq = faqEntry ? resolveFaq(faqEntry.data.items, business) : [];
+const internalLinks = INTERNAL_LINKS[route];
+
+const schemas = [
+  breadcrumbSchema(route, siteUrl),
+  gymWithStoreSchema(business, siteUrl),
+  faqSchema(resolvedFaq),
+];
+
+const canonicalUrl = `${siteUrl}${route}`;
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  canonicalUrl={canonicalUrl}
+>
+  <SeoHead slot="head" meta={page.data} schemas={schemas} siteUrl={siteUrl} />
+  <Header slot="header" currentPath={route} />
+
+  <Hero
+    h1={page.data.h1}
+    subtitle={page.data.description}
+    primaryCta={{ ctx: 'store', label: 'Consultar Stock por WhatsApp' }}
+    secondaryCta={{ href: '/contacto', label: 'Visítanos en Recepción' }}
+  />
+
+  <div class="page-content">
+    <Breadcrumb items={[{ label: 'Tienda de escalada en Quito', href: route }]} />
+
+    <FactBlock text={page.data.factBlock} />
+
+    <section class="page-intro" aria-labelledby="section-intro">
+      <Content />
+    </section>
+
+    <div class="photo-slot-hero rock-shape" aria-hidden="true">
+      <p class="photo-placeholder">Foto de la tienda</p>
+    </div>
+
+    <section class="store-features bg-dark" aria-label="Categorías de equipo de escalada">
+      <div class="section-container">
+        <h2>Equipo disponible en el gimnasio</h2>
+        <div class="cards-grid">
+          <Card title="Pies de Gato" variant="dark">
+            <p>Modelos técnicos y de iniciación para probar calce exacto en muro antes de elegir tu talla.</p>
+          </Card>
+          <Card title="Magnesio Deportivo" variant="dark">
+            <p>Magnesio en polvo, bloques y líquido para máxima adherencia y agarre en tus sesiones de escalada.</p>
+          </Card>
+          <Card title="Arneses Certificados" variant="dark">
+            <p>Arneses ergonómicos homologados para escalada deportiva, gimnasio y roca natural.</p>
+          </Card>
+          <Card title="Cuerdas y Mosquetones" variant="dark">
+            <p>Cuerdas dinámicas, cintas exprés, mosquetones de seguridad y aseguradores certificados.</p>
+          </Card>
+        </div>
+
+        <div class="product-stage-slot" aria-hidden="true">
+          <p class="photo-placeholder">Foto de pies de gato, arneses y magnesio en la tienda</p>
+        </div>
+
+        <div class="store-cta-block">
+          <p class="store-cta-text">Consulta stock y talla en recepción o por WhatsApp</p>
+          <WhatsAppCta ctx="store" label="Consultar stock y tallas" variant="primary" />
+        </div>
+      </div>
+    </section>
+
+    <Faq items={resolvedFaq} headingId={faqEntry?.data.headingId} />
+
+    <nav class="internal-links" aria-label="Enlaces relacionados">
+      <h2>Explora más de La Colonia</h2>
+      <ul class="internal-links-list">
+        {
+          internalLinks.map((link) => (
+            <li>
+              <a href={link.to}>{link.anchor}</a>
+              <p>{link.context}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .page-content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--spacing-md);
+  }
+
+  .photo-slot-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    margin: var(--spacing-md) 0;
+    background-color: var(--color-lilac);
+  }
+
+  .photo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-charcoal);
+  }
+
+  .store-features {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+  }
+
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .store-features h2 {
+    color: var(--color-yellow);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .product-stage-slot {
+    border: 3px dashed var(--color-yellow);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-md);
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .store-cta-block {
+    text-align: center;
+    margin-top: var(--spacing-md);
+  }
+
+  .store-cta-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-white);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .internal-links {
+    margin: var(--spacing-xl) 0;
+    padding: var(--spacing-md);
+    background-color: var(--bg-main);
+    border-top: 3px solid var(--color-charcoal);
+  }
+
+  .internal-links h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .internal-links-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  .internal-links-list li {
+    padding: var(--spacing-sm);
+    border: 2px solid var(--color-charcoal);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--bg-warm);
+  }
+
+  .internal-links-list a {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--text-on-light);
+    text-decoration: underline;
+  }
+
+  .internal-links-list p {
+    margin: var(--spacing-xs) 0 0 0;
+    font-size: 0.875rem;
+  }
+</style>

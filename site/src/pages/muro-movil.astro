@@ -7,6 +7,7 @@ import Hero from '../components/Hero.astro';
 import FactBlock from '../components/FactBlock.astro';
 import Card from '../components/Card.astro';
 import Faq from '../components/Faq.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { getEntry, render } from 'astro:content';
 import { business } from '../data/business';
 import { INTERNAL_LINKS } from '../data/links';
@@ -55,23 +56,32 @@ const canonicalUrl = `${siteUrl}${route}`;
   />
 
   <div class="page-content">
+    <Breadcrumb items={[{ label: page.data.title, href: route }]} />
+
     <FactBlock text={page.data.factBlock} />
 
     <section class="page-intro" aria-labelledby="section-intro">
       <Content />
     </section>
 
-    <section class="modalities-section" aria-label="Modalidades para eventos">
-      <div class="cards-grid">
-        <Card title="Eventos Corporativos" variant="default">
-          <p>Actividades de integración empresarial y team building dinámico con dinámicas de superación en equipo.</p>
-        </Card>
-        <Card title="Colegios y Festivales" variant="default">
-          <p>Jornadas recreativas y deportivas adaptadas para estudiantes con supervisión continua de instructores.</p>
-        </Card>
-        <Card title="Activaciones de Marca" variant="default">
-          <p>Atracción deportiva de alto impacto visual para ferias, lanzamientos comerciales y eventos sociales.</p>
-        </Card>
+    <div class="photo-slot-hero rock-shape" aria-hidden="true">
+      <p class="photo-placeholder">Foto del muro en un evento</p>
+    </div>
+
+    <section class="modalities-section bg-yellow" aria-label="Modalidades para eventos">
+      <div class="section-container">
+        <h2>Modalidades para Eventos y Activaciones</h2>
+        <div class="cards-grid">
+          <Card title="Eventos Corporativos" variant="default">
+            <p>Actividades de integración empresarial y team building dinámico con dinámicas de superación en equipo.</p>
+          </Card>
+          <Card title="Colegios y Festivales" variant="default">
+            <p>Jornadas recreativas y deportivas adaptadas para estudiantes con supervisión continua de instructores.</p>
+          </Card>
+          <Card title="Activaciones de Marca" variant="default">
+            <p>Atracción deportiva de alto impacto visual para ferias, lanzamientos comerciales y eventos sociales.</p>
+          </Card>
+        </div>
       </div>
     </section>
 
@@ -102,11 +112,37 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-md);
   }
 
+  .photo-slot-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    margin: var(--spacing-md) 0;
+    background-color: var(--color-lilac);
+  }
+
+  .photo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-charcoal);
+  }
+
+  .modalities-section {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+  }
+
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
   .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: var(--spacing-md);
-    margin: var(--spacing-lg) 0;
+    margin: var(--spacing-md) 0;
   }
 
   .internal-links {

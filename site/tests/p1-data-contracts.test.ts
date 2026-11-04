@@ -12,11 +12,13 @@ import {
 } from '../src/lib/facts';
 import { buildWhatsAppLink, type WaContext } from '../src/lib/whatsapp';
 import {
+  ROUTE_ENUM,
   pageFrontmatterSchema,
   faqCollectionSchema,
   faqItemSchema,
   collections,
 } from '../src/content.config';
+import { INTERNAL_LINKS } from '../src/data/links';
 
 const siteRoot = resolve(import.meta.dirname, '..');
 
@@ -485,7 +487,7 @@ describe('SPEC-P1-05: WhatsApp Deep Link Builder (buildWhatsAppLink)', () => {
       promo: 'Hola La Colonia, quiero consultar las promociones disponibles.',
       'danza-aerea': 'Hola La Colonia, quiero información sobre las clases de danza aérea.',
       'muro-movil': 'Hola La Colonia, quiero cotizar el muro móvil para un evento.',
-      store: 'Hola La Colonia, quiero consultar disponibilidad y tallas en el Outdoor Store.',
+      store: 'Hola La Colonia, quiero consultar stock y talla en la tienda de escalada del gimnasio.',
     };
 
     for (const ctx of allContexts) {
@@ -499,6 +501,16 @@ describe('SPEC-P1-05: WhatsApp Deep Link Builder (buildWhatsAppLink)', () => {
       const textParam = url.searchParams.get('text');
       expect(textParam).toBe(expectedMessages[ctx]);
     }
+  });
+
+  it('generates store WhatsApp link with updated copy and zero "Outdoor Store" occurrences', () => {
+    const storeLink = buildWhatsAppLink('store');
+    expect(storeLink).toContain(
+      encodeURIComponent('Hola La Colonia, quiero consultar stock y talla en la tienda de escalada del gimnasio.')
+    );
+    expect(storeLink.toLowerCase()).not.toContain('outdoor+store');
+    expect(storeLink.toLowerCase()).not.toContain('outdoor%20store');
+    expect(storeLink.toLowerCase()).not.toContain('outdoor store');
   });
 
   it('safely encodes optional detail parameters with URL special characters', () => {
@@ -562,6 +574,12 @@ describe('SPEC-P1-06: Astro Content Collection Zod Schemas (content.config.ts)',
     factBlock: 'Ubicación: Av. República N35-231. Horarios: Lunes a jueves 08:00-22:00.',
   };
 
+  it('exports ROUTE_ENUM with 8 routes including /tienda-escalada-quito and excluding /outdoor-store', () => {
+    expect(ROUTE_ENUM).toHaveLength(8);
+    expect(ROUTE_ENUM).toContain('/tienda-escalada-quito');
+    expect(ROUTE_ENUM).not.toContain('/outdoor-store');
+  });
+
   it('validates page frontmatter conforming to SEO and route constraints across all routes', () => {
     const routes = [
       '/',
@@ -570,7 +588,7 @@ describe('SPEC-P1-06: Astro Content Collection Zod Schemas (content.config.ts)',
       '/planes',
       '/danza-aerea',
       '/muro-movil',
-      '/outdoor-store',
+      '/tienda-escalada-quito',
       '/contacto',
     ] as const;
 
@@ -584,6 +602,13 @@ describe('SPEC-P1-06: Astro Content Collection Zod Schemas (content.config.ts)',
   });
 
   it('rejects invalid page frontmatter boundary violations (length, unlisted routes)', () => {
+    expect(
+      pageFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        route: '/outdoor-store' as any,
+      }).success
+    ).toBe(false);
+
     expect(
       pageFrontmatterSchema.safeParse({
         ...validFrontmatter,
@@ -716,5 +741,188 @@ describe('SPEC-P1-06: Astro Content Collection Zod Schemas (content.config.ts)',
   it('exports pages and faq collections in the collections registry', () => {
     expect(collections).toHaveProperty('pages');
     expect(collections).toHaveProperty('faq');
+  });
+});
+
+const loadNavigationModule = async () => {
+  try {
+    return await import('../src/data/navigation');
+  } catch {
+    return null;
+  }
+};
+
+const loadPhotoSlotsModule = async () => {
+  try {
+    return await import('../src/data/photo-slots');
+  } catch {
+    return null;
+  }
+};
+
+describe('SPEC-P1-07: Navigation Data Contracts (navigation.ts)', () => {
+  it('exports HEADER_NAV with 3 top-level items conforming to disclosure group structure', async () => {
+    const navModule = await loadNavigationModule();
+    expect(navModule).not.toBeNull();
+    const { HEADER_NAV } = navModule!;
+    expect(HEADER_NAV).toBeDefined();
+    expect(Array.isArray(HEADER_NAV)).toBe(true);
+    expect(HEADER_NAV).toHaveLength(3);
+
+    const [escalarGroup, danzaLink, muroLink] = HEADER_NAV;
+    expect(escalarGroup.id).toBe('escalar');
+    expect(escalarGroup.label).toBe('Escalar');
+    expect(Array.isArray(escalarGroup.children)).toBe(true);
+    expect(escalarGroup.children.map((c: any) => c.href)).toEqual([
+      '/cursos',
+      '/planes',
+      '/espacios',
+      '/tienda-escalada-quito',
+    ]);
+
+    expect(danzaLink.href).toBe('/danza-aerea');
+    expect(muroLink.href).toBe('/muro-movil');
+  });
+
+  it('ensures HEADER_NAV contains zero links to home "/" or labeled "Inicio"', async () => {
+    const navModule = await loadNavigationModule();
+    expect(navModule).not.toBeNull();
+    const { HEADER_NAV } = navModule!;
+
+    const flatHrefs = HEADER_NAV.flatMap((item: any) =>
+      item.children ? item.children.map((c: any) => c.href) : [item.href]
+    );
+    const flatLabels = HEADER_NAV.flatMap((item: any) =>
+      item.children ? item.children.map((c: any) => c.label) : [item.label]
+    );
+
+    expect(flatHrefs).not.toContain('/');
+    for (const label of flatLabels) {
+      expect(label.toLowerCase()).not.toContain('inicio');
+    }
+  });
+
+  it('exports HEADER_CTA pointing to /contacto', async () => {
+    const navModule = await loadNavigationModule();
+    expect(navModule).not.toBeNull();
+    const { HEADER_CTA } = navModule!;
+    expect(HEADER_CTA).toEqual({ href: '/contacto', label: 'Contacto' });
+  });
+
+  it('exports FOOTER_SITEMAP containing all 8 canonical routes including home', async () => {
+    const navModule = await loadNavigationModule();
+    expect(navModule).not.toBeNull();
+    const { FOOTER_SITEMAP } = navModule!;
+    expect(Array.isArray(FOOTER_SITEMAP)).toBe(true);
+    expect(FOOTER_SITEMAP).toHaveLength(8);
+
+    const sitemapHrefs = FOOTER_SITEMAP.map((item: any) => item.href);
+    const expectedRoutes = [
+      '/',
+      '/cursos',
+      '/planes',
+      '/espacios',
+      '/tienda-escalada-quito',
+      '/danza-aerea',
+      '/muro-movil',
+      '/contacto',
+    ];
+    for (const route of expectedRoutes) {
+      expect(sitemapHrefs).toContain(route);
+    }
+    expect(sitemapHrefs).not.toContain('/outdoor-store');
+  });
+});
+
+describe('SPEC-P1-08: Photo Slots Data Contract (photo-slots.ts)', () => {
+  it('exports PHOTO_SLOTS with all 11 defined slot identifiers', async () => {
+    const photoModule = await loadPhotoSlotsModule();
+    expect(photoModule).not.toBeNull();
+    const { PHOTO_SLOTS } = photoModule!;
+    expect(Array.isArray(PHOTO_SLOTS)).toBe(true);
+    expect(PHOTO_SLOTS).toHaveLength(11);
+
+    const expectedSlotIds = [
+      'home-hero',
+      'danza-hero',
+      'espacios-boulder',
+      'espacios-entrenamiento',
+      'espacios-comunidad',
+      'muro-movil-hero',
+      'tienda-hero',
+      'cursos-hero',
+      'planes-hero',
+      'contacto-fachada',
+      'tienda-categorias',
+    ];
+
+    const slotIds = PHOTO_SLOTS.map((slot: any) => slot.id);
+    for (const id of expectedSlotIds) {
+      expect(slotIds).toContain(id);
+    }
+  });
+
+  it('exports helper getPhotoSlot returning matching slot or undefined', async () => {
+    const photoModule = await loadPhotoSlotsModule();
+    expect(photoModule).not.toBeNull();
+    const { getPhotoSlot } = photoModule!;
+    expect(typeof getPhotoSlot).toBe('function');
+
+    const homeHero = getPhotoSlot('home-hero');
+    expect(homeHero).toBeDefined();
+    expect(homeHero.id).toBe('home-hero');
+    expect(homeHero.route).toBe('/');
+    expect(homeHero.frame).toBe('rock-hero');
+
+    const nonExistent = getPhotoSlot('non-existent-slot');
+    expect(nonExistent).toBeUndefined();
+  });
+
+  it('exports helper getPhotoSlotsForRoute returning all slots for a given route', async () => {
+    const photoModule = await loadPhotoSlotsModule();
+    expect(photoModule).not.toBeNull();
+    const { getPhotoSlotsForRoute } = photoModule!;
+    expect(typeof getPhotoSlotsForRoute).toBe('function');
+
+    const espaciosSlots = getPhotoSlotsForRoute('/espacios');
+    expect(Array.isArray(espaciosSlots)).toBe(true);
+    expect(espaciosSlots).toHaveLength(3);
+    const espaciosIds = espaciosSlots.map((s: any) => s.id);
+    expect(espaciosIds).toContain('espacios-boulder');
+    expect(espaciosIds).toContain('espacios-entrenamiento');
+    expect(espaciosIds).toContain('espacios-comunidad');
+  });
+});
+
+describe('SPEC-P1-09: Internal Linking Matrix Contracts (links.ts)', () => {
+  it('contains key /tienda-escalada-quito and excludes key /outdoor-store', () => {
+    expect(INTERNAL_LINKS).toHaveProperty('/tienda-escalada-quito');
+    expect(INTERNAL_LINKS).not.toHaveProperty('/outdoor-store');
+  });
+
+  it('replaces all target references to /outdoor-store with /tienda-escalada-quito', () => {
+    for (const [route, links] of Object.entries(INTERNAL_LINKS)) {
+      for (const link of links) {
+        expect(link.to).not.toBe('/outdoor-store');
+      }
+    }
+  });
+
+  it('verifies /espacios links to /tienda-escalada-quito with exact SEO anchor', () => {
+    const espaciosLinks = INTERNAL_LINKS['/espacios'];
+    expect(espaciosLinks).toBeDefined();
+
+    const storeLink = espaciosLinks.find((l) => l.to === ('/tienda-escalada-quito' as any));
+    expect(storeLink).toBeDefined();
+    expect(storeLink!.anchor).toBe('tienda de escalada en Quito: pies de gato, magnesio y arneses');
+  });
+
+  it('rejects "Outdoor Store" across all anchors and context strings', () => {
+    for (const [route, links] of Object.entries(INTERNAL_LINKS)) {
+      for (const link of links) {
+        expect(link.anchor.toLowerCase()).not.toContain('outdoor store');
+        expect(link.context.toLowerCase()).not.toContain('outdoor store');
+      }
+    }
   });
 });

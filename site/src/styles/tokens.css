@@ -17,19 +17,21 @@
   --text-on-dark: #FFFFFF;
   --text-on-dark-muted: #C0B6BB;
 
-  --font-heading: 'Noyh Geometric', 'Outfit', 'Montserrat', sans-serif;
+  --font-heading: 'Urbanist', 'Outfit', 'Montserrat', sans-serif;
   --font-body: 'Montserrat', sans-serif;
   --tracking-descriptor: 0.18em;
 
   --spacing-xs: 0.5rem;
   --spacing-sm: 1rem;
-  --spacing-md: 1.5rem;
-  --spacing-lg: 2.5rem;
-  --spacing-xl: 4rem;
+  --spacing-md: 2rem;
+  --spacing-lg: 4rem;
+  --spacing-xl: 6rem;
 
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
   --border-radius-lg: 16px;
+  --border-radius-blob: 40% 60% 70% 30% / 40% 50% 60% 50%;
+  --border-radius-blob-hero: 46% 54% 42% 58% / 48% 40% 60% 52%;
 
   --shadow-playful: 6px 6px 0 var(--color-charcoal);
   --shadow-hover: 2px 2px 0 var(--color-charcoal);

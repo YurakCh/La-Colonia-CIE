@@ -1,338 +1,522 @@
-# Core Web Architecture Specification — Wave 1 (P0), Wave 2 (P1), Wave 3A (P2+P4), Wave 4 (P5) & Wave 5 (P6 QA & CI Gates)
+# Core Web Architecture Specification — Sprint v2 Wave 2 (Packages V2-P2: UI Components & V2-P4: SEO / Schema / GEO)
 
 ## 1. Executive Summary & Domain Scope
 
 ### 1.1 Architectural Topology & Runtime Strategy
 - **Target System**: Static multi-page website for *La Colonia — Centro Integral de Escalada* (Quito, Ecuador), built with Astro (`output: 'static'`) inside the isolated production subfolder `site/` (`C:\Users\yurak\Documents\Proyectos\La-Colonia\site`) and targeting Cloudflare Pages (`site/dist/`).
 - **Locale & Voice**: Ecuadorian Spanish only (`lang="es-EC"`), `tú`/`ustedes` form, adhering strictly to `docs/copy-guide.md` and `docs/sdd/sdd.md` §5.2 (`R-C1`..`R-C11`).
-- **Active Mission**: `WAVE5-P6-QA-CI-GATES` (Route A — Full TDD Lifecycle with Gate 1 pre-approved in `docs/sdd/sdd.md` v1.0 §7 & §8, and Gate 3 for Wave 4 officially signed off per `.agents/ipc/031_morphy_sovereign_signoff_wave4_start_wave5.xml` and `.agents/ipc/032_gm_to_core_architect_wave5_p6.xml`).
-- **Completed & Locked Baselines (106/106 tests 100% GREEN)**:
-  - Wave 1 / Package P0 (`WAVE1-P0-SCAFFOLD`): `site/tests/p0-scaffold.test.ts` (5/5 GREEN, settled & immutable).
-  - Wave 2 / Package P1 (`WAVE2-P1-DATA-CONTRACTS`): `site/tests/p1-data-contracts.test.ts` (30/30 GREEN, settled & immutable).
-  - Wave 3A / Packages P2 + P4 (`WAVE3A-P2-P4-COMPONENTS-SEO`): `site/tests/p2-p4-components-seo.test.ts` (32/32 GREEN, settled & immutable).
-  - Wave 3B / Package P3 (`WAVE3B-P3-COPY-FAQ`): `site/tests/p3-copy-faq.test.ts` (29/29 GREEN, settled & immutable).
-  - Wave 4 / Package P5 (`WAVE4-P5-PAGE-ASSEMBLY`): `site/tests/p5-pages.test.ts` (10/10 GREEN, settled & immutable).
-  - Baseline guarantee: All 106 tests across the 5 settled suites MUST remain 100% GREEN during every test and regression run.
+- **Active Mission**: `V2-WAVE2-P2-P4-COMPONENTS-SEO` (Sprint v2 Wave 2 — Package V2-P2 UI Components and Package V2-P4 SEO/Schema/GEO per `.agents/ipc/041_gm_to_arch_core-web_v2_wave2_p2_p4.xml` and `docs/sdd/ui-refinement-sdd.md`).
+- **Baseline Invariants & Immutability**:
+  - `docs/sdd/sdd.md` (v1.0) is 100% read-only and MUST NOT be modified (byte-identical SHA-256).
+  - Package V2-P1 Foundation is 100% complete and certified (`p0` 5/5, `p1` 43/43 tests GREEN).
+  - All v1 binding invariants remain strictly active: Spanish `es-EC` only, official WhatsApp `+593 99 920 1024` / `+593999201024`, zero banned words, and strict fact-gating (`isRenderable`/`isSchemaEligible`).
+  - Sprint v2 Wave 2 implements the APG disclosure header navigation, footer sitemap, visible breadcrumbs, rock-shape frames, card climb motion, section color utilities, and the updated `gymWithStoreSchema()` for `/tienda-escalada-quito`.
 
 ### 1.2 Domain Boundary Enforcement (`DOMAIN BOUNDARY ENFORCEMENT`)
-- **Active Wave 5 (P6 QA & CI Gates) Exclusive File Lock (`decisions.md` §7 & `.agents/ipc/032_gm_to_core_architect_wave5_p6.xml`)**:
-  - `docs/core-web-architecture.md` (this architecture specification)
-  - `site/tests/p6-qa-gates.test.ts` (Exclusive target test file for `Test-Writer`)
-  - `site/scripts/qa/**` (Executor — automated QA scanner scripts, validators, and runners)
-  - `site/reports/**` (Executor — QA validation summaries, reports, and output logs)
-  - `.github/workflows/**` (Executor — CI automation workflow for GitHub Actions)
-- **Settled Immutable Test Suites (100% Read-Only, Zero Mutation Tolerance)**:
-  - `site/tests/p0-scaffold.test.ts`
-  - `site/tests/p1-data-contracts.test.ts`
+- **Active V2-P2 & V2-P4 Exclusive File Lock (`041_gm_to_arch_core-web_v2_wave2_p2_p4.xml`)**:
+  - `docs/core-web-architecture.md` (this specification document)
+  - `site/src/components/Header.astro`
+  - `site/src/components/Footer.astro`
+  - `site/src/components/Card.astro`
+  - `site/src/components/Hero.astro`
+  - `site/src/components/Breadcrumb.astro` (NEW component)
+  - `site/src/components/RockShape.astro` (NEW component)
+  - `site/src/styles/global.css`
+  - `site/src/lib/seo.ts`
+  - `site/src/components/SeoHead.astro`
+  - `site/src/pages/llms.txt.ts`
+  - `site/public/robots.txt`
   - `site/tests/p2-p4-components-seo.test.ts`
-  - `site/tests/p3-copy-faq.test.ts`
-  - `site/tests/p5-pages.test.ts`
-- **Forbidden Paths in Wave 5 (Zero Mutation Tolerance — Read-Only for Scanners)**:
-  - `site/src/**` (All 8 production routes, components, layouts, data, content, styles, and assets are settled; read-only for scanning)
-  - `site/package.json`, `site/astro.config.mjs`, `site/tsconfig.json`, `site/vitest.config.ts`
+- **Forbidden Paths in V2-P2 & V2-P4 (Zero Mutation Tolerance)**:
+  - `site/src/content/**` (Lock exclusivo de Pod Content & FAQ para V2-P3)
+  - `site/src/pages/*.astro` (Reservado para Wave 3 Page Assembly V2-P5)
+  - `site/src/data/**` (Asentado en V2-P1 — read-only)
+  - `docs/sdd/sdd.md` (Línea base v1 inmutable)
   - `wireframes/**`, `wireframes copy/**`, `Brand-docs-do-not-upload-anywhere/**`
 
 ---
 
 ## 2. Data Models, Schemas & Storage Contracts
 
-### 2.1 Acceptance Criteria Compliance Data Model (`site/reports/ac-compliance-report.json`)
-The automated QA runners in `site/scripts/qa/` evaluate `AC-01` through `AC-20` from `docs/sdd/sdd.md` §7 and persist a deterministic compliance record at `site/reports/ac-compliance-report.json`:
-```ts
-export interface AcCriterionResult {
-  id: string; // e.g., 'AC-01', 'AC-02', etc.
-  description: string;
-  status: 'PASS' | 'FAIL';
-  details?: string;
-  matchesCount?: number;
-}
+### 2.1 Navigation & Breadcrumb Data Models
+Components consume `HEADER_NAV`, `HEADER_CTA`, and `FOOTER_SITEMAP` from `site/src/data/navigation.ts`:
+- `HEADER_NAV`: Array of `NavItem` (`NavLink` or `NavGroup`).
+  - `NavGroup 'escalar'`: label `'Escalar'`, children: `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito`.
+  - `NavLink`: `/danza-aerea`, `/muro-movil`.
+  - Zero home link in header nav (logo handles `/`).
+- `HEADER_CTA`: `{ href: '/contacto', label: 'Contacto' }`.
+- `FOOTER_SITEMAP`: Array of all 8 canonical routes (`/`, `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito`, `/danza-aerea`, `/muro-movil`, `/contacto`).
 
-export interface AcComplianceReport {
-  timestamp: string;
-  project: 'La Colonia — Centro Integral de Escalada';
-  generator: 'site/scripts/qa/run-ac-gates.ts';
-  summary: {
-    total: number;
-    passed: number;
-    failed: number;
-    allPassed: boolean;
-  };
-  criteria: Record<string, AcCriterionResult>;
-}
-```
+### 2.2 SEO & Structured Data Contract (`site/src/lib/seo.ts`)
+- **`gymWithStoreSchema(b: Business, siteUrl: string): JsonLd`**:
+  Replaces legacy `storeSchema()`. Emits an `ExerciseGym` entity with a nested `department` of type `SportingGoodsStore`:
+  ```json
+  {
+    "@context": "https://schema.org",
+    "@type": "ExerciseGym",
+    "name": "La Colonia Centro Integral de Escalada",
+    "url": "https://lacolonia.yurakchalen.com/",
+    "telephone": "+593999201024",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. República N35-231 y Francisco Hernández, frente a Plaza de las Américas",
+      "addressLocality": "Quito",
+      "addressCountry": "EC"
+    },
+    "department": {
+      "@type": "SportingGoodsStore",
+      "name": "Tienda de escalada La Colonia",
+      "url": "https://lacolonia.yurakchalen.com/tienda-escalada-quito",
+      "telephone": "+593999201024",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Av. República N35-231 y Francisco Hernández, frente a Plaza de las Américas",
+        "addressLocality": "Quito",
+        "addressCountry": "EC"
+      },
+      "keywords": "pies de gato, magnesio, arneses, cuerdas y mosquetones"
+    }
+  }
+  ```
+  - **Zero E-Commerce Invariant**: Zero nodes of type `Product`, `Offer`, or `AggregateOffer` on the store entity.
+- **`breadcrumbSchema(route: RoutePath, siteUrl: string): JsonLd`**:
+  Maps `'/tienda-escalada-quito'` to Position 2 with `name: 'Tienda de escalada en Quito'`.
+
+### 2.3 GEO Crawl Asset Contract (`site/src/pages/llms.txt.ts`)
+The store entry in `buildLlmsTxt` MUST read:
+`'Tienda de escalada (física, dentro del gimnasio; sin tienda online): pies de gato, magnesio, arneses, cuerdas y mosquetones — https://lacolonia.yurakchalen.com/tienda-escalada-quito'`
+All canonical URLs updated to replace `/outdoor-store` with `/tienda-escalada-quito`. Zero occurrences of `"Outdoor Store"`.
 
 ---
 
 ## 3. Interface & API Contracts
 
-### 3.1 QA Scanner Modules (`site/scripts/qa/*.ts`)
-All QA scanners are self-contained TypeScript modules executable via `tsx` or imported directly by Vitest in `site/tests/p6-qa-gates.test.ts`.
+### 3.1 Header Navigation Component (`site/src/components/Header.astro`)
+- **WAI-ARIA APG Disclosure Navigation Pattern**:
+  - Top-level item for `escalar` is a `<button type="button" class="nav-disclosure-btn" id="nav-escalar-btn" aria-expanded="false" aria-controls="nav-escalar-panel">`.
+  - Submenu `<ul id="nav-escalar-panel" class="nav-disclosure-panel">` contains plain `<a>` links for `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito`.
+  - Top-level plain links for `/danza-aerea` and `/muro-movil`.
+  - Header CTA button: `<a href="/contacto" class="btn btn-contacto">Contacto</a>`.
+  - **Fail-Open Accessibility**: Without JS, the disclosure panel links remain rendered in the DOM and visible/accessible.
+  - **Keyboard & Behavior**: Enter/Space toggles disclosure; Esc closes panel and returns focus to `#nav-escalar-btn`.
+  - **Client Script Budget**: Vanilla `<script>` total <= 2048 bytes uncompressed.
 
-#### 1. `site/scripts/qa/scan-banned-words.ts` (`AC-02` / `R-C3` / `OD-07`)
-- **Exported Function**:
-  ```ts
-  export interface BannedWordMatch {
-    file: string;
-    line: number;
-    term: string;
-    snippet: string;
-  }
-  export function scanBannedWords(targetDirs: string[]): BannedWordMatch[];
-  ```
-- **Banned Term Dictionary**:
-  `magnesia`, `soga`, `parchar`, `parche`, `finde`, `somos la bomba`, `brutal`, `mega bonus`, `/pax`, `pax` (unit), `cero riesgos`, `completamente seguro`, `100% seguro`, `garantizad`, `riesgo cero`, `lorem ipsum`, `[validar]`, `auto-belay`, `rocódromo`, `líder indiscutible`, `estándar mundial de oro`, `premium`, `experiencia única`, `inolvidable`, `tenés`, `querés`, `sumate`, `escalá`.
-- **Target Directories**: `site/src/` and `site/dist/`.
-- **Invariant**: Length of returned matches array MUST be exactly `0`.
+### 3.2 Footer Component (`site/src/components/Footer.astro`)
+- Renders the full 8-route site map from `FOOTER_SITEMAP`:
+  `<nav aria-label="Mapa del sitio" class="footer-sitemap"><h3>Mapa del sitio</h3><ul>...</ul></nav>`.
+- Renders `NapBlock`, official Instagram link, official slogan `VIVE / RESPIRA / ESCALA / REPITE`, copyright, and floating mobile WhatsApp FAB.
 
-#### 2. `site/scripts/qa/scan-phones-nap.ts` (`AC-10` / `AC-11` / `OD-03`)
-- **Exported Function**:
-  ```ts
-  export interface PhoneScanResult {
-    deprecatedMatches: { file: string; line: number; term: string }[];
-    officialPhoneFound: boolean;
-    officialAddressFound: boolean;
+### 3.3 Breadcrumb Component (`site/src/components/Breadcrumb.astro`)
+- Visible navigation landmark:
+  ```astro
+  ---
+  export interface BreadcrumbItem {
+    label: string;
+    href?: string;
   }
-  export function scanPhonesAndNap(distDir: string, srcDir: string): PhoneScanResult;
-  ```
-- **Deprecated Numbers**: `98 319 4361`, `983194361`, `98 471 9495`, `984719495`.
-- **Mandatory Terms**:
-  - Official WhatsApp: `+593 99 920 1024` / `+593999201024` (in CTA links and NAP).
-  - Official Address: `Av. República N35-231 y Francisco Hernández` and `frente a Plaza de las Américas`.
-
-#### 3. `site/scripts/qa/validate-schemas.ts` (`AC-05` / `AC-06` / `AC-09` / `AC-15`)
-- **Exported Function**:
-  ```ts
-  export interface SchemaValidationResult {
-    route: string;
-    schemas: Array<Record<string, unknown>>;
-    validJson: boolean;
-    errors: string[];
+  export interface Props {
+    items: BreadcrumbItem[];
   }
-  export function validateDistSchemas(distDir: string): SchemaValidationResult[];
-  ```
-- **Invariants**:
-  - Every `<script type="application/ld+json">` across all 8 static HTML pages parses with `JSON.parse` with 0 syntax errors.
-  - `openingHoursSpecification` MUST NOT be emitted when `hours.status !== 'confirmed'` (`AC-06`).
-  - `aggregateRating` MUST NOT be emitted (`R-D4`).
-  - Offer catalog with unconfirmed prices MUST NOT emit prices (`AC-09`).
-  - FAQ questions match rendered FAQ items 1:1 (`AC-15`).
-
-#### 4. `site/scripts/qa/check-links.ts` (`AC-16` / `SDD §3.4`)
-- **Exported Function**:
-  ```ts
-  export interface LinkCheckResult {
-    brokenLinks: { from: string; to: string }[];
-    matrixCompliant: boolean;
-    missingMatrixLinks: { from: string; missing: string }[];
-    genericAnchors: { from: string; text: string }[];
-  }
-  export function checkInternalLinks(distDir: string): LinkCheckResult;
-  ```
-- **Invariants**:
-  - All internal `href` targets resolve to existing files in `site/dist/`.
-  - Every route satisfies `INTERNAL_LINKS[route]`.
-  - Zero `"clic aquí"` or `"click aquí"` anchors.
-
-#### 5. `site/scripts/qa/validate-wcag.ts` (`AC-03` / `AC-04` / `AC-14` / `AC-18` / `AC-19`)
-- **Exported Function**:
-  ```ts
-  export interface WcagValidationResult {
-    route: string;
-    h1Count: number;
-    hasSkipLink: boolean;
-    hasHeaderBanner: boolean;
-    hasMainContent: boolean;
-    hasFooterContentInfo: boolean;
-    hasLangEsEc: boolean;
-    imagesMissingAltOrDimensions: string[];
-    detailsFaqCount: number;
-  }
-  export function validateWcagSemantics(distDir: string): WcagValidationResult[];
+  const { items } = Astro.props;
+  ---
+  <nav aria-label="Migas de pan" class="breadcrumb">
+    <ol class="breadcrumb-list">
+      {items.map((item, index) => (
+        <li class="breadcrumb-item">
+          {item.href && index < items.length - 1 ? (
+            <a href={item.href}>{item.label}</a>
+          ) : (
+            <span aria-current="page">{item.label}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
   ```
 
-#### 6. `site/scripts/qa/verify-geo.ts` (`AC-01` / `AC-12` / `AC-13`)
-- **Exported Function**:
-  ```ts
-  export interface GeoVerificationResult {
-    robotsValid: boolean;
-    llmsTxtValid: boolean;
-    sitemapValid: boolean;
-    errors: string[];
+### 3.4 RockShape Component (`site/src/components/RockShape.astro`)
+- Organic container for photo slots:
+  - Standard variant: `border-radius: var(--border-radius-blob); border: 4px solid var(--color-charcoal); box-shadow: 6px 6px 0 var(--color-charcoal); overflow: hidden; background: var(--color-white);`.
+  - Hero variant (`variant="hero"`): At `@media (min-width: 768px)`, applies `border-radius: var(--border-radius-blob-hero);` and height `clamp(560px, 78vh, 740px);`.
+  - Displays placeholder text (`<p class="rock-placeholder">{placeholder}</p>`) when `src` is absent, or `<img ...>` with explicit Spanish `alt` when `src` is provided.
+
+### 3.5 Card Motion (`site/src/components/Card.astro`)
+- Enforces wireframe climb hover:
+  ```css
+  .card {
+    transition: transform .3s ease;
   }
-  export function verifyGeoAssets(distDir: string): GeoVerificationResult;
+  .card:hover,
+  .card:focus-within {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+      transform: none;
+    }
+    .card:hover,
+    .card:focus-within {
+      transform: none;
+    }
+  }
   ```
 
-#### 7. `site/scripts/qa/run-ac-gates.ts`
-Master orchestrator script that runs all scanners, aggregates results for `AC-01` through `AC-20`, and writes `site/reports/ac-compliance-report.json`.
-
-### 3.2 GitHub Actions CI Pipeline (`.github/workflows/ci.yml`)
-Path: `.github/workflows/ci.yml`
-```yaml
-name: CI Quality Gates
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-jobs:
-  quality-gates:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-          cache-dependency-path: site/package-lock.json
-
-      - name: Install dependencies
-        run: |
-          cd site
-          npm ci
-
-      - name: Static Typecheck
-        run: |
-          cd site
-          npx tsc --noEmit
-
-      - name: Astro Diagnostics
-        run: |
-          cd site
-          npx astro check
-
-      - name: Vitest Comprehensive Test Suite
-        run: |
-          cd site
-          npx vitest run
-
-      - name: Production Static Build
-        run: |
-          cd site
-          npm run build
-
-      - name: QA Automated Gate Verification
-        run: |
-          cd site
-          npx vitest run tests/p6-qa-gates.test.ts
-```
+### 3.6 Section Color Rhythms (`site/src/styles/global.css`)
+- Wireframe section utilities:
+  - `.bg-dark`: `background-color: var(--bg-dark); color: var(--text-on-dark);` with headings `h1, h2, h3, h4 { color: var(--color-yellow); }`.
+  - `.bg-yellow`: `background-color: var(--bg-energy); color: var(--text-on-yellow);`.
+  - `.bg-alt`: `background-color: var(--bg-warm); color: var(--text-on-light);`.
 
 ---
 
 ## 4. Security, Asset & Design System Invariants
 
-1. **Brand-docs Isolation (`AC-17`)**:
-   - `Brand-docs-do-not-upload-anywhere/` MUST be explicitly ignored in `.gitignore`.
-   - `git ls-files` verification in CI ensures zero brand doc leaks.
-2. **Deterministic Compliance Reporting**:
-   - `site/reports/ac-compliance-report.json` provides an auditable, machine-readable record of criteria verification.
-3. **Zero Mutation Rule**:
-   - All QA scanners and CI workflows run purely in read-only mode against `site/src/` and `site/dist/`.
+1. **Brand Token Integrity**: Zero arbitrary hex colors. Colors strictly consume `--color-yellow`, `--color-orange`, `--color-brown`, `--color-lilac`, `--color-charcoal`, `--color-white`.
+2. **Reduced Motion Compliance**: Under `prefers-reduced-motion: reduce`, all transitions and transforms compute to `none` / 0s duration.
+3. **No-JS Navigation Reachability**: All 8 pages remain plain `<a href>` links in server HTML reachable without client execution.
 
 ---
 
 ## 5. Resilience, Fallback & Error Boundaries
 
-1. **Deterministic Exit Codes**:
-   - All QA scanners return non-zero exit codes if any violation is discovered, halting the CI pipeline immediately.
-2. **Node File Inspection Fallbacks**:
-   - Scanners handle missing files or directories gracefully with explicit diagnostic error messages rather than unhandled crashes.
+1. **Disclosure Fail-Open**: If JavaScript fails to load or is disabled, the disclosure panel displays expanded so all links remain reachable.
+2. **Photo Slot Fallback**: Unpopulated photo slots render high-contrast placeholder text inside fixed-ratio containers, guaranteeing zero CLS.
 
 ---
 
 ## 6. Architectural Decision Records (ADRs)
 
-- **ADR-P6-01: Modular Node/TypeScript QA Scanners**:
-  QA tools in `site/scripts/qa/` are authored as modular TypeScript files exporting testable pure functions. This allows them to be executed both as standalone CLI scripts and imported directly into Vitest suites without duplication.
-- **ADR-P6-02: Deterministic Machine-Readable Compliance Artifact**:
-  Generating `site/reports/ac-compliance-report.json` establishes a formal, verifiable audit trail for Yurak's sovereign Gate 3 review and future Wave 6 releases.
-- **ADR-P6-03: Zero-Dependency CI Workflow**:
-  The GitHub Actions workflow uses standard official GitHub Actions (`actions/checkout@v4`, `actions/setup-node@v4`) and standard npm scripts from `site/package.json` with zero external third-party actions.
+- **ADR-V2-04: APG Disclosure Navigation Pattern**:
+  Using a disclosure button (`aria-expanded`/`aria-controls`) rather than a complex ARIA menu pattern ensures semantic purity, screen-reader simplicity, and clean fail-open behavior without framework runtime.
+- **ADR-V2-05: Departmental Schema Model (`gymWithStoreSchema`)**:
+  Structuring the on-site physical store as a `department` of type `SportingGoodsStore` under `ExerciseGym` eliminates misleading e-commerce signals while maintaining local SEO relevance in Quito.
 
 ---
 
 ## 7. Gate 1 Review Checklist
 
-- [x] Master SDD `docs/sdd/sdd.md` v1.0 approved by Yurak Chalen (`2026-10-30`).
-- [x] Waves 1, 2, 3A, 3B, and 4 complete & certified (106/106 tests GREEN).
-- [x] Gate 3 for Wave 4 officially signed off (`IPC 031`).
-- [x] Wave 5 (P6 QA & CI Gates) authorized by GM Brief (`IPC 032`).
-- [x] Wave 5 (P6 QA & CI Gates) complete & certified, Code Audit APPROVED (`IPC code_verdict_core-web_w5_r1.xml`, 114/114 tests GREEN, 20/20 criteria passed in `site/reports/ac-compliance-report.json`).
+- [x] SDD v2 `docs/sdd/ui-refinement-sdd.md` approved by Yurak Chalen (`2026-10-30`).
+- [x] V2-P1 Foundation completed and certified (`IPC 040`).
+- [x] Sprint v2 Wave 2 (V2-P2 + V2-P4) authorized by GM Brief (`IPC 041`).
+- [x] Sprint v2 Wave 2 (V2-P2 UI Components & V2-P4 SEO Track) complete & certified, Code Audit APPROVED (`IPC code_verdict_core-web_v2_w2_r1.xml`, 98/98 tests GREEN across `p0`, `p1`, `p2-p4`).
+- [x] Sprint v2 Wave 3 (V2-P5 Page Assembly) complete & certified, Code Audit APPROVED (`IPC code_verdict_core-web_v2_w3_r1.xml`, 142/142 tests GREEN across `p0`, `p1`, `p2-p4`, `p3`, `p5`).
 
 ---
 
-## 8. Phase 02 Test-Writer Dispatch Briefing (`site/tests/p6-qa-gates.test.ts`)
+## 8. Phase 02 Test-Writer Dispatch Briefing (`site/tests/p2-p4-components-seo.test.ts`)
 
 ### 8.1 Target Test File & Boundary Locks
-- **Exclusive Target Test File**: `site/tests/p6-qa-gates.test.ts`
-- **Settled Immutable Test Suites (DO NOT TOUCH)**:
-  - `site/tests/p0-scaffold.test.ts` (5 tests — 100% immutable)
-  - `site/tests/p1-data-contracts.test.ts` (30 tests — 100% immutable)
-  - `site/tests/p2-p4-components-seo.test.ts` (32 tests — 100% immutable)
-  - `site/tests/p3-copy-faq.test.ts` (29 tests — 100% immutable)
-  - `site/tests/p5-pages.test.ts` (10 tests — 100% immutable)
+- **Exclusive Target Test File**: `site/tests/p2-p4-components-seo.test.ts`
+- **Settled Immutable Test Files (DO NOT TOUCH)**:
+  - `site/tests/p0-scaffold.test.ts` (5 tests)
+  - `site/tests/p1-data-contracts.test.ts` (43 tests)
 - **Forbidden Directories for Test-Writer**:
-  The Test-Writer MUST NOT create or modify any file outside `site/tests/p6-qa-gates.test.ts`.
+  - `site/src/**`, `site/public/**`, `docs/sdd/sdd.md` (read-only for Test-Writer).
 
-### 8.2 Exact Module Import Paths & Inspection Strategy in Vitest
-```ts
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { describe, it, expect, beforeAll } from 'vitest';
-import { business } from '../src/data/business';
-import { INTERNAL_LINKS, type RoutePath } from '../src/data/links';
-```
+### 8.2 Mandatory Test Assertions Checklist (`SPEC-V2-W2-01` .. `SPEC-V2-W2-07`)
 
-### 8.3 Mandatory Assertions Checklist (`SPEC-P6-01` .. `SPEC-P6-08`)
+1. **`SPEC-V2-W2-01`: SEO Schema Builders (`gymWithStoreSchema` & Breadcrumbs)**:
+   - `gymWithStoreSchema(business, siteUrl)`:
+     * Returns `@context: 'https://schema.org'`.
+     * Returns `@type: 'ExerciseGym'` with name, url, telephone, and address.
+     * Nested `department` has `@type: 'SportingGoodsStore'`, url `${siteUrl}/tienda-escalada-quito`, and keywords `'pies de gato, magnesio, arneses, cuerdas y mosquetones'`.
+     * Zero occurrences of `@type: 'Product'` or `@type: 'Offer'` on the store node.
+   - `breadcrumbSchema('/tienda-escalada-quito', siteUrl)`:
+     * Returns `BreadcrumbList` with Position 2 `name: 'Tienda de escalada en Quito'` and `item: `${siteUrl}/tienda-escalada-quito``.
+2. **`SPEC-V2-W2-02`: GEO llms.txt & Crawl Assets**:
+   - `buildLlmsTxt`:
+     * Contains store line: `'Tienda de escalada (física, dentro del gimnasio; sin tienda online): pies de gato, magnesio, arneses, cuerdas y mosquetones — https://lacolonia.yurakchalen.com/tienda-escalada-quito'`.
+     * Canonical routes list includes `'/tienda-escalada-quito'` and excludes `'/outdoor-store'`.
+     * Zero occurrences of `"Outdoor Store"`.
+3. **`SPEC-V2-W2-03`: Header Component APG Disclosure & Semantics (`Header.astro`)**:
+   - Reads `site/src/components/Header.astro`:
+     * Imports `HEADER_NAV` and `HEADER_CTA` from `'../data/navigation'`.
+     * Contains disclosure button for 'Escalar' with `aria-expanded` and `aria-controls`.
+     * Sublinks list contains `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito`.
+     * Contains CTA linking to `/contacto`.
+     * Zero links labeled "Inicio" or pointing to `/` in `main-nav`.
+     * Script content size is under 2048 bytes uncompressed.
+4. **`SPEC-V2-W2-04`: Footer Component Sitemap (`Footer.astro`)**:
+   - Reads `site/src/components/Footer.astro`:
+     * Imports `FOOTER_SITEMAP` from `'../data/navigation'`.
+     * Renders site map links to all 8 routes (`/`, `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito`, `/danza-aerea`, `/muro-movil`, `/contacto`).
+     * Renders official stacked slogan `VIVE`, `RESPIRA`, `ESCALA`, `REPITE`.
+5. **`SPEC-V2-W2-05`: RockShape Component Structure (`RockShape.astro`)**:
+   - Verifies `site/src/components/RockShape.astro` exists.
+   - Applies `--border-radius-blob` token, 4px border, and playful shadow.
+   - Supports hero variant with `--border-radius-blob-hero` and height clamp.
+6. **`SPEC-V2-W2-06`: Breadcrumb Component Structure (`Breadcrumb.astro`)**:
+   - Verifies `site/src/components/Breadcrumb.astro` exists.
+   - Renders `<nav aria-label="Migas de pan" class="breadcrumb"><ol class="breadcrumb-list">`.
+7. **`SPEC-V2-W2-07`: Card Climb Motion & Global Section Colors (`Card.astro` & `global.css`)**:
+   - `Card.astro`: contains `transition: transform .3s ease` and hover/focus transform `translateY(-5px) rotate(-1deg)`.
+   - `global.css`: defines `.bg-dark`, `.bg-yellow`, `.bg-alt`.
 
-1. **`SPEC-P6-01`: Banned Vocabulary Scanner (`AC-02` / `R-C3` / `OD-07`)**:
-   - Recursively scans all source files in `site/src/` and all built HTML in `site/dist/`.
-   - Asserts 0 occurrences of:
-     `magnesia`, `soga`, `parchar`, `parche`, `finde`, `somos la bomba`, `brutal`, `mega bonus`, `/pax`, `pax`, `cero riesgos`, `completamente seguro`, `100% seguro`, `garantizad`, `riesgo cero`, `lorem ipsum`, `[validar]`, `auto-belay`, `rocódromo`, `líder indiscutible`, `estándar mundial de oro`, `premium`, `experiencia única`, `inolvidable`, `tenés`, `querés`, `sumate`, `escalá`.
+---
 
-2. **`SPEC-P6-02`: Legacy Phone & Official NAP Perimeter (`AC-10` / `AC-11` / `OD-03`)**:
-   - Asserts 0 occurrences of deprecated phones across `site/src/` and `site/dist/`:
-     `98 319 4361`, `983194361`, `98 471 9495`, `984719495`.
-   - Asserts official WhatsApp number `+593 99 920 1024` / `+593999201024` is present in NAP, footer, and conversion links.
-   - Asserts official address and landmark in footer and contacto page (`Av. República N35-231 y Francisco Hernández`, `Plaza de las Américas`).
+## 9. Sprint v2 Wave 3: Package V2-P5 Page Assembly Blueprint & TDD Specification
 
-3. **`SPEC-P6-03`: JSON-LD Schema Syntax & Completeness (`AC-05`, `AC-06`, `AC-09`, `AC-15`)**:
-   - Parses every `<script type="application/ld+json">` in all 8 HTML files in `site/dist/`:
-     * Validates JSON syntax.
-     * Asserts mandatory schemas per route.
-     * Asserts `openingHoursSpecification` is NOT emitted while `hours.status !== 'confirmed'`.
-     * Asserts `aggregateRating` is NOT emitted (`R-D4`).
-     * Asserts FAQ items match `mainEntity` questions 1:1.
+### 9.1 Architectural Mission & Scope Boundaries
+- **Mission**: Assemble, refine, and connect all 8 page templates in `site/src/pages/*.astro` under the visual identity restoration guidelines, grouped disclosure navigation, breadcrumbs, photo slots contract, and route migration (`/outdoor-store` -> `/tienda-escalada-quito`).
+- **Authority**: `docs/sdd/ui-refinement-sdd.md` (§3, §4, §6, §7, §9), `wireframes/style.css`, and GM Mission Dispatch (`.agents/ipc/050_gm_to_arch_core-web_v2_wave3_p5.xml`).
+- **Allowed Mutation Paths for Wave 3**:
+  - `docs/core-web-architecture.md`
+  - `site/src/pages/*.astro` (`delete outdoor-store.astro`, `add tienda-escalada-quito.astro`, update existing 7 pages)
+  - `site/src/assets/img/**`
+  - `site/tests/p5-pages.test.ts`
+- **Strictly Forbidden Mutation Paths (Read-Only)**:
+  - `site/src/data/**` (Settled in V2-P1)
+  - `site/src/content/**` (Settled in V2-P3)
+  - `site/src/components/**` (Settled in V2-P2)
+  - `site/src/lib/**` (Settled in V2-P1 / V2-P4)
+  - `docs/sdd/sdd.md` (v1 Baseline — Immutable)
+  - `wireframes/**`
 
-4. **`SPEC-P6-04`: Internal Linking Matrix & Zero Broken Links (`AC-16` / `SDD §3.4`)**:
-   - Crawls all internal `<a>` links in `site/dist/` and verifies they resolve to existing files.
-   - Asserts all target links in `INTERNAL_LINKS[route]` are present.
-   - Asserts 0 generic `"clic aquí"` anchors.
+### 9.2 Route Migration & Page Assembly Matrix
+1. **Route Rename (`OD-10`)**:
+   - `site/src/pages/outdoor-store.astro`: MUST be deleted from disk.
+   - `site/src/pages/tienda-escalada-quito.astro`: MUST be created from disk.
+   - Canonical URL: `https://lacolonia.yurakchalen.com/tienda-escalada-quito`.
+   - Content Entry: `getEntry('pages', 'tienda-escalada-quito')`.
+   - FAQ Entry: `getEntry('faq', 'tienda-escalada-quito')`.
+   - SEO Schema: `gymWithStoreSchema(business, siteUrl)`, `breadcrumbSchema('/tienda-escalada-quito', siteUrl)`, `faqSchema(resolvedFaq)`.
+   - Physical Store Layout: Reception counter inside gym, fronting Plaza de las Américas, zero online store/cart wording.
 
-5. **`SPEC-P6-05`: WCAG 2.1 AA Semantics & Landmarks (`AC-03`, `AC-04`, `AC-14`, `AC-18`, `AC-19`)**:
-   - Exactly one `<h1>` per page.
-   - Skip link `.skip-link` pointing to `#contenido`.
-   - Landmarks `<header role="banner">`, `<main id="contenido">`, `<footer role="contentinfo">`, `<nav aria-label="...">`.
-   - `lang="es-EC"` on all 8 pages, 0 English sections (`lang="en"`).
-   - Content images have explicit `width`, `height`, and descriptive Spanish `alt`.
-   - `<script` tags in `dist/` restricted only to JSON-LD and inline nav toggle (< 2 KB).
+2. **Breadcrumb Landmark Wiring (`OD-11`, `AC-V2-07`)**:
+   - Component: `import Breadcrumb from '../components/Breadcrumb.astro'`.
+   - Visible on all 7 non-home pages: `<Breadcrumb items={[{ label: '<Page Name>' }]} />`.
+   - Root home (`/`): Breadcrumb is NOT rendered.
 
-6. **`SPEC-P6-06`: Static Assets & GEO Crawl Verification (`AC-01`, `AC-12`, `AC-13`)**:
-   - `dist/robots.txt` exists and configures AI bots (GPTBot, ClaudeBot, etc.) and sitemap directive.
-   - `dist/llms.txt` exists, lists all 8 routes, and contains zero pending or unknown facts.
-   - `dist/sitemap-index.xml` exists.
-   - All 8 routes exist in `dist/`.
+3. **Visual Identity Restoration & Section Rhythm (`OD-12`, `R-VI-01`, `R-VI-02`)**:
+   - Every page MUST break the monotonous "yellow hero + white + lilac" template:
+     * `/` (Inicio): Hero (yellow copy + yellow photo stage), lema-band (charcoal `.bg-dark`), `.bg-yellow`, white, mascot-close (`.bg-yellow`).
+     * `/cursos`: white, `.bg-alt` (lilac), `.bg-yellow`.
+     * `/espacios`: 2 white, `.bg-dark` (charcoal), `.bg-yellow`.
+     * `/planes`: white, `.bg-alt` (lilac), `.bg-dark` (charcoal).
+     * `/danza-aerea`: white, `.bg-yellow`.
+     * `/muro-movil`: white, `.bg-yellow`.
+     * `/tienda-escalada-quito`: white, `.bg-dark` (charcoal).
+     * `/contacto`: 2 white, faq.
 
-7. **`SPEC-P6-07`: Brand Docs Git Protection (`AC-17`)**:
-   - Asserts `Brand-docs-do-not-upload-anywhere/` is in root `.gitignore`.
-   - Verifies brand docs are not tracked in git index.
+4. **Photo Slot Contract & CLS Protection (`OD-14`, `AC-VI-11`)**:
+   - Consume `PHOTO_SLOTS` from `site/src/data/photo-slots.ts`.
+   - 11 defined slots with reserved aspect-ratio (`4 / 5`, `4 / 3`, `16 / 9`):
+     * `home-hero` (`/`): Uses `RockShape` variant="hero" with `climber.jpg`, `loading="eager"`, `fetchpriority="high"`, `alt="Escaladora en el muro de La Colonia en Quito"`.
+     * Non-home slots: Render frame (`rock-hero`, `rock`, `product-frame`) with `<p class="placeholder">` displaying exact Spanish placeholder copy. No broken `<img>` tags.
+     * Fixed aspect-ratio guarantees CLS <= 0.1.
 
-8. **`SPEC-P6-08`: GitHub Actions CI Workflow Structure (`P6-7`)**:
-   - Asserts `.github/workflows/ci.yml` exists.
-   - Verifies workflow triggers on `push` and `pull_request` to `main`.
-   - Verifies steps include: checkout, setup node, dependency install, static typecheck, astro check, vitest run, and build.
+5. **Cross-Domain Store Linkage**:
+   - `/espacios` MUST feature a direct internal link pointing to `/tienda-escalada-quito` (introducing the in-gym climbing shop).
+
+6. **Defensive Language & Commercial Constraints (`OD-06`, `OD-07`, `OD-09`, `AC-02`)**:
+   - Zero occurrences of banned words: `magnesia`, `soga`, `auto-belay`, `rocódromo`, `pax`, `100% seguro`.
+   - Zero occurrences of e-commerce checkout terms: `carrito`, `checkout`, `comprar ahora`, `añadir al carrito`.
+   - Zero unconfirmed pricing figures or legacy phones.
+
+---
+
+### 9.3 Phase 03 Test-Writer Dispatch Briefing (`site/tests/p5-pages.test.ts`)
+- **Target File**: `site/tests/p5-pages.test.ts`
+- **Mission**: Upgrade from v1 test cases to Sprint v2 Wave 3 assertions covering:
+  1. `SPEC-P5-V2-01`: Route existence: `tienda-escalada-quito.astro` exists, `outdoor-store.astro` does NOT exist.
+  2. `SPEC-P5-V2-02`: Static build output: `dist/tienda-escalada-quito/index.html` exists, `dist/outdoor-store/index.html` does NOT exist.
+  3. `SPEC-P5-V2-03`: SEO & Headings: exactly one `<h1>`, meta description (120–160 chars), canonical URL matching `siteUrl + route`.
+  4. `SPEC-P5-V2-04`: Schema JSON-LD: `gymWithStoreSchema` on `/tienda-escalada-quito`, `BreadcrumbList` on all non-home pages.
+  5. `SPEC-P5-V2-05`: Visible Breadcrumb landmark: `<nav aria-label="Migas de pan">` present on 7 subroutes, absent on `/`.
+  6. `SPEC-P5-V2-06`: Visual Rhythm: presence of wireframe section rhythm classes (`.bg-dark`, `.bg-yellow`, `.bg-alt`) matching SDD §9.1.
+  7. `SPEC-P5-V2-07`: Photo Slots Contract: 11 slots rendered with reserved aspect-ratio; `home-hero` renders eager `climber.jpg`; placeholders render descriptive Spanish text.
+  8. `SPEC-P5-V2-08`: Espacios cross-link to `/tienda-escalada-quito`.
+  9. `SPEC-P5-V2-09`: Banned vocabulary, e-commerce terms, and legacy phones perimeter.
+  10. `SPEC-P5-V2-10`: GEO Crawl assets (`robots.txt`, `llms.txt`, `sitemap-0.xml`).
+
+---
+
+### 9.4 As-Built Record & Wave 3 Certification
+- **Status**: `COMPLETED & APPROVED` (Round 1 Code Audit).
+- **Date**: `2026-10-30`.
+- **Target Suite Telemetry**: `site/tests/p5-pages.test.ts` (10/10 GREEN, exit code 0).
+- **Regression Suite Telemetry**:
+  - `site/tests/p0-scaffold.test.ts` (5/5 GREEN)
+  - `site/tests/p1-data-contracts.test.ts` (43/43 GREEN)
+  - `site/tests/p2-p4-components-seo.test.ts` (50/50 GREEN)
+  - `site/tests/p3-copy-faq.test.ts` (34/34 GREEN)
+  - **Total**: **142/142 tests GREEN**.
+- **Assembled Deliverables**:
+  1. `site/src/pages/tienda-escalada-quito.astro`: Implemented canonical physical climbing store page with `gymWithStoreSchema`, `.store-features.bg-dark`, WhatsApp consultation CTA, zero e-commerce carts or products.
+  2. `site/src/pages/outdoor-store.astro`: Permanently deleted.
+  3. `site/src/pages/index.astro`: Eager `climber.jpg` in `RockShape` hero variant (`alt="Escaladora en el muro de La Colonia en Quito"`), `.lema-band.bg-dark`, `.community-section.bg-yellow`, zero breadcrumbs.
+  4. Non-Home Pages (`cursos.astro`, `espacios.astro`, `planes.astro`, `danza-aerea.astro`, `muro-movil.astro`, `contacto.astro`):
+     - Visible `<Breadcrumb items={[{ label: '...' }]} />` rendered as semantic `<nav aria-label="Migas de pan">`.
+     - Wireframe section color rhythms restored (`.bg-dark`, `.bg-yellow`, `.bg-alt`), with >= 4 charcoal sections across the site.
+     - 11 photo slots wired from `PHOTO_SLOTS` with reserved aspect-ratio and descriptive Spanish placeholders.
+     - Cross-domain store link placed in `espacios.astro` pointing to `/tienda-escalada-quito`.
+- **Verdicts**:
+  - Gate 2: `PASS` (`docs/audits/gate2-core-web.md`, IPC `053_gate2_verdict_core-web_v2_w3_r1.xml`).
+  - Code Audit: `APPROVED` (`docs/audits/code-audit-core-web.md`, IPC `code_verdict_core-web_v2_w3_r1.xml`).
+
+---
+
+## 10. Sprint v2 Wave 4 Architecture: Package V2-P6 (QA, CI & Release Gates)
+
+### 10.1 Mission Scope & Boundary Invariants
+- **Mission**: `V2-WAVE4-P6-QA-CI-RELEASE-GATES` per GM dispatch `.agents/ipc/056_gm_to_coreweb_v2_wave4_p6_qa_ci.xml`.
+- **Scope Authorization**:
+  - Allowed paths: `site/scripts/qa/**`, `site/tests/p6-qa-gates.test.ts`, `site/reports/**`, `.github/workflows/**`, `CHANGELOG.md`, `README.md`, `docs/qa-core-web-v2-wave4-briefing.md`, `docs/core-web-architecture.md`.
+  - Strictly Forbidden: `site/src/**` (settled across V2-P1..V2-P5; read-only lock), `docs/sdd/sdd.md` (immutable baseline).
+  - Sovereign Production Lock (`OD-16`): Zero deployments to `lacolonia.yurakchalen.com` without explicit written sign-off from Yurak Chalen.
+
+### 10.2 Quality Gate Architecture & QA Toolchain
+The QA toolchain comprises 5 standalone executable Node ESM scripts in `site/scripts/qa/`, alongside an integrated compliance reporting engine and Vitest automated gate test suite:
+1. `banned-words.mjs`:
+   - Scans `src/` and `dist/` across `.astro`, `.ts`, `.css`, `.md`, `.yaml`, `.html`, `.txt`.
+   - Enforces zero banned Argentine terms, zero false safety guarantees, zero hyperbolic marketing terms.
+   - Enforces zero e-commerce perimeter terms (`carrito`, `checkout`, `comprar ahora`, `add to cart`, `tienda online`, etc., per `AC-V2-15`).
+   - Scans for legacy phone numbers (`98 319 4361`, `98 471 9495`) and verifies official WhatsApp `+593999201024`.
+2. `jsonld-validator.mjs`:
+   - Validates JSON-LD schema across all 8 static pages in `dist/`.
+   - Confirms valid JSON syntax and `@context: "https://schema.org"`.
+   - Validates `BreadcrumbList` on all 7 non-home pages and absence on `/` (`AC-V2-05`).
+   - Validates `ExerciseGym` with department `SportingGoodsStore` on `/tienda-escalada-quito` with zero `Product`/`Offer` nodes (`AC-V2-04`).
+   - Asserts omission of `openingHoursSpecification` and `aggregateRating` during pending status (`OD-05`).
+3. `link-checker.mjs`:
+   - Crawls internal links across all 8 routes in `dist/`.
+   - Asserts 0 broken internal links (404s).
+   - Asserts 0 generic anchor phrases (`clic aquí`, `ver más`, `más información`).
+   - Verifies 301 redirect `/outdoor-store /tienda-escalada-quito 301` in `_redirects` (`AC-V2-03`).
+   - Verifies contextual store link on `/espacios` pointing to `/tienda-escalada-quito` (`AC-V2-10`).
+   - Verifies complete eradication of `href="/outdoor-store"` across all built HTML (`AC-V2-13`).
+4. `axe-audit.mjs`:
+   - Audits WCAG 2.1 AA structural semantics and accessibility invariants.
+   - Verifies single `<h1>`, skip-link targeting `#contenido`, semantic landmarks (`header[role=banner]`, `main#contenido`, `footer[role=contentinfo]`, `nav[aria-label]`).
+   - Verifies `lang="es-EC"`, image dimensions (`width`, `height`, descriptive Spanish `alt`).
+   - Enforces minified client JS budget <= 2048 bytes (`AC-V2-05`).
+   - Verifies rock-shape frames (`.rock-shape`, `.rock-hero`, `.product-frame`) across pages (`AC-V2-06`).
+   - Verifies card motion and reduced-motion guardrails (`AC-V2-07`).
+   - Verifies section color rhythm (>= 4 charcoal `.bg-dark` sections across site) (`AC-V2-08`).
+   - Verifies 11 photo slots with fixed aspect ratio (`AC-V2-09`).
+5. `lighthouse-ci.mjs`:
+   - Enforces Lighthouse budgets: CLS <= 0.1 on `/` and `/tienda-escalada-quito` (`AC-V2-10`).
+   - Enforces SEO and crawler readiness: `robots.txt` AI user-agents, `sitemap-0.xml` with 8 routes, clean `llms.txt` without pending leaks (`AC-V2-12`, `AC-V2-13`).
+   - Enforces typography self-hosting: `@fontsource/urbanist` present, zero Google Fonts external CDN requests (`AC-V2-14`).
+
+### 10.3 Compliance Reporting Engine (`site/scripts/qa/run-ac-gates.ts`)
+- Evaluates and aggregates all 35 acceptance criteria:
+  - 20 v1 criteria (`AC-01` through `AC-20`).
+  - 15 v2 criteria (`AC-V2-01` through `AC-V2-15`).
+- Generates `site/reports/ac-compliance-report.json` with timestamp, summary metrics, and per-criterion status, description, and diagnostic evidence.
+
+### 10.4 GitHub Actions CI Workflow (`.github/workflows/ci.yml`)
+- Multi-gate verification pipeline:
+  1. `actions/checkout@v4` & `actions/setup-node@v4` (Node.js 20).
+  2. `npm ci` (clean dependency installation).
+  3. `npx tsc --noEmit` (strict TypeScript validation).
+  4. `npx astro check` (Astro component diagnostics).
+  5. `npm run build` (production static build).
+  6. QA Quality Gates:
+     - `node scripts/qa/banned-words.mjs`
+     - `node scripts/qa/jsonld-validator.mjs`
+     - `node scripts/qa/link-checker.mjs`
+     - `node scripts/qa/axe-audit.mjs`
+     - `node scripts/qa/lighthouse-ci.mjs`
+  7. `npx vitest run` (100% GREEN across all 6 test suites, >= 157 tests).
+
+### 10.5 35 Acceptance Criteria Matrix (20 v1 + 15 v2)
+| ID | Category | Description | Verification Method |
+| :--- | :--- | :--- | :--- |
+| `AC-01` | Release | Static distribution contains 8 HTML routes + robots.txt, llms.txt, sitemap | `run-ac-gates.ts` / `verify-geo.ts` |
+| `AC-02` | Copy | Zero banned vocabulary words in dist/ and src/ | `banned-words.mjs` |
+| `AC-03` | Copy | Ecuadorian Spanish only (lang="es-EC"), zero English sections | `axe-audit.mjs` |
+| `AC-04` | A11y | Mobile, semantic and accessibility design invariants verified | `axe-audit.mjs` |
+| `AC-05` | SEO | JSON-LD valid syntax and confirmed fact traceability | `jsonld-validator.mjs` |
+| `AC-06` | Facts | No openingHoursSpecification while hours status is pending | `jsonld-validator.mjs` |
+| `AC-07` | Facts | Equipo y seguridad absent from /espacios when gear facts unknown | `p5-pages.test.ts` / `run-ac-gates.ts` |
+| `AC-08` | Facts | Safety block conditional rendering protocol implemented | `p5-pages.test.ts` / `run-ac-gates.ts` |
+| `AC-09` | Facts | Day pass price unknown; no price text or offer schema emitted | `p5-pages.test.ts` / `run-ac-gates.ts` |
+| `AC-10` | NAP | Official WhatsApp deep links; zero deprecated phone numbers | `scan-phones-nap.ts` / `banned-words.mjs` |
+| `AC-11` | NAP | NAP canonical address verified across landmarks | `scan-phones-nap.ts` |
+| `AC-12` | GEO | robots.txt contains AI crawler agents, Allow: / and Sitemap | `verify-geo.ts` |
+| `AC-13` | GEO | llms.txt lists 8 page URLs with zero pending schedule or price leaks | `verify-geo.ts` |
+| `AC-14` | SEO | Single h1 per page, meta description 120-160 chars, canonical present | `axe-audit.mjs` / `lighthouse-ci.mjs` |
+| `AC-15` | SEO | FAQ items in JSON-LD match rendered summary questions 1:1 | `jsonld-validator.mjs` |
+| `AC-16` | Links | Internal linking matrix compliant; zero broken internal links | `link-checker.mjs` |
+| `AC-17` | Security | Brand docs Git protection via .gitignore and clean git index | `run-ac-gates.ts` |
+| `AC-18` | A11y | Accessible landmarks and skip-link target #contenido | `axe-audit.mjs` |
+| `AC-19` | Perf | Minimal client script payload (< 2KB non-LD scripts) | `axe-audit.mjs` / `lighthouse-ci.mjs` |
+| `AC-20` | Copy | Standard climbing terminology present across domains | `run-ac-gates.ts` |
+| `AC-V2-01` | Nav | Grouped header nav: Escalar disclosure with 4 sub-links, 2 top links, CTA; no Inicio | `p6-qa-gates.test.ts` |
+| `AC-V2-02` | Footer | Footer site-map lists all 8 routes including /tienda-escalada-quito | `p6-qa-gates.test.ts` |
+| `AC-V2-03` | Route | /outdoor-store returns 301 to /tienda-escalada-quito (_redirects) | `link-checker.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-04` | SEO | ExerciseGym + SportingGoodsStore schema on /tienda-escalada-quito (zero Product/Offer) | `jsonld-validator.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-05` | Nav | BreadcrumbList JSON-LD + visible nav aria-label="Migas de pan" on all 7 non-home pages | `jsonld-validator.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-06` | UI | Rock-shape frames (.rock-shape, .rock-hero, .product-frame) render on all 8 pages | `axe-audit.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-07` | UI | Card climb hover/focus motion (transform scale/translate + shadow) on Card.astro | `axe-audit.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-08` | UI | Section color rhythm restored (>= 4 charcoal sections across site: .bg-dark, .bg-yellow, .bg-alt) | `axe-audit.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-09` | Perf | 11 photo slots wired with fixed aspect-ratio (CLS <= 0.1); placeholders visible | `lighthouse-ci.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-10` | Links | Contextual store link on /espacios pointing to /tienda-escalada-quito | `link-checker.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-11` | Copy | WhatsApp CTA on /tienda-escalada-quito uses ctx=store message (no Outdoor Store) | `p6-qa-gates.test.ts` |
+| `AC-V2-12` | GEO | llms.txt physical file updated with new route; no pending/unknown fact values | `lighthouse-ci.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-13` | SEO | sitemap includes /tienda-escalada-quito; excludes /outdoor-store | `lighthouse-ci.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-14` | Perf | Urbanist font self-hosted; Noyh/Outfit fallback; fontsource packages only | `lighthouse-ci.mjs` / `p6-qa-gates.test.ts` |
+| `AC-V2-15` | Copy | Zero e-commerce vocabulary (cart, checkout, price, buy, add to cart) in dist/ | `banned-words.mjs` / `p6-qa-gates.test.ts` |
+
+---
+
+## 11. Sprint v3 Wave 1 Architecture: Package V3-P1 (Visual Soul & Components)
+
+### 11.1 Master Specification Ingestion & Visual Law
+- **Mission**: `V3-WAVE1-P1-VISUAL-SOUL` per GM brief `.agents/ipc/062_gm_to_coreweb_v3_wave1_visual_soul.xml` and SDD v3 Master `docs/sdd/techdebt-sdd.md`.
+- **Sovereign Authority**: Established by Yurak Chalen (Lead Architect & Client).
+- **Core Directive (Visual Universe is Law)**:
+  - Technical requirements (SEO, GEO, AEO, WCAG AA, data contracts) must subordinate to and live inside the visual language of `wireframes/`.
+  - Restore emotional, punchy copy and high-contrast color rhythm without destroying architectural gains (Header APG disclosure, `/tienda-escalada-quito` route, SEO schemas, single WhatsApp perimeter).
+- **Scope Authorization (`062`)**:
+  - Allowed: `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/src/components/Footer.astro`, `site/src/styles/global.css`, `site/src/assets/brand/**`, `site/src/assets/img/**`, `site/tests/p5-pages.test.ts`, `docs/core-web-architecture.md`.
+  - Forbidden: `site/src/data/**`, `site/src/lib/**`, `site/src/content/**`, `site/scripts/qa/**`.
+
+### 11.2 Component & Layout Architecture
+1. **Home Hero (`Hero.astro` + `index.astro`)**:
+   - Implements two-column `.hero-split` with `.hero-copy` and `.hero-photo`.
+   - Visual Headline: `Escala,<br>juega,<br>conecta.` in bold playful typography.
+   - Organic subtitle/descriptor: `Centro Integral de Escalada en Quito`.
+   - Paragraph: `El centro de escalada y boulder con más vibra de Quito. Ven a desafiar la gravedad con nosotros.`
+   - Action Button Group: `Ver Promos` (secondary/outline linking to `/planes`) and `Empieza a Escalar` (primary orange linking to `/cursos`).
+   - Media Container: `.rock-shape.hero-media` holding `climber.jpg` with organic border radius (`--border-radius-blob-hero`) and playful drop shadow.
+2. **Lema Band (`.lema-band`)**:
+   - Dark charcoal background (`var(--color-charcoal)`) rendering `assets/brand/isotipo-line-light.svg` in prominent dimensions (160x143).
+   - Official mantra: `Vive · Respira · Escala · Repite` in large rhythmic typography (`.lema`).
+3. **Bloque Amarillo («¿Por qué somos la bomba?»)**:
+   - Full-width `.bg-yellow` section with centered heading `¿Por qué somos la bomba?`.
+   - Three playful personality cards in `.grid-3`:
+     * `Muros para todos`: `Desde el primerizo tembloroso hasta el experto escalador, tenemos rutas frescas armadas constantemente.`
+     * `Comunidad brutal`: `No solo vienes a sudar, vienes a parchar, comer parrillada los lunes y hacer amigos.`
+     * `Equipazo Petzl`: `Si tomas un curso, te prestamos todo el equipo Petzl para que no gastes una fortuna al empezar.`
+4. **Plan Preview (`.plans-preview`)**:
+   - Heading: `Un vistazo a nuestros planes`.
+   - High-contrast card grid with prominent `.price-tag` elements:
+     * `Pase Diario Libre`: `$7.50` (tarjeta clara). WhatsApp CTA.
+     * `Viernes de Escalada`: `$5.00` (`.card.bg-dark` contrastante). WhatsApp CTA.
+5. **Mascot Section (`.mascot-close.bg-yellow`)**:
+   - Section with yellow background featuring `assets/brand/mascota.svg` and playful copy: `La colonia te espera`, `Ven a escalar, a parchar y a repetir`, with CTA to `/contacto`.
+6. **Footer Ergonomics & Author Attribution (`Footer.astro`)**:
+   - Sitemap restructured into 2 balanced columns (4 + 4 links) reducing vertical height.
+   - Author attribution: `Diseñado por Yurak Chalen` linking to `https://yurakchalen.com`.
+7. **Global Visual Utilities (`global.css`)**:
+   - Wireframe layout classes (`.hero-split`, `.hero-copy`, `.hero-photo`, `.hero-media`, `.lema-band`, `.lema`, `.price-tag`, `.grid-2`, `.grid-3`, `.footer__signature`).
+
+### 11.3 Acceptance Criteria Matrix (V3-P1)
+| ID | Criterion | Verification Target |
+| :--- | :--- | :--- |
+| `AC-VR-01` | Home Hero renders wireframe headline `Escala, juega, conecta` + subtitle + 2 action buttons + rock-shape photo | `index.astro`, `Hero.astro`, `p5-pages.test.ts` |
+| `AC-VR-02` | Home renders `.lema-band` with `isotipo-line-light.svg` and `Vive · Respira · Escala · Repite` | `index.astro`, `p5-pages.test.ts` |
+| `AC-VR-03` | Home renders `.bg-yellow` section with `¿Por qué somos la bomba?` and 3 personality cards | `index.astro`, `p5-pages.test.ts` |
+| `AC-VR-04` | Home renders plan preview with prominent `$7.50` and `$5.00` price tags | `index.astro`, `p5-pages.test.ts` |
+| `AC-VR-05` | Home renders mascot section with `mascota.svg` and yellow background | `index.astro`, `p5-pages.test.ts` |
+| `AC-VR-06` | Header retains APG disclosure `Escalar` with sublinks and Contacto CTA | `Header.astro`, `p5-pages.test.ts` |
+| `AC-VR-07` | Footer sitemap structured in 2 columns (4 and 4 links), reducing vertical height | `Footer.astro`, `p5-pages.test.ts` |
+| `AC-VR-08` | Footer renders `Diseñado por Yurak Chalen` with link to `https://yurakchalen.com` | `Footer.astro`, `p5-pages.test.ts` |
+| `AC-VR-09` | Alternating section backgrounds (`.bg-dark`, `.bg-yellow`, `.bg-alt`) active across all 8 pages | `global.css`, `p5-pages.test.ts` |
+| `AC-VR-REG` | All 142+ Vitest tests GREEN and `astro check` / `astro build` exit 0 | `vitest run`, `npm run check`, `npm run build` |
+
+
+

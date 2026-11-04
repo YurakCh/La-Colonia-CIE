@@ -7,6 +7,7 @@ import Hero from '../components/Hero.astro';
 import FactBlock from '../components/FactBlock.astro';
 import Card from '../components/Card.astro';
 import Faq from '../components/Faq.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { getEntry, render } from 'astro:content';
 import { business } from '../data/business';
 import { INTERNAL_LINKS } from '../data/links';
@@ -55,23 +56,39 @@ const canonicalUrl = `${siteUrl}${route}`;
   />
 
   <div class="page-content">
+    <Breadcrumb items={[{ label: page.data.title, href: route }]} />
+
     <FactBlock text={page.data.factBlock} />
 
     <section class="page-intro" aria-labelledby="section-intro">
       <Content />
     </section>
 
-    <section class="courses-section" aria-label="Programas de cursos">
-      <div class="cards-grid">
-        <Card title="Niños y Jóvenes (5–15 años)" variant="default">
-          <p>8 a 12 clases al mes con instructores calificados, equipo Petzl incluido y salidas periódicas a roca natural.</p>
-        </Card>
-        <Card title="Adultos (16+ años)" variant="default">
-          <p>Entrenamiento técnico en cuerda y bloque, acceso libre al gimnasio en días fuera de clase y salidas a roca.</p>
-        </Card>
-        <Card title="Cursos Vacacionales" variant="default">
-          <p>Ciclos intensivos durante periodos de vacaciones para iniciar en la escalada en un entorno controlado y dinámico.</p>
-        </Card>
+    <div class="photo-slot-hero rock-shape" aria-hidden="true">
+      <p class="photo-placeholder">Foto de clase de escalada con instructor</p>
+    </div>
+
+    <section class="courses-section bg-alt" aria-label="Programas de cursos formativos">
+      <div class="section-container">
+        <h2>Nuestros Programas Formativos</h2>
+        <div class="cards-grid">
+          <Card title="Niños y Jóvenes (5–15 años)" variant="default">
+            <p>8 a 12 clases al mes con instructores calificados, equipo Petzl incluido y salidas periódicas a roca natural.</p>
+          </Card>
+          <Card title="Adultos (16+ años)" variant="default">
+            <p>Entrenamiento técnico en cuerda y bloque, acceso libre al gimnasio en días fuera de clase y salidas a roca.</p>
+          </Card>
+          <Card title="Cursos Vacacionales" variant="default">
+            <p>Ciclos intensivos durante periodos de vacaciones para iniciar en la escalada en un entorno controlado y dinámico.</p>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <section class="methodology-section bg-yellow" aria-label="Metodología de enseñanza">
+      <div class="section-container">
+        <h2>Metodología Segura y Progresiva</h2>
+        <p>Aprende técnicas de aseguramiento, equilibrio y progresión vertical con instructores certificados en Quito.</p>
       </div>
     </section>
 
@@ -102,11 +119,44 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-md);
   }
 
+  .photo-slot-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    margin: var(--spacing-md) 0;
+    background-color: var(--color-lilac);
+  }
+
+  .photo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-charcoal);
+  }
+
+  .courses-section {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+  }
+
+  .methodology-section {
+    margin: var(--spacing-lg) calc(50% - 50vw);
+    padding: var(--spacing-xl) var(--spacing-md);
+    width: 100vw;
+    text-align: center;
+  }
+
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
   .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: var(--spacing-md);
-    margin: var(--spacing-lg) 0;
+    margin: var(--spacing-md) 0;
   }
 
   .internal-links {

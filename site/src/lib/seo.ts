@@ -38,6 +38,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/danza-aerea': 'Danza Aérea',
   '/muro-movil': 'Muro Móvil',
   '/outdoor-store': 'Outdoor Store',
+  '/tienda-escalada-quito': 'Tienda de escalada en Quito',
   '/contacto': 'Contacto',
 };
 
@@ -359,6 +360,53 @@ export function storeSchema(
   if (isSchemaEligible(b.store.categories)) {
     schema.keywords = b.store.categories.value.join(', ');
   }
+
+  return schema;
+}
+
+export function gymWithStoreSchema(
+  b: Business,
+  siteUrl = 'https://lacolonia.yurakchalen.com'
+): JsonLd {
+  const baseUrl = normalizeSiteUrl(siteUrl);
+
+  const address: Record<string, string> = {
+    '@type': 'PostalAddress',
+  };
+
+  if (isSchemaEligible(b.nap.streetAddress)) {
+    address.streetAddress = isSchemaEligible(b.nap.landmark)
+      ? `${b.nap.streetAddress.value}, ${b.nap.landmark.value}`
+      : b.nap.streetAddress.value;
+  }
+  if (isSchemaEligible(b.nap.locality)) {
+    address.addressLocality = b.nap.locality.value;
+  }
+  if (isSchemaEligible(b.nap.country)) {
+    address.addressCountry = b.nap.country.value;
+  }
+
+  const department: Record<string, unknown> = {
+    '@type': 'SportingGoodsStore',
+    url: `${baseUrl}/tienda-escalada-quito`,
+    telephone: isSchemaEligible(b.nap.phoneE164) ? b.nap.phoneE164.value : '+593999201024',
+    address,
+    keywords: isSchemaEligible(b.store.categories)
+      ? b.store.categories.value.join(', ')
+      : 'pies de gato, magnesio, arneses, cuerdas y mosquetones',
+  };
+
+  const schema: JsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ExerciseGym',
+    name: isSchemaEligible(b.nap.legalName)
+      ? b.nap.legalName.value
+      : 'La Colonia Centro Integral de Escalada',
+    url: `${baseUrl}/`,
+    telephone: isSchemaEligible(b.nap.phoneE164) ? b.nap.phoneE164.value : '+593999201024',
+    address,
+    department,
+  };
 
   return schema;
 }

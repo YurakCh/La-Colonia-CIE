@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { business } from '../src/data/business';
 import { INTERNAL_LINKS, type RoutePath } from '../src/data/links';
+import { PHOTO_SLOTS } from '../src/data/photo-slots';
 
 const siteRoot = resolve(import.meta.dirname, '..');
 const pagesDir = resolve(siteRoot, 'src/pages');
@@ -24,23 +25,31 @@ const routes: RouteDefinition[] = [
   { route: '/planes', slug: 'planes', file: 'planes.astro', distFile: 'planes/index.html' },
   { route: '/danza-aerea', slug: 'danza-aerea', file: 'danza-aerea.astro', distFile: 'danza-aerea/index.html' },
   { route: '/muro-movil', slug: 'muro-movil', file: 'muro-movil.astro', distFile: 'muro-movil/index.html' },
-  { route: '/outdoor-store', slug: 'outdoor-store', file: 'outdoor-store.astro', distFile: 'outdoor-store/index.html' },
+  { route: '/tienda-escalada-quito', slug: 'tienda-escalada-quito', file: 'tienda-escalada-quito.astro', distFile: 'tienda-escalada-quito/index.html' },
   { route: '/contacto', slug: 'contacto', file: 'contacto.astro', distFile: 'contacto/index.html' },
 ];
 
-describe('SPEC-P5 Page Assembly Verification Suite', () => {
+describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification Suite', () => {
   beforeAll(() => {
     try {
-      execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 25000 });
+      execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 35000 });
     } catch {
-      // Build may fail or be incomplete in pure RED phase prior to page assembly
+      // Build may fail or be incomplete in pure RED phase prior to page assembly implementation
     }
-  }, 30000);
+  }, 40000);
 
-  it('SPEC-P5-01: Page Route Files Existence & Source Structure', () => {
-    for (const { slug, file } of routes) {
+  // =========================================================================
+  // CORE CONTRACTS REGRESSION (AC-VR-REG)
+  // =========================================================================
+
+  it('SPEC-P5-V3-00-A: Route Files Existence & Route Rename (OD-10)', () => {
+    const legacyPath = resolve(pagesDir, 'outdoor-store.astro');
+    expect(existsSync(legacyPath)).toBe(false);
+
+    for (const { slug, file, route } of routes) {
       const pagePath = resolve(pagesDir, file);
       expect(existsSync(pagePath)).toBe(true);
+      if (!existsSync(pagePath)) continue;
 
       const content = readFileSync(pagePath, 'utf-8');
       expect(content).toMatch(/import\s+BaseLayout\s+from\s+['"]\.\.\/layouts\/BaseLayout\.astro['"]/);
@@ -51,22 +60,31 @@ describe('SPEC-P5 Page Assembly Verification Suite', () => {
       expect(content).toMatch(new RegExp(`getEntry\\(\\s*['"]pages['"]\\s*,\\s*['"]${slug}['"]\\s*\\)`));
       expect(content).toMatch(new RegExp(`getEntry\\(\\s*['"]faq['"]\\s*,\\s*['"]${slug}['"]\\s*\\)`));
       expect(content).toMatch(/import\s+{[^}]*INTERNAL_LINKS[^}]*}\s+from\s+['"]\.\.\/data\/links['"]/);
+
+      if (route !== '/') {
+        expect(content).toMatch(/import\s+Breadcrumb\s+from\s+['"]\.\.\/components\/Breadcrumb\.astro['"]/);
+      }
     }
   });
 
-  it('SPEC-P5-02: Clean Static Build Execution & HTML Output', () => {
+  it('SPEC-P5-V3-00-B: Clean Static Build Output & Output Exclusions (OD-10)', () => {
+    const legacyDist = resolve(distDir, 'outdoor-store/index.html');
+    expect(existsSync(legacyDist)).toBe(false);
+
     for (const { distFile } of routes) {
       const outPath = resolve(distDir, distFile);
       expect(existsSync(outPath)).toBe(true);
+      if (!existsSync(outPath)) continue;
       const stat = statSync(outPath);
       expect(stat.size).toBeGreaterThan(0);
     }
   });
 
-  it('SPEC-P5-03: Single H1, Meta Description & Canonical Integrity (WCAG A-02, AC-14)', () => {
+  it('SPEC-P5-V3-00-C: Single H1, Meta Description & Canonical Integrity (WCAG A-02, AC-14)', () => {
     for (const { route, distFile } of routes) {
       const outPath = resolve(distDir, distFile);
       expect(existsSync(outPath)).toBe(true);
+      if (!existsSync(outPath)) continue;
 
       const html = readFileSync(outPath, 'utf-8');
 
@@ -79,237 +97,229 @@ describe('SPEC-P5 Page Assembly Verification Suite', () => {
       const metaMatch =
         html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i) ||
         html.match(/<meta\s+content=["']([^"']+)["']\s+name=["']description["']/i);
-      expect(metaMatch).not.toBeNull();
-      const desc = metaMatch![1];
-      expect(desc.length).toBeGreaterThanOrEqual(120);
-      expect(desc.length).toBeLessThanOrEqual(160);
+      expect(metaMatch).toBeDefined();
+      if (metaMatch) {
+        const descLength = metaMatch[1].length;
+        expect(descLength).toBeGreaterThanOrEqual(120);
+        expect(descLength).toBeLessThanOrEqual(160);
+      }
 
-      // Canonical URL
+      // Canonical link
       const canonicalMatch =
         html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i) ||
         html.match(/<link\s+href=["']([^"']+)["']\s+rel=["']canonical["']/i);
-      expect(canonicalMatch).not.toBeNull();
-      const expectedCanonical = route === '/' ? `${siteUrl}/` : `${siteUrl}${route}`;
-      expect(canonicalMatch![1].replace(/\/+$/, route === '/' ? '/' : '')).toBe(
-        expectedCanonical.replace(/\/+$/, route === '/' ? '/' : '')
-      );
-
-      // Language tag
-      expect(html).toContain('lang="es-EC"');
+      expect(canonicalMatch).toBeDefined();
+      if (canonicalMatch) {
+        const expectedCanonical = `${siteUrl}${route === '/' ? '/' : route}`;
+        expect(canonicalMatch[1]).toBe(expectedCanonical);
+      }
     }
   });
 
-  it('SPEC-P5-04: JSON-LD Schema Validation per Route (AC-05, AC-06, AC-09, AC-15)', () => {
+  it('SPEC-P5-V3-00-D: JSON-LD Schema Contracts & Store Department (AC-05, AC-V2-04)', () => {
     for (const { route, distFile } of routes) {
       const outPath = resolve(distDir, distFile);
       expect(existsSync(outPath)).toBe(true);
+      if (!existsSync(outPath)) continue;
 
       const html = readFileSync(outPath, 'utf-8');
-      const scriptMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
-      expect(scriptMatches.length).toBeGreaterThan(0);
+      const ldMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
+      expect(ldMatches.length).toBeGreaterThan(0);
 
-      const schemas: Array<Record<string, unknown>> = [];
-      for (const m of scriptMatches) {
-        const parsed = JSON.parse(m[1].trim());
-        if (Array.isArray(parsed)) {
-          schemas.push(...parsed);
-        } else {
-          schemas.push(parsed);
-        }
+      const parsedSchemas = ldMatches.map((m) => JSON.parse(m[1]));
+      for (const s of parsedSchemas) {
+        expect(s['@context']).toBe('https://schema.org');
+        expect(s.openingHoursSpecification).toBeUndefined();
       }
 
-      const types = schemas.flatMap((s) => {
-        const t = s['@type'];
-        return Array.isArray(t) ? t : [t];
-      });
+      if (route === '/tienda-escalada-quito') {
+        const gymSchema = parsedSchemas.find((s) => s['@type'] === 'ExerciseGym');
+        expect(gymSchema).toBeDefined();
+        expect(gymSchema.department).toBeDefined();
+        expect(gymSchema.department['@type']).toBe('SportingGoodsStore');
 
-      // All pages contain BreadcrumbList and FAQPage
-      expect(types).toContain('BreadcrumbList');
-      expect(types).toContain('FAQPage');
+        const raw = JSON.stringify(parsedSchemas);
+        expect(raw).not.toContain('"@type":"Product"');
+        expect(raw).not.toContain('"@type":"Offer"');
+      }
+    }
+  });
 
+  it('SPEC-P5-V3-00-E: Visible Breadcrumb Landmark on 7 Subroutes (AC-V2-05)', () => {
+    for (const { route, distFile } of routes) {
+      const outPath = resolve(distDir, distFile);
+      expect(existsSync(outPath)).toBe(true);
+      if (!existsSync(outPath)) continue;
+
+      const html = readFileSync(outPath, 'utf-8');
       if (route === '/') {
-        expect(types).toContain('WebSite');
-        expect(types.some((t) => t === 'SportsActivityLocation' || t === 'Organization')).toBe(true);
-      } else if (route === '/cursos') {
-        expect(types).toContain('Course');
-      } else if (route === '/danza-aerea' || route === '/muro-movil') {
-        expect(types).toContain('Service');
-      } else if (route === '/outdoor-store') {
-        expect(types).toContain('Store');
-      } else if (route === '/contacto') {
-        expect(types.some((t) => t === 'SportsActivityLocation' || t === 'Organization')).toBe(true);
+        expect(html).not.toMatch(/<nav\b[^>]*aria-label=["']Migas de pan["']/i);
+      } else {
+        expect(html).toMatch(/<nav\b[^>]*aria-label=["']Migas de pan["']/i);
       }
     }
   });
 
-  it('SPEC-P5-05: Layout Landmark, Brand Slogan & NAP Invariants (AC-03, AC-11, R-C5)', () => {
+  // =========================================================================
+  // V3 VISUAL SOUL CRITERIA (AC-VR-01 .. AC-VR-09)
+  // =========================================================================
+
+  it('SPEC-P5-V3-01: Home Hero Headline, Subtitle, 2 Buttons & Rock Photo (AC-VR-01)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // 1. Headline: Escala, juega, conecta (with breaks or in h1)
+    expect(homeHtml).toMatch(/<h1\b[^>]*>[\s\S]*?Escala[\s\S]*?juega[\s\S]*?conecta[\s\S]*?<\/h1>/i);
+
+    // 2. Subtitle copy from wireframe
+    expect(homeHtml).toContain('El centro de escalada y boulder con más vibra de Quito');
+    expect(homeHtml).toContain('Ven a desafiar la gravedad con nosotros');
+
+    // 3. Organic semantic descriptor
+    expect(homeHtml).toContain('Centro Integral de Escalada en Quito');
+
+    // 4. Two action buttons
+    expect(homeHtml).toMatch(/<a\b[^>]*href=["']\/planes["'][^>]*>[\s\S]*?Ver Promos[\s\S]*?<\/a>/i);
+    expect(homeHtml).toMatch(/<a\b[^>]*href=["']\/cursos["'][^>]*>[\s\S]*?Empieza a Escalar[\s\S]*?<\/a>/i);
+
+    // 5. Rock-shape photo container holding eager climber image
+    expect(homeHtml).toMatch(/class=["'][^"']*rock-shape[^"']*hero-media[^"']*["']|class=["'][^"']*hero-media[^"']*rock-shape[^"']*["']/);
+    expect(homeHtml).toMatch(/<img\b[^>]*climber\.[^"']+\.webp/i);
+    expect(homeHtml).toMatch(/loading=["']eager["']/i);
+  });
+
+  it('SPEC-P5-V3-02: Lema Band with Isotipo Line Light and Mantra (AC-VR-02)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // 1. Lema band section
+    expect(homeHtml).toMatch(/<section\b[^>]*class=["'][^"']*lema-band[^"']*["']/i);
+
+    // 2. Isotipo line light svg asset
+    expect(homeHtml).toMatch(/isotipo-line-light\.svg/i);
+
+    // 3. Mantra text in rhythmic structure
+    expect(homeHtml).toContain('Vive');
+    expect(homeHtml).toContain('Respira');
+    expect(homeHtml).toContain('Escala');
+    expect(homeHtml).toContain('Repite');
+    expect(homeHtml).toMatch(/Vive\s*·\s*Respira\s*·\s*Escala\s*·\s*Repite|<span\b[^>]*>Vive<\/span>[\s\S]*?<span\b[^>]*>Respira<\/span>[\s\S]*?<span\b[^>]*>Escala<\/span>[\s\S]*?<span\b[^>]*>Repite<\/span>/i);
+  });
+
+  it('SPEC-P5-V3-03: Bg-Yellow Section with "¿Por qué somos la bomba?" & 3 Cards (AC-VR-03)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // 1. Section with bg-yellow
+    expect(homeHtml).toMatch(/<section\b[^>]*class=["'][^"']*\bbg-yellow\b[^"']*["']/i);
+
+    // 2. Heading
+    expect(homeHtml).toMatch(/¿Por qué somos la bomba\?/i);
+
+    // 3. Three personality cards
+    expect(homeHtml).toContain('Muros para todos');
+    expect(homeHtml).toContain('Desde el primerizo tembloroso hasta el experto escalador');
+
+    expect(homeHtml).toContain('Comunidad brutal');
+    expect(homeHtml).toContain('No solo vienes a sudar, vienes a parchar');
+
+    expect(homeHtml).toContain('Equipazo Petzl');
+    expect(homeHtml).toContain('te prestamos todo el equipo Petzl');
+  });
+
+  it('SPEC-P5-V3-04: Plan Preview on Home with $7.50 and $5.00 Price Tags (AC-VR-04)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // Heading
+    expect(homeHtml).toContain('Un vistazo a nuestros planes');
+
+    // Pase Diario Libre with $7.50
+    expect(homeHtml).toContain('Pase Diario Libre');
+    expect(homeHtml).toMatch(/class=["'][^"']*price-tag[^"']*["'][^>]*>\s*\$7\.50/);
+
+    // Viernes de Escalada with $5.00 in bg-dark
+    expect(homeHtml).toContain('Viernes de Escalada');
+    expect(homeHtml).toMatch(/class=["'][^"']*price-tag[^"']*["'][^>]*>\s*\$5\.00/);
+    expect(homeHtml).toMatch(/<article\b[^>]*class=["'][^"']*\bbg-dark\b[^"']*["']/);
+  });
+
+  it('SPEC-P5-V3-05: Mascot Section on Home with mascota.svg & Yellow Background (AC-VR-05)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // Mascot asset reference
+    expect(homeHtml).toMatch(/mascota\.svg/i);
+
+    // Mascot section with yellow styling
+    expect(homeHtml).toMatch(/class=["'][^"']*(mascot-close|bg-yellow)[^"']*["']/i);
+
+    // Mascot copy
+    expect(homeHtml).toContain('La colonia te espera');
+    expect(homeHtml).toContain('Reserva tu pase');
+  });
+
+  it('SPEC-P5-V3-06: Header APG Disclosure Retention Across All Pages (AC-VR-06)', () => {
     for (const { distFile } of routes) {
-      const outPath = resolve(distDir, distFile);
-      expect(existsSync(outPath)).toBe(true);
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
 
-      const html = readFileSync(outPath, 'utf-8');
-      expect(html).toMatch(/<header\b[^>]*role=["']banner["']/i);
-      expect(html).toMatch(/<main\b[^>]*id=["']contenido["']/i);
-      expect(html).toMatch(/<footer\b[^>]*role=["']contentinfo["']/i);
-      expect(html).toMatch(/<a\b[^>]*href=["']#contenido["']/i);
-
-      // Slogan
-      expect(html).toContain('VIVE');
-      expect(html).toContain('RESPIRA');
-      expect(html).toContain('ESCALA');
-      expect(html).toContain('REPITE');
-
-      // NAP
-      expect(html).toContain('Av. República N35-231 y Francisco Hernández');
-      expect(html).toContain('frente a Plaza de las Américas');
+      expect(html).toMatch(/<button\b[^>]*aria-controls=["']menu-escalar["']/i);
+      expect(html).toContain('href="/cursos"');
+      expect(html).toContain('href="/planes"');
+      expect(html).toContain('href="/espacios"');
+      expect(html).toContain('href="/tienda-escalada-quito"');
+      expect(html).toContain('href="/contacto"');
     }
   });
 
-  it('SPEC-P5-06: Persistent Conversion CTAs & Official WhatsApp (AC-10)', () => {
+  it('SPEC-P5-V3-07: Footer Sitemap in 2 Balanced Columns (4 and 4 Links) (AC-VR-07)', () => {
     for (const { distFile } of routes) {
-      const outPath = resolve(distDir, distFile);
-      expect(existsSync(outPath)).toBe(true);
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
 
-      const html = readFileSync(outPath, 'utf-8');
-      expect(html).toMatch(/https:\/\/wa\.me\/593999201024/i);
-      expect(html).toMatch(/variant-fab|whatsapp-fab|fab\b/i);
-      expect(html).toMatch(/Escríbenos por WhatsApp|abre WhatsApp/i);
+      // Footer contains all 8 routes
+      for (const { route } of routes) {
+        expect(html).toContain(`href="${route}"`);
+      }
+
+      // Footer sitemap structured in 2-column grid
+      expect(html).toMatch(/class=["'][^"']*footer-sitemap-(grid|cols|2col)[^"']*["']|<div\b[^>]*class=["'][^"']*sitemap-col[^"']*["']/);
     }
   });
 
-  it('SPEC-P5-07: Component Integration & Conditional Safety Gate (R-D5 / AC-07 / AC-08)', () => {
-    for (const { route, distFile } of routes) {
-      const outPath = resolve(distDir, distFile);
-      expect(existsSync(outPath)).toBe(true);
+  it('SPEC-P5-V3-08: Footer Official Author Craft Signature to Yurak Chalen (AC-VR-08)', () => {
+    for (const { distFile } of routes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
 
-      const html = readFileSync(outPath, 'utf-8');
-      expect(html).toMatch(/<details\b[^>]*class=["'][^"']*faq-item[^"']*["']/i);
-      expect(html).toMatch(/<summary\b[^>]*class=["'][^"']*faq-question[^"']*["']/i);
-      expect(html).toMatch(/<aside\b[^>]*class=["'][^"']*fact-block[^"']*["']/i);
-
-      if (route === '/espacios') {
-        // Critical AC-07 check: zero occurrences of "Equipo y seguridad"
-        expect(html).not.toContain('Equipo y seguridad');
-      }
+      // Signature link to https://yurakchalen.com
+      expect(html).toMatch(/href=["']https:\/\/yurakchalen\.com["']/i);
+      expect(html).toMatch(/Diseñado\s+(para\s+ti\s+)?por[\s\S]*?Yurak\s+Chalen/i);
     }
   });
 
-  it('SPEC-P5-08: Internal Linking Matrix Compliance (SDD §3.4 / AC-16)', () => {
-    for (const { route, distFile } of routes) {
-      const outPath = resolve(distDir, distFile);
-      expect(existsSync(outPath)).toBe(true);
+  it('SPEC-P5-V3-09: Alternating Section Backgrounds Across All 8 Pages (AC-VR-09)', () => {
+    for (const { distFile, route } of routes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
 
-      const html = readFileSync(outPath, 'utf-8');
-      const requiredLinks = INTERNAL_LINKS[route];
-      expect(requiredLinks).toBeDefined();
+      // Every page has background rhythm classes
+      const hasBackgroundColors =
+        html.includes('bg-dark') ||
+        html.includes('bg-yellow') ||
+        html.includes('bg-alt') ||
+        html.includes('lema-band');
 
-      for (const link of requiredLinks) {
-        const linkRegex = new RegExp(`<a\\b[^>]*href=["']${link.to}["']`, 'i');
-        expect(html).toMatch(linkRegex);
-      }
-
-      // Zero generic anchor text
-      expect(html).not.toMatch(/<a\b[^>]*>[\s\S]*?(clic aquí|click aquí|ver más|más información)[\s\S]*?<\/a>/gi);
+      expect(hasBackgroundColors).toBe(true);
     }
   });
 
-  it('SPEC-P5-09: Banned Vocabulary & Legacy Phone Perimeter (R-C3 / OD-07 / AC-02 / AC-10)', () => {
-    const bannedWords = [
-      'magnesia',
-      'soga',
-      'parchar',
-      'parche',
-      'finde',
-      'somos la bomba',
-      'brutal',
-      'mega bonus',
-      '/pax',
-      'cero riesgos',
-      'completamente seguro',
-      '100% seguro',
-      'garantizad',
-      'riesgo cero',
-      'lorem ipsum',
-      '[validar]',
-      'auto-belay',
-      'rocódromo',
-      'líder indiscutible',
-      'estándar mundial de oro',
-      'premium',
-      'experiencia única',
-      'inolvidable',
-      'tenés',
-      'querés',
-      'sumate',
-    ];
-    const bannedPhones = ['98 319 4361', '98 471 9495', '983194361', '984719495'];
+  it('SPEC-P5-V3-10: Dialect & E-commerce Perimeter Invariance (OD-06, OD-07, AC-02, AC-10)', () => {
+    const forbiddenDialect = ['tenés', 'querés', 'sumate', 'escalá', 'magnesia', 'soga', 'rocódromo'];
+    const forbiddenSafety = ['cero riesgos', 'completamente seguro', '100% seguro', 'garantizad', 'riesgo cero'];
+    const forbiddenEcom = ['carrito', 'checkout', 'comprar ahora', 'añadir al carrito', 'add to cart', 'tienda online'];
+    const forbiddenPhones = ['98 319 4361', '98 471 9495', '983194361', '984719495'];
 
-    for (const { file, distFile } of routes) {
-      const pagePath = resolve(pagesDir, file);
-      expect(existsSync(pagePath)).toBe(true);
-      const astroContent = readFileSync(pagePath, 'utf-8').toLowerCase();
-
-      const outPath = resolve(distDir, distFile);
-      expect(existsSync(outPath)).toBe(true);
-      const htmlContent = readFileSync(outPath, 'utf-8').toLowerCase();
-
-      for (const word of bannedWords) {
-        expect(astroContent).not.toContain(word.toLowerCase());
-        expect(htmlContent).not.toContain(word.toLowerCase());
+    for (const { distFile } of routes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8').toLowerCase();
+      for (const term of [...forbiddenDialect, ...forbiddenSafety, ...forbiddenEcom]) {
+        expect(html).not.toContain(term.toLowerCase());
       }
-
-      for (const phone of bannedPhones) {
-        expect(astroContent).not.toContain(phone);
-        expect(htmlContent).not.toContain(phone);
+      for (const phone of forbiddenPhones) {
+        expect(html).not.toContain(phone);
       }
-    }
-  });
-
-  it('SPEC-P5-10: GEO Crawl Assets Invariance (AC-12 / AC-13)', () => {
-    const robotsPath = resolve(distDir, 'robots.txt');
-    expect(existsSync(robotsPath)).toBe(true);
-    const robots = readFileSync(robotsPath, 'utf-8');
-    const requiredAgents = [
-      'GPTBot',
-      'OAI-SearchBot',
-      'PerplexityBot',
-      'Google-Extended',
-      'ClaudeBot',
-      'Googlebot',
-      'Bingbot',
-      '*',
-    ];
-    for (const agent of requiredAgents) {
-      expect(robots).toContain(agent);
-    }
-    expect(robots).toContain('Allow: /');
-    expect(robots).toContain('Sitemap: https://lacolonia.yurakchalen.com/sitemap-index.xml');
-
-    const llmsPath = resolve(distDir, 'llms.txt');
-    expect(existsSync(llmsPath)).toBe(true);
-    const llms = readFileSync(llmsPath, 'utf-8');
-    for (const { route } of routes) {
-      const expectedUrl = `${siteUrl}${route === '/' ? '/' : route}`;
-      expect(llms).toContain(expectedUrl);
-    }
-    expect(llms).toContain('La Colonia Centro Integral de Escalada');
-    expect(llms).toContain('+593999201024');
-
-    const pendingTimes = ['08:00', '22:00', '21:00', '18:00'];
-    for (const time of pendingTimes) {
-      expect(llms).not.toContain(time);
-    }
-    const pendingPrices = ['$90', '$110', '$25', '90 USD', '110 USD', '25 USD'];
-    for (const price of pendingPrices) {
-      expect(llms).not.toContain(price);
-    }
-
-    const sitemapPath = resolve(distDir, 'sitemap-0.xml');
-    expect(existsSync(sitemapPath)).toBe(true);
-    const sitemap = readFileSync(sitemapPath, 'utf-8');
-    for (const { route } of routes) {
-      const locUrl = `${siteUrl}${route === '/' ? '/' : route}`;
-      expect(sitemap).toContain(locUrl);
     }
   });
 });

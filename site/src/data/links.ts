@@ -65,9 +65,9 @@ export const INTERNAL_LINKS: Record<RoutePath, InternalLink[]> = {
       context: 'Lleva la escalada a ferias, colegios y activaciones corporativas.',
     },
     {
-      to: '/outdoor-store',
-      anchor: 'tienda de pies de gato, magnesio y arneses',
-      context: 'Equípate en nuestro Outdoor Store dentro del gimnasio en Quito.',
+      to: '/tienda-escalada-quito',
+      anchor: 'tienda de escalada en Quito: pies de gato, magnesio y arneses',
+      context: 'Equípate en nuestra tienda de escalada dentro del gimnasio en Quito.',
     },
     {
       to: '/cursos',
@@ -116,7 +116,7 @@ export const INTERNAL_LINKS: Record<RoutePath, InternalLink[]> = {
       context: 'Comunícate con nuestro equipo para coordinar logística y fechas.',
     },
   ],
-  '/outdoor-store': [
+  '/tienda-escalada-quito': [
     {
       to: '/espacios',
       anchor: 'muro de cuerda y boulder para probar tu equipo',

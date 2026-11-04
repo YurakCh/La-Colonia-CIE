@@ -1,8 +1,8 @@
 # decisions.md: registro operativo de La Colonia CIE
 
 > Lo mantiene el GM (`chat-mvs8g0pm`). Registra decisiones operativas (ODR/OD), el estado de los pods, la propiedad de archivos y los mutex.
-> **Cascada normativa vigente (`docs/sdd/sdd.md` v1.0):**
-> (1) Decisiones de propietario (`OD-01`…`OD-09` en `docs/sdd/sdd.md` §1.3) → (2) `docs/copy-guide.md` → (3) `.agents/rules/brand-rules.md` → (4) `docs/seo-plan.md` → (5) Estrategia UX (`docs/sdd/sdd.md` §2) → (6) `decisions.md`, `.agents/rules/alcance_proyecto.md`, `docs/*.md` → (7) `wireframes/*.html` (solo layout; su copy queda reemplazado).
+> **Cascada normativa vigente (`docs/sdd/techdebt-sdd.md` v3.0 MASTER + `docs/sdd/sdd.md` v1.0 + `docs/sdd/ui-refinement-sdd.md` v2.0):**
+> (1) **SDD v3 MASTER: `docs/sdd/techdebt-sdd.md` (Visual Restoration & Tech-Debt Remediation)** → (2) Decisiones de propietario (`OD-01`…`OD-09` en SDD v1 §1.3; `OD-10`…`OD-15` en SDD v2 §1.3/§9) → (2) `docs/sdd/ui-refinement-sdd.md` (SDD v2 refinamientos UI y navegación) → (3) `docs/copy-guide.md` → (4) `.agents/rules/brand-rules.md` → (5) `docs/seo-plan.md` → (6) Estrategia UX → (7) `decisions.md` → (8) `wireframes/*.html` y `wireframes/style.css` (contrato visual de referencia).
 
 ## 1. Baseline del proyecto (actualizado 2026-10-30)
 
@@ -13,7 +13,7 @@
 | Subcarpeta de Producción (`PROD_ROOT`) | `site/` (`C:\Users\yurak\Documents\Proyectos\La-Colonia\site`) |
 | Remote | `https://github.com/YurakCh/La-Colonia-CIE.git` (rama `main`, **público**) |
 | Último commit | `86aa8ba` `feat(wireframes): agregar componente FAQ extensible y ajustar isotipo de lema` |
-| Especificación Maestra | `docs/sdd/sdd.md` v1.0 (**Gate 1 Approved — Ready for GM Pod Slicing**, 2026-10-30) |
+| Especificación Maestra | `docs/sdd/techdebt-sdd.md` v3.0 (**Gate 1 Baseline — Ready for GM Pod Slicing**, 2026-10-30) + `docs/sdd/sdd.md` v1.0 |
 | Guías normativas | `docs/copy-guide.md` (voz `es-EC`, glosario, lista prohibida) · `docs/seo-plan.md` (SEO/GEO/AEO) · `.agents/rules/brand-rules.md` |
 | Stack de producción | Astro (`output: 'static'`, `lang="es-EC"`, 8 rutas) en `site/` + Vanilla CSS (tokens) + JS vanilla mínimo (<2 KB nav toggle) → Cloudflare Worker `la-colonia-cie` (`site/public/_headers`, `site/public/_redirects`; despliegue activo en `lacolonia.yurakchalen.com`, Version ID `99ddd9a0-cbb1-409f-a01a-dad3bd1de631`) |
 | Código de producción | **P0 a P7 completados (114/114 tests en verde, 20/20 criterios AC-01..AC-20 superados). Sitio oficial desplegado y verificado en producción.** |
@@ -32,6 +32,18 @@
 | **Wave 5 — Pod P6 (`QA & CI Gates`)** | ✅ **COMPLETADO Y AUDITADO (2026-10-30)** | 114/114 tests Vitest en verde across all 6 test files, 20/20 criterios de aceptación AC-01..AC-20 superados (`site/reports/ac-compliance-report.json`), `ci.yml` configurado, `Code Audit APPROVED` r1 (`IPC 034`). |
 | **Gate 3 / Wave 6 — Pod P7 (`Release`)** | ✅ **DESPLEGADO Y VERIFICADO EN VIVO (2026-10-30)** | `site/dist/` desplegado a Cloudflare (`la-colonia-cie`, Version ID `99ddd9a0-cbb1-409f-a01a-dad3bd1de631`). Las 8 rutas estáticas y activos GEO verificados 200 OK en `https://lacolonia.yurakchalen.com`. |
 
+### Sprint v2: Refinamientos UI, Navegación Agrupada y Tienda de Escalada (`docs/sdd/ui-refinement-sdd.md`)
+
+| Gate / Fase | Estado | Notas |
+|---|---|---|
+| **Gate 1 (v2 Architecture Blueprint)** | ✅ **APROBADO (2026-10-30)** | `docs/sdd/ui-refinement-sdd.md` aprobado por Yurak Chalen (`IPC 036`). |
+| **Sprint v2 — Wave 1: Pod V2-P1 (`Routes, Data & Tokens`)** | ✅ **COMPLETADO Y AUDITADO (2026-10-30)** | Renombrado `/outdoor-store` → `/tienda-escalada-quito` en `ROUTE_ENUM`, 301 en `_redirects`, contratos tipados `navigation.ts` y `photo-slots.ts`, tokens `--border-radius-blob`, Urbanist y espaciados, instalación `@fontsource/*`. 48/48 tests en verde (P0: 5/5, P1: 43/43). Code Audit APPROVED r1 (`IPC 040`). |
+| **Sprint v2 — Wave 2A: Pod V2-P2 (`UI Components`)** | ✅ **COMPLETADO Y AUDITADO (2026-10-30)** | `Header.astro` (APG disclosure "Escalar" <= 2KB JS), `Footer.astro` (sitemap 8 rutas), `Breadcrumb.astro`, `RockShape.astro`, `Card.astro` climb motion, `Hero.astro` split photo, `.bg-dark`/`.bg-yellow`/`.bg-alt`. 50/50 tests P2+P4 en verde. Code Audit APPROVED r1 (`IPC 043`). |
+| **Sprint v2 — Wave 2B: Pod V2-P3 (`Copy & FAQ`)** | ✅ **COMPLETADO Y AUDITADO (2026-10-30)** | `Gate 2 PASS` + `Code Audit APPROVED` + `QA_APPROVED` (`docs/qa-content-faq-briefing.md`), 34/34 tests P3 en verde (**132/132 regresión combinada P0–P3**). `tienda-escalada-quito.md` y `tienda-escalada-quito.yaml` creados, FAQ cross-domain en `espacios.yaml`, erradicación 100% de "Outdoor Store". |
+| **Sprint v2 — Wave 2C: Pod V2-P4 (`SEO / Schema / GEO`)** | ✅ **COMPLETADO Y AUDITADO (2026-10-30)** | `gymWithStoreSchema()` (`ExerciseGym` con department `SportingGoodsStore`), breadcrumbs por ruta, actualización de `llms.txt`. Integrado y auditado con V2-P2. |
+| **Sprint v2 — Wave 3: Pod V2-P5 (`Page Assembly`)** | ✅ **COMPLETADO Y AUDITADO (2026-10-30)** | Reemplazo de ruta `/tienda-escalada-quito.astro`, slots de fotos en 8 páginas, secuencia de color por secciones según wireframe, enlaces contextuales. 10/10 tests P5 en verde (**142/142 tests base GREEN**). Code Audit APPROVED r1 (`IPC 055`). |
+| **Sprint v2 — Wave 4: Pod V2-P6 (`QA, CI & Release`)** | 🔄 **EN EJECUCIÓN (`Pod Core Web`: `chat-mvuqfuyz`)** | AC-V2-01..15, regresión total v1 (AC-01..AC-20), Lighthouse CLS, JS budget, scanners en `site/scripts/qa/**`, suite `site/tests/p6-qa-gates.test.ts`. **PARADA MANDATORIA EN GATE 3:** Despliegue hacia `lacolonia.yurakchalen.com` 100% bloqueado (`OD-16`). Toda verificación se realiza en local y `test.yurakchalen.com`, entregando el briefing de inspección a Yurak Chalen para su aprobación explícita. |
+
 ## 3. Decisiones vinculantes del propietario (`OD-01`…`OD-09`, `docs/sdd/sdd.md` §1.3)
 
 | ID | Fecha | Decisión | Estado |
@@ -45,6 +57,13 @@
 | OD-07 | 2026-10-30 | **Palabras y promesas prohibidas (`R-C3` / `AC-02`):** Prohibido en `site/src/` y `site/dist/`: `magnesia`, `soga`, `parchar`, `parche`, `finde`, `somos la bomba`, `brutal`, `mega bonus`, `/pax`, `pax`, `cero riesgos`, `completamente seguro`, `100% seguro`, `garantizad`, `riesgo cero`, `lorem ipsum`, `[validar]`, `auto-belay`, `rocódromo`, `líder indiscutible`, `estándar mundial de oro`, `premium`, `experiencia única`, `inolvidable`, y voseo rioplatense. | ✅ Vinculante |
 | OD-08 | 2026-10-30 | **Tono y lema:** Enérgico, lúdico, irreverente, comunitario (colonia de hormigas). Único lema oficial: `VIVE / RESPIRA / ESCALA / REPITE`. | ✅ Vinculante |
 | OD-09 | 2026-10-30 | **Modelo de validación de datos (`Fact<T>`):** Todo dato vive en `site/src/data/business.ts` con `status: 'confirmed' | 'pending' | 'unknown'`. Si es `unknown` o ausente, **no se renderiza el elemento ni el nodo JSON-LD** (`R-D1`…`R-D7`). Conversión 100% vía deep link de WhatsApp (`buildWhatsAppLink`). | ✅ Vinculante (resuelve ODR-002, D3, D5–D7) |
+| OD-10 | 2026-10-30 | **Renombrado de ruta de tienda física (`/tienda-escalada-quito`):** Reemplazar `/outdoor-store` por `/tienda-escalada-quito` en todas las colecciones, rutas, schema y links. Redirección permanente 301 en `_redirects` (`/outdoor-store /tienda-escalada-quito 301`). Erradicación total de "Outdoor Store" y términos de e-commerce (carrito, precios online, envíos). | ✅ Vinculante (SDD v2 §1.3/§3) |
+| OD-11 | 2026-10-30 | **Navegación agrupada:** Menú de cabecera con botón de apertura accesible (APG Disclosure) *"Escalar"* (`Cursos`, `Planes`, `Espacios`, `Tienda de escalada`) + enlaces directos `Danza Aérea`, `Muro Móvil` y botón CTA `Contacto`. Footer con mapa del sitio de las 8 rutas. Fallback no-JS completamente visible. JS < 2 KB. | ✅ Vinculante (SDD v2 §2.2/§4) |
+| OD-12 | 2026-10-30 | **Restauración de identidad visual y superficies:** Secuencia de secciones por página alternando `.bg-dark` (charcoal con encabezados amarillos), `.bg-yellow`, y uso contenido de `.bg-alt` (lilac). Prohibido el mono-patrón grisáceo en las 8 páginas. | ✅ Vinculante (SDD v2 §9.1/§9.2) |
+| OD-13 | 2026-10-30 | **Formas orgánicas (rock shape) y micro-interacciones:** Tokens `--border-radius-blob: 40% 60% 70% 30% / 40% 50% 60% 50%` y variante hero `46% 54% 42% 58% / 48% 40% 60% 52%`. Animación climb hover en `.card` (`translateY(-5px) rotate(-1deg)`). Respeto estricto de `prefers-reduced-motion` (0 motion). | ✅ Vinculante (SDD v2 §5/§9) |
+| OD-14 | 2026-10-30 | **Contrato de slots de fotos (`photo-slots.ts`):** 11 slots reservados con `aspect-ratio` fijo (CLS <= 0.1). `climber.jpg` utilizado en hero de inicio con `<Image>` eager; demás slots renderizan placeholders semánticos con texto descriptivo en español hasta recibir fotos del propietario. | ✅ Vinculante (SDD v2 §9.5) |
+| OD-15 | 2026-10-30 | **Tipografía auto-alojada sin CDN:** Sustituir Noyh Geometric por `@fontsource/urbanist` (500, 600, 700 + 500 italic) para títulos, wordmark y lema; `@fontsource/montserrat` (400, 500, 600, 700) para cuerpo; `@fontsource/outfit` como fallback. Cero peticiones externas a Google Fonts CDN. | ✅ Vinculante (SDD v2 §9.2 R-VI-03) |
+| OD-16 | 2026-10-30 | **Bloqueo Soberano de Despliegue a Producción (`lacolonia.yurakchalen.com`):** Prohibido estrictamente ejecutar cualquier despliegue hacia `https://lacolonia.yurakchalen.com` sin la aprobación explícita de Yurak Chalen en el chat. Todo avance de Sprint v2 debe validarse localmente y en el entorno de pruebas (`https://test.yurakchalen.com` o preview de staging). Parada mandatoria dura en Gate 3 con presentación de Pre-Inspection Briefing para inspección humana antes de release. | ✅ Vinculante (`IPC 040`) |
 
 ## 4. Registro de ODR (Decisiones Operativas del GM)
 
@@ -64,6 +83,7 @@
 | ADR-P5-01 | 2026-10-30 | **Arquitectura de páginas desacoplada vía Content Collections:** Las rutas estáticas en `site/src/pages/*.astro` consumen frontmatter tipado y markdown de `src/content/pages/*.md` y FAQ de `src/content/faq/*.yaml` vía `getEntry()`. | ✅ Vigente |
 | ADR-P5-02 | 2026-10-30 | **Bloque de navegación interna estructurada (`INTERNAL_LINKS`):** Navegación semántica `<nav class="internal-links" aria-label="Enlaces relacionados">` alimentada por diccionario tipado en `src/data/links.ts` (0 links huérfanos). | ✅ Vigente |
 | ADR-P5-03 | 2026-10-30 | **Testing adversarial de dos niveles (Fuente + AST en build) en Vitest:** `p5-pages.test.ts` valida código fuente y compila `astro build` para certificar en `site/dist/` el single-H1, meta descriptions, JSON-LD, NAP y cero palabras prohibidas. | ✅ Vigente |
+| ODR-009 | 2026-10-30 | **Resolución de preguntas abiertas de SDD v2 (§8):** (1) Término técnico ratificado: "magnesio" (nunca "magnesia", OD-06). (2) GBP NAP oficial ratificado: `Av. República N35-231 y Francisco Hernández, frente a Plaza de las Américas, Quito` + `+593 99 920 1024`. (3) Nombre de tienda para schema: "Tienda de escalada La Colonia". (4) Horarios de tienda: heredan estado `pending` del gimnasio. (5) Marcas de tienda: `unknown` (0 marcas renderizadas). (6) CTA de cabecera: botón "Contacto" (conversión WhatsApp móvil cubierta por FAB en footer). (7) Home schema: añadir `ExerciseGym` al array de tipos con mismo `@id`. | ✅ Vinculante (SDD v2 §8) |
 
 ## 5. Estado inicial de hechos de negocio (`site/src/data/business.ts` según SDD §3.2)
 
@@ -77,18 +97,18 @@
 |---|---|---|
 | Morphy (meta-orquestador) | `main` | Activo |
 | GM La Colonia | `chat-mvuq67p7` (`chat-mvs8g0pm`) | Activo |
-| **Core Web — Domain Architect (`dev`)** | `chat-mvuqfuyz` | 🔄 Activo (Wave 5: `P6 QA & CI Gates`) |
+| **Core Web — Domain Architect (`dev`)** | `chat-mvuqfuyz` | 🔄 Activo (Sprint v2 Wave 4: V2-P6 QA, CI & Release Gates) |
 | **Core Web — Test-Writer (`dev`)** | `chat-mvumnvin` | Activo (supervisado por `chat-mvuqfuyz`) |
 | **Core Web — Test-Auditor (`dev`)** | `chat-mvur9c1f` | Activo (supervisado por `chat-mvuqfuyz`) |
 | **Core Web — Executor (`dev`)** | `chat-mvurkekv` | Activo (supervisado por `chat-mvuqfuyz`) |
 | **Core Web — Code-Auditor (`dev`)** | `chat-mvurk9ro` | Activo (supervisado por `chat-mvuqfuyz`) |
-| **Content & FAQ — Domain Architect (`dev`)** | `chat-mvuocyrt` | 🔒 Completado / En reposo (Wave 3B entregado y auditado) |
+| **Content & FAQ — Domain Architect (`dev`)** | `chat-mvviwq49` (reemplaza `chat-mvuocyrt` tras reinicio) | 🔄 Activo (Sprint v2 Wave 2: V2-P3 Copy & FAQ Migration) |
 | **Content & FAQ — Test-Writer (`dev`)** | `chat-mvuocz19` | Activo (supervisado por `chat-mvuocyrt`) |
 | **Content & FAQ — Test-Auditor (`dev`)** | `chat-mvuocz99` | Activo (supervisado por `chat-mvuocyrt`) |
 | **Content & FAQ — Executor (`dev`)** | `chat-mvuod0bb` | Activo (supervisado por `chat-mvuocyrt`) |
 | **Content & FAQ — Code-Auditor (`dev`)** | `chat-mvuod0is` | Activo (supervisado por `chat-mvuocyrt`) |
-| **E2E QA Companion (singleton)** | `chat-mvumntzf` | Activo |
-| **Docs Agent (singleton)** | `chat-mvumnuo0` | Activo |
+| **E2E QA Companion (singleton)** | `chat-mvumntzf` | Activo (Standby para Gate 3) |
+| **Docs Agent (singleton)** | `chat-mvumnuo0` | Activo (Standby para Gate 3) |
 | Hotfix Pod (`WF-FAQ-001` cerrado) | `chat-mvsinhfs` / `hm0` / `hs1` / `gsk` | 🔒 Cerrado |
 | Cards sin asignar en carpeta La-Colonia | `chat-mvb65d24`, `chat-mvb65d3g` | Idle y sin rol. No usar sin reasignación explícita. |
 
@@ -105,7 +125,41 @@
 | **Wave 5: P6 — QA & CI Gates (`Pod Core Web`)** | ✅ **COMPLETADO (Wave 5)** | `.github/workflows/**`, `site/scripts/qa/**`, `site/reports/**`, `site/tests/p6-qa-gates.test.ts`, `docs/core-web-architecture.md` | 114/114 tests en verde, 20/20 criterios de aceptación AC-01..AC-20 superados (`site/reports/ac-compliance-report.json`) |
 | **Wave 6: P7 — Release** | ✅ **COMPLETADO Y DESPLEGADO (Wave 6)** | `site/wrangler.jsonc`, `site/dist/**` | Despliegue en Cloudflare Worker `la-colonia-cie` (Version ID `99ddd9a0-cbb1-409f-a01a-dad3bd1de631`) en `https://lacolonia.yurakchalen.com`. 8 rutas estáticas y activos GEO verificados 200 OK. |
 
+### Matriz Sprint v2 (`docs/sdd/ui-refinement-sdd.md`)
+
+| Pod / Rol | Orden / Deps | Rutas Permitidas (Lock Exclusivo durante su turno) | Rutas Prohibidas |
+|---|---|---|---|
+| **V2-P1 — Routes, Data & Tokens (`Pod Core Web`)** | ✅ **COMPLETADO (Sprint v2 Wave 1)** | `site/src/content.config.ts`, `site/src/data/**` (incl. `navigation.ts`, `photo-slots.ts`, `links.ts`), `site/src/lib/whatsapp.ts`, `site/src/styles/tokens.css`, `site/public/_redirects`, `site/package.json`, `site/package-lock.json`, `site/tests/p1-data-contracts.test.ts`, `site/tests/p0-scaffold.test.ts`, `docs/core-web-architecture.md` | 48/48 tests en verde. Code Audit APPROVED r1 (`IPC 040`). Asentado e inmutable para Wave 2. |
+| **V2-P2 — UI Components (`Pod Core Web`: `chat-mvuqfuyz`)** | ✅ **COMPLETADO (Sprint v2 Wave 2)** | `site/src/components/Header.astro`, `Footer.astro`, `Card.astro`, `Hero.astro`, `Breadcrumb.astro`, `RockShape.astro`, `PriceTable.astro`, `site/src/styles/global.css`, `site/tests/p2-p4-components-seo.test.ts` (componentes), `docs/core-web-architecture.md` | 50/50 tests en verde. Code Audit APPROVED r1 (`IPC 043`). Asentado e inmutable para Wave 3. |
+| **V2-P3 — Copy & FAQ (`Pod Content & FAQ`)** | ✅ **COMPLETADO (Sprint v2 Wave 2)** | `site/src/content/pages/**` (`tienda-escalada-quito.md`), `site/src/content/faq/**` (`tienda-escalada-quito.yaml`, `espacios.yaml`), `site/tests/p3-copy-faq.test.ts`, `docs/content-faq-architecture.md` | Asentado e inmutable para Wave 3 (V2-P5). 34/34 tests en verde. Code Audit APPROVED r1 (`IPC 049`), Live E2E QA APPROVED (`docs/qa-content-faq-briefing.md`). |
+| **V2-P4 — SEO / Schema / GEO (`Pod Core Web`: `chat-mvuqfuyz`)** | ✅ **COMPLETADO (Sprint v2 Wave 2)** | `site/src/lib/seo.ts`, `site/src/components/SeoHead.astro`, `site/src/pages/llms.txt.ts`, `site/public/robots.txt`, `site/tests/p2-p4-components-seo.test.ts` (SEO cases), `docs/core-web-architecture.md` | `gymWithStoreSchema()`, `breadcrumbSchema`, `llms.txt` físico. Asentado e inmutable para Wave 3. |
+| **V2-P5 — Page Assembly (`Pod Core Web`: `chat-mvuqfuyz`)** | ✅ **COMPLETADO (Sprint v2 Wave 3)** | `site/src/pages/*.astro` (eliminar `outdoor-store.astro`, crear `tienda-escalada-quito.astro`), `site/src/assets/img/**`, `site/tests/p5-pages.test.ts`, `docs/core-web-architecture.md` | 10/10 tests en verde. Code Audit APPROVED r1 (`IPC 055`). Asentado e inmutable para Wave 4. |
+| **V2-P6 — QA, CI & Release (`Pod Core Web`: `chat-mvuqfuyz`)** | 🔒 **ACTIVO (Sprint v2 Wave 4)** | `site/scripts/qa/**`, `site/tests/p6-qa-gates.test.ts`, `site/reports/**`, `.github/workflows/**`, `CHANGELOG.md`, `README.md` | All `site/src/**` (solo lectura), `docs/sdd/sdd.md` |
+
 **Suites rojas activas:**
-- Ninguna suite roja activa. Proyecto 100% completado y en producción.
-- **Suites asentadas inmutables (100% GREEN obligatorio):** `site/tests/p0-scaffold.test.ts` (5 tests), `site/tests/p1-data-contracts.test.ts` (30 tests), `site/tests/p2-p4-components-seo.test.ts` (32 tests), `site/tests/p3-copy-faq.test.ts` (29 tests), `site/tests/p5-pages.test.ts` (10 tests) y `site/tests/p6-qa-gates.test.ts` (8 tests) = **114/114 tests base asentados**.
+- `Pod Core Web (Sprint v2 Wave 4: V2-P6 QA, CI & Release Gates)`: `site/tests/p6-qa-gates.test.ts` (AC-V2-01..15, regresión v1 AC-01..AC-20, Lighthouse CLS, JS budget, scanners en `site/scripts/qa/**`, reporte de aceptación `site/reports/ac-compliance-report.json`).
+- **Suites asentadas inmutables Sprint v2 (100% GREEN obligatorio):** `site/tests/p0-scaffold.test.ts` (5 tests), `site/tests/p1-data-contracts.test.ts` (43 tests), `site/tests/p2-p4-components-seo.test.ts` (50 tests), `site/tests/p3-copy-faq.test.ts` (34 tests), `site/tests/p5-pages.test.ts` (10 tests) = **142/142 tests base asentados**.
+**Numeración de migraciones:** no aplica (`X1`: cero base de datos).
+
+### Sprint v3: Visual Restoration & Tech-Debt Remediation (`docs/sdd/techdebt-sdd.md`)
+
+| Gate / Fase | Estado | Notas |
+|---|---|---|
+| **Gate 1 (v3 Architecture Blueprint)** | ✅ **BASELINE ESTABLECIDO (2026-10-30)** | `docs/sdd/techdebt-sdd.md` establecido por Yurak Chalen (IPC 061). |
+| **Sprint v3 — Wave 1 (V3-P1 Visual Soul & Components)** | 🔥 **ACTIVO** | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/src/components/Footer.astro`, `site/src/styles/global.css`, `site/tests/...` |
+| **Sprint v3 — Wave 2 (V3-P2 Interior Pages & Prices)** | ⏳ **PENDIENTE** | `site/src/pages/*.astro` (cursos, planes, espacios, tienda-escalada-quito), `site/src/data/business.ts` (precios confirmados) |
+| **Sprint v3 — Wave 3 (V3-P3 Honest QA & CSS Hygiene)** | ⏳ **PENDIENTE** | `site/scripts/qa/**`, `site/tests/p6-qa-gates.test.ts`, `site/reports/ac-compliance-report.json` |
+| **Gate 3 (Inspección Soberana)** | ⏳ **PENDIENTE** | Briefing a Yurak en test.yurakchalen.com. **OD-16: Cero deploys a producción sin aprobación explícita.** |
+
+### Matriz Sprint v3 (`docs/sdd/techdebt-sdd.md`)
+
+| Pod / Rol | Orden / Deps | Rutas Permitidas (Lock Exclusivo durante su turno) | Rutas Prohibidas |
+|---|---|---|---|
+| **V3-P1 — Visual Soul & Components (`Pod Core Web`)** | 🔥 **ACTIVO (Sprint v3 Wave 1)** | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/src/components/Footer.astro`, `site/src/styles/global.css`, `site/src/assets/brand/**`, `site/src/assets/img/**`, `site/tests/p5-pages.test.ts`, `docs/core-web-architecture.md` | All `site/src/data/**` (read-only), `site/src/lib/**` (read-only), `site/src/content/**` (read-only) |
+| **V3-P2 — Interior Pages & Prices (`Pod Core Web` + `Pod Content`)** | ⏳ **PENDIENTE (Wave 2)** | `site/src/pages/cursos.astro`, `planes.astro`, `espacios.astro`, `tienda-escalada-quito.astro`, `contacto.astro`, `danza-aerea.astro`, `muro-movil.astro`, `site/src/data/business.ts` (precios), `site/src/content/pages/**` | `site/scripts/qa/**` |
+| **V3-P3 — Honest QA & CSS Hygiene (`Pod Core Web`)** | ⏳ **PENDIENTE (Wave 3)** | `site/scripts/qa/**`, `site/tests/p6-qa-gates.test.ts`, `site/reports/**`, `site/src/styles/global.css` (deduplicación), `.github/workflows/**` | `site/src/pages/**` (read-only), `site/src/components/**` (read-only) |
+
+**Suites rojas activas Sprint v3:**
+- `Pod Core Web (Sprint v3 Wave 1: V3-P1 Visual Soul & Components)`: `site/src/pages/index.astro`, `Hero.astro`, `Footer.astro`, `global.css` — Tests de regresión 142+ + nuevos tests visuales AC-VR-01..09.
+- **Suites asentadas inmutables (100% GREEN obligatorio):** v1 P0-P7 (114 tests) + v2 P0-P6 (142 tests) = **256+ tests base asentados**.
 **Numeración de migraciones:** no aplica (`X1`: cero base de datos).

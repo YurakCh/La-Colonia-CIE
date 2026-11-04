@@ -16,6 +16,9 @@ items:
       - "features.boulder"
     q: "¿Qué medidas de seguridad protegen la zona de boulder?"
     a: "La zona de boulder dispone de colchonetas continuas de alta densidad que amortiguan impactos al descender o caer de los bloques. Todo el sector esta disenado para absorber energia de manera homogenea, promoviendo una experiencia deportiva dinamica y ordenada para escaladores de todas las etapas formativas."
+  - id: "donde-compro-pies-de-gato-quito"
+    q: "¿Dónde compro pies de gato en Quito?"
+    a: "Puedes adquirir pies de gato directamente en la tienda física de La Colonia ubicada en la Av. República frente a Plaza de las Américas. Nuestro equipo en recepción brinda asesoría personalizada para probar diferentes tallas y hormas, garantizando el calzado adecuado para tu nivel de escalada en muro o roca."
   - id: "zona-slackline-equilibrio"
     requires:
       - "features.slackline"

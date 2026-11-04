@@ -37,10 +37,25 @@ describe('P0 Scaffold & Tokens Verification Suite', () => {
       '--tracking-descriptor',
       '--shadow-playful',
       '--shadow-hover',
+      '--border-radius-blob',
+      '--border-radius-blob-hero',
     ];
     for (const token of requiredTokens) {
       expect(content).toContain(token);
     }
+
+    expect(content).toContain(
+      '--border-radius-blob: 40% 60% 70% 30% / 40% 50% 60% 50%;'
+    );
+    expect(content).toContain(
+      '--border-radius-blob-hero: 46% 54% 42% 58% / 48% 40% 60% 52%;'
+    );
+    expect(content).toContain(
+      "--font-heading: 'Urbanist', 'Outfit', 'Montserrat', sans-serif;"
+    );
+    expect(content).toContain('--spacing-md: 2rem;');
+    expect(content).toContain('--spacing-lg: 4rem;');
+    expect(content).toContain('--spacing-xl: 6rem;');
 
     const forbiddenHexes = ['#FFDC00', '#E05B2B', '#D4A373', '#0C0E12', '#FF6B35'];
     for (const badHex of forbiddenHexes) {
@@ -88,6 +103,10 @@ describe('P0 Scaffold & Tokens Verification Suite', () => {
     expect(headersContent).toContain('X-Frame-Options: SAMEORIGIN');
     expect(headersContent).toContain('Referrer-Policy: strict-origin-when-cross-origin');
     expect(headersContent).toContain('Cache-Control: public, max-age=31536000, immutable');
+
+    const redirectsContent = readFileSync(redirectsPath, 'utf-8');
+    expect(redirectsContent).toContain('/outdoor-store /tienda-escalada-quito 301');
+    expect(redirectsContent).toContain('/outdoor-store/ /tienda-escalada-quito 301');
   });
 
   it('protects Brand-docs-do-not-upload-anywhere/ in root .gitignore (AC-17)', () => {

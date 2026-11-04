@@ -23,7 +23,7 @@ const CONTEXT_MESSAGES: Record<WaContext, string> = {
   'danza-aerea': 'Hola La Colonia, quiero información sobre las clases de danza aérea.',
   'muro-movil': 'Hola La Colonia, quiero cotizar el muro móvil para un evento.',
   store:
-    'Hola La Colonia, quiero consultar disponibilidad y tallas en el Outdoor Store.',
+    'Hola La Colonia, quiero consultar stock y talla en la tienda de escalada del gimnasio.',
 };
 
 export function buildWhatsAppLink(ctx: WaContext, detail?: string): string {

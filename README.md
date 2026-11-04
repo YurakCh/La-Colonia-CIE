@@ -35,31 +35,61 @@ npm run check
 
 ---
 
-## 2. Test Runner Execution
+## 2. Test Runner Execution & QA Quality Gates
 
-The test suite is powered by **Vitest** running in lightweight Node mode without requiring a browser:
+The test suite is powered by **Vitest** running in lightweight Node mode without requiring a browser, coupled with 5 standalone executable QA verification scripts:
 
 ```bash
-# Run all test suites (106 tests across all packages)
+# Run all workspace test suites (167 tests GREEN across all 6 suites)
 cd site
 npm test
 
 # Run specific domain test suites:
-# 1. Package P5: Page Assembly & HTML Regression (Wave 4)
+# 1. Package V2-P6: QA, CI & Release Gates (25 tests — AC-01..20 and AC-V2-01..15)
+npx vitest run tests/p6-qa-gates.test.ts
+
+# 2. Package V2-P5: Static Page Assembly (10 tests)
 npx vitest run tests/p5-pages.test.ts
 
-# 2. Package P3: Copy & FAQ Content Collections (Wave 3B)
+# 3. Package V2-P3: Copy & FAQ Content Collections (34 tests)
 npx vitest run tests/p3-copy-faq.test.ts
 
-# 3. Packages P2 + P4: Components & SEO/Schema/GEO (Wave 3A)
+# 4. Package V2-P2 / V2-P4: UI Components & SEO Schemas (50 tests)
 npx vitest run tests/p2-p4-components-seo.test.ts
 
-# 4. Package P1: Data Contracts & Fact Engine (Wave 2)
+# 5. Package V2-P1: Data Contracts, Navigation & Tokens (43 tests)
 npx vitest run tests/p1-data-contracts.test.ts
 
-# 5. Package P0: Scaffold & Design Tokens (Wave 1)
+# 6. Package P0: Scaffold & Config Baseline (5 tests)
 npx vitest run tests/p0-scaffold.test.ts
 ```
+
+### Standalone QA Quality Gate Scripts (`site/scripts/qa/`)
+Execute individual gate auditors against built artifacts in `dist/`:
+
+```bash
+# 1. Banned words, Ecuadorian dialect, and e-commerce commercial perimeter check
+node scripts/qa/banned-words.mjs
+
+# 2. JSON-LD Schema.org syntax and department completeness validator
+node scripts/qa/jsonld-validator.mjs
+
+# 3. Internal link crawler and 301 redirect verifier
+node scripts/qa/link-checker.mjs
+
+# 4. Axe-core accessibility & WCAG 2.1 AA structural audit
+node scripts/qa/axe-audit.mjs
+
+# 5. Lighthouse CI budgets (CLS <= 0.1, mobile JS < 2KB, SEO/GEO readiness)
+node scripts/qa/lighthouse-ci.mjs
+```
+
+### Master Acceptance Criteria Compliance Report
+The master compliance report aggregates all 35 acceptance criteria (20 v1 baseline + 15 v2 enhancements) into `site/reports/ac-compliance-report.json`:
+- **Total Criteria**: 35
+- **Passing**: 35 (100%)
+- **Failing**: 0 (0%)
+- **Status**: `allPassed: true`
 
 ---
 
@@ -110,7 +140,7 @@ The application serves 8 static canonical routes defined in `ROUTE_ENUM`:
 | `/planes` | `planes.astro` | `planes.md` | `planes.yaml` | Pases diarios, membresías mensuales y modalidades de pago. |
 | `/danza-aerea` | `danza-aerea.astro` | `danza-aerea.md` | `danza-aerea.yaml` | Clases de danza aérea en telas y lira, clase de prueba. |
 | `/muro-movil` | `muro-movil.astro` | `muro-movil.md` | `muro-movil.yaml` | Alquiler de muro móvil para eventos corporativos y team building. |
-| `/outdoor-store` | `outdoor-store.astro` | `outdoor-store.md` | `outdoor-store.yaml` | Tienda de montaña: pies de gato, arneses, cuerdas, magnesio Petzl. |
+| `/tienda-escalada-quito` | `tienda-escalada-quito.astro` | `tienda-escalada-quito.md` | `tienda-escalada-quito.yaml` | Tienda física de escalada en Quito: pies de gato, arneses, cuerdas, magnesio Petzl (sin venta online). |
 | `/contacto` | `contacto.astro` | `contacto.md` | `contacto.yaml` | Ubicación frente a Plaza de las Américas, WhatsApp oficial y horarios. |
 
 ---
