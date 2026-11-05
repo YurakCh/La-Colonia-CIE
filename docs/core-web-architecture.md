@@ -520,3 +520,48 @@ The QA toolchain comprises 5 standalone executable Node ESM scripts in `site/scr
 
 
 
+
+
+---
+
+## 12. Sprint v3 Wave 1.1 Hotfix Architecture: Package V3-P1.1 (Copy Integration & Banned Word Purge)
+
+### 12.1 Mission Context & Root Cause Analysis
+- **Mission**: `V3-WAVE1.1-HOTFIX-COPY-INTEGRATION` per GM brief `.agents/ipc/068_gm_to_coreweb_v3_wave1_1_hotfix.xml`.
+- **Predecessor & Triggers**:
+  - `F1 (Frankenstein Concatenation)`: `index.astro` erroneously appended a raw `<div class="page-content">` block after the Mascot section, containing unstyled `FactBlock`, raw `<Content />` dump, and misplaced FAQ/links. Visual law strictly dictates that `.mascot-close` must be the absolute final section before `<Footer />`.
+  - `F2 (Banned Vocabulary Leaks)`: The literal replication of raw wireframe draft copy introduced expressions forbidden by `docs/copy-guide.md` (§3B): `"somos la bomba"`, `"parchar"`, `"Comunidad brutal"`, and `"finde"`.
+- **GM Sparring Addendum (A1–A10 Precedence)**:
+  - `A1`: Distribute entity facts across `.why-us` cards (18 m cuerda, autoaseguro, boulder, Petzl en cursos) rather than overloading the Hero subtitle. Hero carries place + descriptor (`"Escalada en Quito, frente a Plaza de las Américas"` + `"Centro Integral de Escalada"`).
+  - `A2`: Petzl equipment loan claim MUST be explicitly qualified to courses (`"en cursos"`). Zero daily pass gear loan claims.
+  - `A3`: Full banned vocabulary purge across both source and built `dist/index.html`.
+  - `A4`: Replace unvalidated `"premio sorpresa"` with `"Arranca el fin de semana."` + `"reto con premio"`.
+  - `A5`: Mascot closing line echoes brand mantra: `"Vive, respira, escala, repite. El cupo se aparta por WhatsApp."`.
+  - `A6`: Remove unvalidated `"parrillada los lunes"`.
+  - `A7`: FAQ on Home is mandatory, rendered BEFORE `.mascot-close` inside a styled container (`.faq-home` / `.bg-alt`). FAQPage schema preserved.
+  - `A8`: Zero hardcoded prices. Daily pass price is D3 unvalidated; rendered ONLY if confirmed in `business.ts`.
+  - `A9`: Tests in `p5` and `p6` updated without weakening regression invariants.
+
+### 12.2 Restructured Home Page Hierarchy
+```mermaid
+flowchart TD
+    H["Hero.astro (variant='split')\nHeadline: 'Escala, juega, conecta.'\nSubtitle: 'Escalada en Quito, frente a Plaza de las Américas...'\nAction Buttons: Ver Promos / Empieza a Escalar\nMedia: .rock-shape holding eager climber.jpg"]
+    --> L[".lema-band (bg-dark)\nIsotipo line-light (160x143)\nMantra: 'Vive · Respira · Escala · Repite'"]
+    --> W[".why-us (bg-yellow)\nHeading: '¿Por qué La Colonia?'\nCard 1: Muros para todos (18 m cuerda, autoaseguro, boulder)\nCard 2: Comunidad de verdad (hacer panas, entrenar en equipo)\nCard 3: Equipazo Petzl (equipo Petzl certificado en cursos)"]
+    --> P[".plans-preview\nHeading: 'Un vistazo a nuestros planes'\nCard 1: Pase Diario Libre (Pura escalada)\nCard 2: Viernes de Escalada (.card.bg-dark, reto con premio)\nCTAs: WhatsApp via buildWhatsAppLink()"]
+    --> F[".home-faq (bg-alt)\nContainer with Faq.astro accordion\nTokens: border-3px-charcoal, shadow-playful"]
+    --> M[".mascot-close (bg-yellow) — PAGE FINALE\nmascota.svg + 'La colonia te espera'\n'Vive, respira, escala, repite. El cupo se aparta por WhatsApp.'\nCTA: Reserva tu pase -> /contacto"]
+    --> FOOTER["Footer.astro\n2-Column Sitemap + Craft Signature Yurak Chalen"]
+```
+
+### 12.3 Acceptance Criteria & Verification Matrix (Wave 1.1)
+
+| ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-HF-01** | `index.astro` contains zero raw `<Content />`, zero raw `<div class="page-content">`, and zero misplaced blocks after Mascot. | `site/src/pages/index.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-HF-02** | Hero subtitle cleanly carries location and descriptor (`"frente a Plaza de las Américas"`, `"Centro Integral de Escalada"`). | `site/tests/p5-pages.test.ts` |
+| **AC-HF-03** | `.why-us` cards fuse technical climbing entity facts: 18 m cuerda, autoaseguro, boulder, and Petzl qualified to `"en cursos"`. | `site/tests/p5-pages.test.ts` |
+| **AC-HF-04** | ZERO banned words in source and `dist/index.html` (`somos la bomba`, `parchar`, `brutal`, `finde`, `pax`, voseo/argentinismos). | `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
+| **AC-HF-05** | `.mascot-close` is the absolute last section before `<Footer />`. FAQ accordion is rendered prior to Mascot. | `site/tests/p5-pages.test.ts` |
+| **AC-HF-06** | Pure es-EC vocabulary, official NAP address, and single WhatsApp perimeter (`+593 99 920 1024`). | `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
+| **AC-HF-07** | Full test baseline GREEN (147+ tests), `astro check` (0 errors), `astro build` (8 static routes). | `vitest run`, `astro check`, `astro build` |

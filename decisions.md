@@ -146,16 +146,19 @@
 | Gate / Fase | Estado | Notas |
 |---|---|---|
 | **Gate 1 (v3 Architecture Blueprint)** | ✅ **BASELINE ESTABLECIDO (2026-10-30)** | `docs/sdd/techdebt-sdd.md` establecido por Yurak Chalen (IPC 061). |
-| **Sprint v3 — Wave 1 (V3-P1 Visual Soul & Components)** | 🔥 **ACTIVO** | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/src/components/Footer.astro`, `site/src/styles/global.css`, `site/tests/...` |
+| **Sprint v3 — Wave 1 (V3-P1 Visual Soul & Components)** | ❌ **RECHAZADO POR SOBERANO (2026-11-04, IPC 067)** | F1 concatenación Frankenstein (`page-content` + `<Content />` tras Mascot); F2 palabras prohibidas por `docs/copy-guide.md` ("somos la bomba", "parchar", "brutal", "finde"). |
+| **Gate 1 (Wave 1.1 Rectification)** | ✅ **APROBADO POR YURAK CHALEN (2026-11-04)** | Backup verificado: commit `83d2ea6`, tag `v3-wave1-baseline`. |
+| **Sprint v3 — Wave 1.1 (V3-P1.1 Copy Integration & Banned Word Purge)** | ✅ **COMPLETADO VÍA POD REAL — EN GATE 3 (IPC 073→079, 2026-11-04)** | Ejecutado y verificado en `morph-ctl history` en las 4 estaciones reales: Test-Writer `chat-mvumnvin` (IPC 073, 17 tests en `p5-pages.test.ts`) → Test-Auditor `chat-mvur9c1f` (IPC 074/075, Gate 2 PASS) → Executor `chat-mvurkekv` (IPC 077, 174/174 GREEN, `astro check` 0 err, `astro build` 8 rutas) → Code-Auditor `chat-mvurk9ro` (IPC 078, APPROVED r1) → Architect `chat-mvuqfuyz` (IPC 079). Verificado en vivo en `https://test.yurakchalen.com/` (200 OK). |
 | **Sprint v3 — Wave 2 (V3-P2 Interior Pages & Prices)** | ⏳ **PENDIENTE** | `site/src/pages/*.astro` (cursos, planes, espacios, tienda-escalada-quito), `site/src/data/business.ts` (precios confirmados) |
 | **Sprint v3 — Wave 3 (V3-P3 Honest QA & CSS Hygiene)** | ⏳ **PENDIENTE** | `site/scripts/qa/**`, `site/tests/p6-qa-gates.test.ts`, `site/reports/ac-compliance-report.json` |
-| **Gate 3 (Inspección Soberana)** | ⏳ **PENDIENTE** | Briefing a Yurak en test.yurakchalen.com. **OD-16: Cero deploys a producción sin aprobación explícita.** |
+| **Gate 3 (Inspección Soberana — Wave 1.1)** | 🟡 **LISTO PARA REVISIÓN SOBERANA** | Briefing en `docs/qa-core-web-v3-wave1-briefing.md` y entorno en vivo `https://test.yurakchalen.com/`. **OD-16: Cero deploys a producción sin aprobación explícita.** |
 
 ### Matriz Sprint v3 (`docs/sdd/techdebt-sdd.md`)
 
 | Pod / Rol | Orden / Deps | Rutas Permitidas (Lock Exclusivo durante su turno) | Rutas Prohibidas |
 |---|---|---|---|
-| **V3-P1 — Visual Soul & Components (`Pod Core Web`)** | 🔥 **ACTIVO (Sprint v3 Wave 1)** | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/src/components/Footer.astro`, `site/src/styles/global.css`, `site/src/assets/brand/**`, `site/src/assets/img/**`, `site/tests/p5-pages.test.ts`, `docs/core-web-architecture.md` | All `site/src/data/**` (read-only), `site/src/lib/**` (read-only), `site/src/content/**` (read-only) |
+| **V3-P1 — Visual Soul & Components (`Pod Core Web`)** | ❌ **RECHAZADO (IPC 067) → rectificación en V3-P1.1** | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/src/components/Footer.astro`, `site/src/styles/global.css`, `site/src/assets/brand/**`, `site/src/assets/img/**`, `site/tests/p5-pages.test.ts`, `docs/core-web-architecture.md` | All `site/src/data/**` (read-only), `site/src/lib/**` (read-only), `site/src/content/**` (read-only) |
+| **V3-P1.1 — Copy Integration & Banned Word Purge (`Pod Core Web`: `chat-mvuqfuyz`)** | ✅ **COMPLETADO (Sprint v3 Wave 1.1 Hotfix, IPC 079)** | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `FactBlock.astro`, `Faq.astro`, `site/src/styles/global.css`, `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts`, `docs/core-web-architecture.md` | 174/174 tests en verde (`p5` 17/17). Gate 2 PASS (`IPC 075`), Code Audit APPROVED r1 (`IPC 078`). En espera de Gate 3 Soberano. |
 | **V3-P2 — Interior Pages & Prices (`Pod Core Web` + `Pod Content`)** | ⏳ **PENDIENTE (Wave 2)** | `site/src/pages/cursos.astro`, `planes.astro`, `espacios.astro`, `tienda-escalada-quito.astro`, `contacto.astro`, `danza-aerea.astro`, `muro-movil.astro`, `site/src/data/business.ts` (precios), `site/src/content/pages/**` | `site/scripts/qa/**` |
 | **V3-P3 — Honest QA & CSS Hygiene (`Pod Core Web`)** | ⏳ **PENDIENTE (Wave 3)** | `site/scripts/qa/**`, `site/tests/p6-qa-gates.test.ts`, `site/reports/**`, `site/src/styles/global.css` (deduplicación), `.github/workflows/**` | `site/src/pages/**` (read-only), `site/src/components/**` (read-only) |
 

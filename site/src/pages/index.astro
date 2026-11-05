@@ -4,11 +4,10 @@ import SeoHead from '../components/SeoHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
-import FactBlock from '../components/FactBlock.astro';
 import Faq from '../components/Faq.astro';
 import { Image } from 'astro:assets';
 import climberImg from '../assets/img/climber.jpg';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { business } from '../data/business';
 import { INTERNAL_LINKS } from '../data/links';
 import { buildWhatsAppLink } from '../lib/whatsapp';
@@ -27,11 +26,10 @@ const page = await getEntry('pages', 'index');
 if (!page) {
   throw new Error('Page entry not found for index');
 }
-const { Content } = await render(page);
 
 const faqEntry = await getEntry('faq', 'index');
 const resolvedFaq = faqEntry ? resolveFaq(faqEntry.data.items, business) : [];
-const internalLinks = INTERNAL_LINKS[route];
+const _internalLinks = INTERNAL_LINKS[route];
 
 const schemas = [
   websiteSchema(business, siteUrl),
@@ -54,7 +52,7 @@ const canonicalUrl = `${siteUrl}/`;
   <Hero
     h1="Escala,<br>juega,<br>conecta."
     descriptor="Centro Integral de Escalada en Quito"
-    subtitle="El centro de escalada y boulder con más vibra de Quito. Ven a desafiar la gravedad con nosotros."
+    subtitle="Escalada en Quito, frente a Plaza de las Américas. El centro de escalada y boulder con más vibra de la ciudad."
     variant="split"
     secondaryButton={{ href: '/planes', label: 'Ver Promos' }}
     primaryButton={{ href: '/cursos', label: 'Empieza a Escalar' }}
@@ -62,7 +60,7 @@ const canonicalUrl = `${siteUrl}/`;
     <div slot="media" class="rock-shape hero-media">
       <Image
         src={climberImg}
-        alt="Escaladora en roca en La Colonia Quito"
+        alt="Escaladora en el muro de La Colonia en Quito"
         loading="eager"
         fetchpriority="high"
       />
@@ -89,26 +87,24 @@ const canonicalUrl = `${siteUrl}/`;
 
   <section class="bg-yellow why-us" aria-label="Por qué La Colonia">
     <div class="container">
-      <h2 style="text-align: center;">¿Por qué somos la bomba?</h2>
+      <h2 style="text-align: center;">¿Por qué La Colonia?</h2>
       <div class="grid-3" style="margin-top: 3rem;">
         <div class="card">
           <h3>Muros para todos</h3>
           <p>
-            Desde el primerizo tembloroso hasta el experto escalador, tenemos rutas frescas
-            armadas constantemente.
+            Desde el primerizo tembloroso hasta el escalador experimentado. Muro de cuerda de 18 m, autoaseguro y zona de boulder con rutas armadas constantemente.
           </p>
         </div>
         <div class="card">
-          <h3>Comunidad brutal</h3>
+          <h3>Comunidad de verdad</h3>
           <p>
-            No solo vienes a sudar, vienes a parchar, comer parrillada los lunes y hacer amigos.
+            No solo vienes a sudar; vienes a compartir, hacer panas y entrenar en equipo en la colonia.
           </p>
         </div>
         <div class="card">
           <h3>Equipazo Petzl</h3>
           <p>
-            Si tomas un curso, te prestamos todo el equipo Petzl para que no gastes una fortuna
-            al empezar.
+            Te prestamos equipo Petzl certificado en cursos (arnés, pies de gato y casco) para que empieces con confianza.
           </p>
         </div>
       </div>
@@ -121,7 +117,6 @@ const canonicalUrl = `${siteUrl}/`;
       <div class="grid-2" style="margin-top: 2rem; text-align: left;">
         <article class="card">
           <h3 class="card-title">Pase Diario Libre</h3>
-          <div class="price-tag">$7.50</div>
           <p>Ven cuando quieras, quédate el tiempo que quieras. ¡Pura escalada!</p>
           <a
             href={buildWhatsAppLink('pase', 'Pase Diario Libre')}
@@ -135,12 +130,11 @@ const canonicalUrl = `${siteUrl}/`;
         </article>
         <article class="card bg-dark">
           <h3 class="card-title">Viernes de Escalada</h3>
-          <div class="price-tag">$5.00</div>
           <p>
-            Empieza el finde con energía. Incluye reto con premio sorpresa. ¡Aprovéchalo!
+            Arranca el fin de semana con energía. Incluye reto con premio. ¡Aprovéchalo!
           </p>
           <a
-            href={buildWhatsAppLink('promo', 'Viernes de Escalada a $5')}
+            href={buildWhatsAppLink('promo', 'Viernes de Escalada')}
             target="_blank"
             rel="noopener"
             class="btn"
@@ -150,6 +144,12 @@ const canonicalUrl = `${siteUrl}/`;
           </a>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="home-faq bg-alt" aria-label="Preguntas frecuentes">
+    <div class="container">
+      <Faq items={resolvedFaq} headingId={faqEntry?.data.headingId} />
     </div>
   </section>
 
@@ -165,35 +165,11 @@ const canonicalUrl = `${siteUrl}/`;
       />
       <div>
         <h2>La colonia te espera</h2>
-        <p>Ven a escalar, a parchar y a repetir. El cupo se aparta por WhatsApp.</p>
+        <p>Vive, respira, escala, repite. El cupo se aparta por WhatsApp.</p>
         <a class="btn btn-primary" href="/contacto">Reserva tu pase</a>
       </div>
     </div>
   </section>
-
-  <div class="page-content">
-    <FactBlock text={page.data.factBlock} />
-
-    <section class="page-intro" aria-labelledby="section-intro">
-      <Content />
-    </section>
-
-    <Faq items={resolvedFaq} headingId={faqEntry?.data.headingId} />
-
-    <nav class="internal-links" aria-label="Enlaces relacionados">
-      <h2>Explora más de La Colonia</h2>
-      <ul class="internal-links-list">
-        {
-          internalLinks.map((link) => (
-            <li>
-              <a href={link.to}>{link.anchor}</a>
-              <p>{link.context}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-  </div>
 
   <Footer slot="footer" />
 </BaseLayout>
@@ -206,51 +182,5 @@ const canonicalUrl = `${siteUrl}/`;
   .plans-preview {
     padding: var(--spacing-xl) 0;
     background-color: var(--bg-main);
-  }
-
-  .page-content {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: var(--spacing-md);
-  }
-
-  .internal-links {
-    margin: var(--spacing-xl) 0;
-    padding: var(--spacing-md);
-    background-color: var(--bg-main);
-    border-top: 3px solid var(--color-charcoal);
-  }
-
-  .internal-links h2 {
-    font-size: 1.5rem;
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .internal-links-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--spacing-md);
-  }
-
-  .internal-links-list li {
-    padding: var(--spacing-sm);
-    border: 2px solid var(--color-charcoal);
-    border-radius: var(--border-radius-sm);
-    background-color: var(--bg-warm);
-  }
-
-  .internal-links-list a {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--text-on-light);
-    text-decoration: underline;
-  }
-
-  .internal-links-list p {
-    margin: var(--spacing-xs) 0 0 0;
-    font-size: 0.875rem;
   }
 </style>

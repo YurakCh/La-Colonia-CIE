@@ -38,23 +38,23 @@ In the initial transition from `wireframes/` to `site/`, the automated engineeri
 
 ## 2. Visual & Architectural Requirements
 
-### 2.1 Home Page Visual Restoration (The Soul of La Colonia)
-* **R-VR-01 (Hero Section):**
-  * Visual H1 / Headline must be the exact wireframe copy: **`Escala,<br>juega,<br>conecta.`** with bold, playful typography.
-  * Semantic SEO descriptor must be elegantly integrated as an organic sub-badge or subtitle (e.g. *«Centro Integral de Escalada en Quito»*), preserving the large visual headline.
-  * Paragraph: *«El centro de escalada y boulder con más vibra de Quito. Ven a desafiar la gravedad con nosotros.»*
+### 2.1 Home Page Visual Restoration & Canonical SEO Integration
+* **R-VR-01 (Hero Section - Canonical SEO Priority):**
+  * Kicker descriptor (organic sub-badge above H1): **`Centro Integral de Escalada · La Colonia`**
+  * Canonical SEO H1 (Topical authority & Local Pack anchor): **`Escalada en Quito,<br>frente a Plaza de las Américas`**
+  * Subtitle (Commercial & Technical Keywords): **`Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles.`**
   * Button Group: *«Ver Promos»* (secondary/outline pointing to `/planes`) and *«Empieza a Escalar»* (primary orange button pointing to `/cursos`).
   * Media: Container with `.rock-shape.hero-media` holding `assets/img/climber.jpg` with organic border radius and drop shadow.
 * **R-VR-02 (Banda del Lema - Brand Mantra Band):**
   * Dark charcoal section rendering `assets/brand/isotipo-line-light.svg` in prominent dimensions (160x143).
   * Mantra text in large, rhythmic typography: **`Vive · Respira · Escala · Repite`**.
-* **R-VR-03 (Bloque Amarillo - «¿Por qué somos la bomba?»):**
+* **R-VR-03 (Bloque Amarillo - «¿Por qué La Colonia?»):**
   * Section with background class `.bg-yellow` (`#FFF32A`) and dark text.
-  * Heading: `¿Por qué somos la bomba?` centered.
+  * Heading: `¿Por qué La Colonia?` centered (banned muletilla purged per `docs/copy-guide.md` §3B).
   * 3 playful personality cards in `.grid-3`:
-    1. **Muros para todos:** *«Desde el primerizo tembloroso hasta el experto escalador, tenemos rutas frescas armadas constantemente.»*
-    2. **Comunidad brutal:** *«No solo vienes a sudar, vienes a parchar, comer parrillada los lunes y hacer amigos.»*
-    3. **Equipazo Petzl:** *«Si tomas un curso, te prestamos todo el equipo Petzl para que no gastes una fortuna al empezar.»*
+    1. **Muros para todos:** *«Desde el primerizo tembloroso hasta el escalador experimentado. Muro de cuerda de 18 m, autoaseguro y zona de boulder con rutas armadas constantemente.»*
+    2. **Comunidad de verdad:** *«No solo vienes a sudar; vienes a compartir, hacer panas y entrenar en equipo en la colonia.»*
+    3. **Equipazo Petzl:** *«Te prestamos equipo Petzl certificado en cursos (arnés, pies de gato y casco) para que empieces con confianza.»*
 * **R-VR-04 (Bloque de Planes en Portada):**
   * Headline: `Un vistazo a nuestros planes`.
   * Grid with price cards featuring prominent price tags:

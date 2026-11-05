@@ -1,14 +1,14 @@
+import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execSync } from 'node:child_process';
-import { describe, it, expect, beforeAll } from 'vitest';
 import { business } from '../src/data/business';
 import { INTERNAL_LINKS, type RoutePath } from '../src/data/links';
 import { PHOTO_SLOTS } from '../src/data/photo-slots';
 
-const siteRoot = resolve(import.meta.dirname, '..');
-const pagesDir = resolve(siteRoot, 'src/pages');
+const siteRoot = resolve(__dirname, '..');
 const distDir = resolve(siteRoot, 'dist');
+const pagesDir = resolve(siteRoot, 'src/pages');
 const siteUrl = 'https://lacolonia.yurakchalen.com';
 
 interface RouteDefinition {
@@ -29,12 +29,12 @@ const routes: RouteDefinition[] = [
   { route: '/contacto', slug: 'contacto', file: 'contacto.astro', distFile: 'contacto/index.html' },
 ];
 
-describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification Suite', () => {
+describe('Sprint v3 Wave 1.1: Package V3-P1.1 Copy Integration & Banned Word Purge Suite', () => {
   beforeAll(() => {
     try {
       execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 35000 });
     } catch {
-      // Build may fail or be incomplete in pure RED phase prior to page assembly implementation
+      // Build may fail or be incomplete prior to executor implementation
     }
   }, 40000);
 
@@ -46,7 +46,7 @@ describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification 
     const legacyPath = resolve(pagesDir, 'outdoor-store.astro');
     expect(existsSync(legacyPath)).toBe(false);
 
-    for (const { slug, file, route } of routes) {
+    for (const { file, slug, route } of routes) {
       const pagePath = resolve(pagesDir, file);
       expect(existsSync(pagePath)).toBe(true);
       if (!existsSync(pagePath)) continue;
@@ -161,27 +161,32 @@ describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification 
   });
 
   // =========================================================================
-  // V3 VISUAL SOUL CRITERIA (AC-VR-01 .. AC-VR-09)
+  // WAVE 1.1 HOTFIX: VISUAL & COPY INTEGRATION CRITERIA (AC-HF-01 .. 07, A1..A10)
   // =========================================================================
 
-  it('SPEC-P5-V3-01: Home Hero Headline, Subtitle, 2 Buttons & Rock Photo (AC-VR-01)', () => {
+  it('SPEC-P5-V3-01: Home Hero Headline, Place Subtitle & 2 Buttons (AC-VR-01, AC-HF-02, A1)', () => {
     const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
 
     // 1. Headline: Escala, juega, conecta (with breaks or in h1)
     expect(homeHtml).toMatch(/<h1\b[^>]*>[\s\S]*?Escala[\s\S]*?juega[\s\S]*?conecta[\s\S]*?<\/h1>/i);
 
-    // 2. Subtitle copy from wireframe
-    expect(homeHtml).toContain('El centro de escalada y boulder con más vibra de Quito');
-    expect(homeHtml).toContain('Ven a desafiar la gravedad con nosotros');
+    // 2. Subtitle carries place + descriptor (A1: Not crammed with all 5 facts)
+    expect(homeHtml).toContain('Escalada en Quito');
+    expect(homeHtml).toContain('frente a Plaza de las Américas');
+    expect(homeHtml).toContain('Centro Integral de Escalada');
 
-    // 3. Organic semantic descriptor
-    expect(homeHtml).toContain('Centro Integral de Escalada en Quito');
+    // Hero section must NOT contain crammed climbing facts (distributed to .why-us per A1)
+    const heroMatch = homeHtml.match(/<section\b[^>]*class=["'][^"']*hero[^"']*["'][\s\S]*?<\/section>/i);
+    expect(heroMatch).toBeDefined();
+    if (heroMatch) {
+      expect(heroMatch[0]).not.toMatch(/18\s*m|autoaseguro/i);
+    }
 
-    // 4. Two action buttons
+    // 3. Two action buttons
     expect(homeHtml).toMatch(/<a\b[^>]*href=["']\/planes["'][^>]*>[\s\S]*?Ver Promos[\s\S]*?<\/a>/i);
     expect(homeHtml).toMatch(/<a\b[^>]*href=["']\/cursos["'][^>]*>[\s\S]*?Empieza a Escalar[\s\S]*?<\/a>/i);
 
-    // 5. Rock-shape photo container holding eager climber image
+    // 4. Rock-shape photo container holding eager climber image
     expect(homeHtml).toMatch(/class=["'][^"']*rock-shape[^"']*hero-media[^"']*["']|class=["'][^"']*hero-media[^"']*rock-shape[^"']*["']/);
     expect(homeHtml).toMatch(/<img\b[^>]*climber\.[^"']+\.webp/i);
     expect(homeHtml).toMatch(/loading=["']eager["']/i);
@@ -204,43 +209,64 @@ describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification 
     expect(homeHtml).toMatch(/Vive\s*·\s*Respira\s*·\s*Escala\s*·\s*Repite|<span\b[^>]*>Vive<\/span>[\s\S]*?<span\b[^>]*>Respira<\/span>[\s\S]*?<span\b[^>]*>Escala<\/span>[\s\S]*?<span\b[^>]*>Repite<\/span>/i);
   });
 
-  it('SPEC-P5-V3-03: Bg-Yellow Section with "¿Por qué somos la bomba?" & 3 Cards (AC-VR-03)', () => {
+  it('SPEC-P5-V3-03: Bg-Yellow Section "¿Por qué La Colonia?" & Fused Facts (AC-VR-03, AC-HF-03, A1, A2, A3, A6)', () => {
     const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
 
     // 1. Section with bg-yellow
     expect(homeHtml).toMatch(/<section\b[^>]*class=["'][^"']*\bbg-yellow\b[^"']*["']/i);
 
-    // 2. Heading
-    expect(homeHtml).toMatch(/¿Por qué somos la bomba\?/i);
+    // 2. Heading is ¿Por qué La Colonia? (NEVER somos la bomba)
+    expect(homeHtml).toMatch(/¿Por qué (escalar en )?La Colonia\?/i);
+    expect(homeHtml).not.toContain('somos la bomba');
 
-    // 3. Three personality cards
+    // 3. Card 1: Muros para todos integrates 18m cuerda, autoaseguro, and boulder (A1)
     expect(homeHtml).toContain('Muros para todos');
-    expect(homeHtml).toContain('Desde el primerizo tembloroso hasta el experto escalador');
+    expect(homeHtml).toMatch(/18\s*m|18\s*metros/i);
+    expect(homeHtml).toContain('autoaseguro');
+    expect(homeHtml).toContain('boulder');
 
-    expect(homeHtml).toContain('Comunidad brutal');
-    expect(homeHtml).toContain('No solo vienes a sudar, vienes a parchar');
+    // 4. Card 2: Comunidad de verdad (A3, A6: zero brutal, zero parchar, zero parrillada los lunes)
+    expect(homeHtml).toMatch(/Comunidad de verdad|Aquí nadie escala solo/i);
+    expect(homeHtml).not.toContain('Comunidad brutal');
+    expect(homeHtml).not.toContain('parchar');
+    expect(homeHtml).not.toContain('parrillada los lunes');
+    expect(homeHtml).toMatch(/compartir|hacer panas|equipo/i);
 
+    // 5. Card 3: Equipazo Petzl qualified to courses only (A2)
     expect(homeHtml).toContain('Equipazo Petzl');
-    expect(homeHtml).toContain('te prestamos todo el equipo Petzl');
+    expect(homeHtml).toMatch(/equipo Petzl certificado en cursos/i);
+    expect(homeHtml).not.toContain('te prestamos todo el equipo Petzl para que no gastes');
   });
 
-  it('SPEC-P5-V3-04: Plan Preview on Home with $7.50 and $5.00 Price Tags (AC-VR-04)', () => {
+  it('SPEC-P5-V3-04: Plan Preview on Home with Zero Hardcoded Prices & Clean Copy (AC-VR-04, A4, A8)', () => {
     const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
 
     // Heading
     expect(homeHtml).toContain('Un vistazo a nuestros planes');
 
-    // Pase Diario Libre with $7.50
+    // Pase Diario Libre
     expect(homeHtml).toContain('Pase Diario Libre');
-    expect(homeHtml).toMatch(/class=["'][^"']*price-tag[^"']*["'][^>]*>\s*\$7\.50/);
 
-    // Viernes de Escalada with $5.00 in bg-dark
+    // Viernes de Escalada with fin de semana + reto con premio (A4: no finde, no premio sorpresa)
     expect(homeHtml).toContain('Viernes de Escalada');
-    expect(homeHtml).toMatch(/class=["'][^"']*price-tag[^"']*["'][^>]*>\s*\$5\.00/);
     expect(homeHtml).toMatch(/<article\b[^>]*class=["'][^"']*\bbg-dark\b[^"']*["']/);
+    expect(homeHtml).toContain('fin de semana');
+    expect(homeHtml).toContain('reto con premio');
+    expect(homeHtml).not.toContain('finde');
+    expect(homeHtml).not.toContain('premio sorpresa');
+
+    // A8: Zero hardcoded unconfirmed prices ($7.50 / $5.00 in price-tag not hardcoded without confirmed status)
+    expect(homeHtml).not.toMatch(/class=["'][^"']*price-tag[^"']*["'][^>]*>\s*\$7/);
+    expect(homeHtml).not.toMatch(/class=["'][^"']*price-tag[^"']*["'][^>]*>\s*\$5/);
+    expect(homeHtml).not.toContain('Viernes de Escalada a $5');
+
+    const indexSource = readFileSync(resolve(pagesDir, 'index.astro'), 'utf-8');
+    expect(indexSource).not.toMatch(/\$7\.50/);
+    expect(indexSource).not.toMatch(/\$5\.00/);
+    expect(indexSource).not.toMatch(/price-tag/);
   });
 
-  it('SPEC-P5-V3-05: Mascot Section on Home with mascota.svg & Yellow Background (AC-VR-05)', () => {
+  it('SPEC-P5-V3-05: Mascot Section with Brand Mantra Echo (AC-VR-05, A5)', () => {
     const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
 
     // Mascot asset reference
@@ -252,6 +278,59 @@ describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification 
     // Mascot copy
     expect(homeHtml).toContain('La colonia te espera');
     expect(homeHtml).toContain('Reserva tu pase');
+
+    // A5: Echoes brand mantra, zero parchar
+    expect(homeHtml).toMatch(/Vive,\s*respira,\s*escala,\s*repite/i);
+    expect(homeHtml).toContain('El cupo se aparta por WhatsApp');
+    expect(homeHtml).not.toContain('parchar');
+  });
+
+  it('SPEC-P5-V3-HF-01: Visual Hierarchy: Mascot as Page Finale & Styled FAQ Preceding (AC-HF-01, AC-HF-05, A7)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // 1. NO raw page-content dump
+    expect(homeHtml).not.toMatch(/<div\b[^>]*class=["'][^"']*page-content[^"']*["']/);
+    expect(homeHtml).not.toContain('Explora más de La Colonia');
+    expect(homeHtml).not.toMatch(/class=["'][^"']*fact-block[^"']*["']/);
+
+    const indexSource = readFileSync(resolve(pagesDir, 'index.astro'), 'utf-8');
+    expect(indexSource).not.toMatch(/<FactBlock\b/);
+    expect(indexSource).not.toMatch(/<Content\s*\/>/);
+    expect(indexSource).not.toMatch(/class=["'][^"']*page-content[^"']*["']/);
+
+    // 2. Mascot is the ABSOLUTE LAST section inside main
+    const mainMatch = homeHtml.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    expect(mainMatch).toBeDefined();
+    if (mainMatch) {
+      const mainContent = mainMatch[1].trim();
+      expect(mainContent).toMatch(/<section\b[^>]*class=["'][^"']*mascot-close[^"']*["'][\s\S]*?<\/section>\s*$/i);
+    }
+
+    // 3. FAQ is present BEFORE mascot and styled
+    const faqPos = homeHtml.indexOf('class="home-faq');
+    const mascotPos = homeHtml.indexOf('class="mascot-close');
+    expect(faqPos).toBeGreaterThan(0);
+    expect(mascotPos).toBeGreaterThan(0);
+    expect(faqPos).toBeLessThan(mascotPos);
+
+    // 4. FAQPage schema emitted in head
+    expect(homeHtml).toMatch(/"@type"\s*:\s*"FAQPage"/);
+  });
+
+  it('SPEC-P5-V3-HF-02: Home Contact & Address Canonical Invariants (AC-HF-06)', () => {
+    const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
+
+    // Phone / WhatsApp
+    expect(homeHtml).toMatch(/99\s*920\s*1024|999201024/);
+
+    // Canonical address
+    expect(homeHtml).toContain('Av. República N35-231 y Francisco Hernández');
+    expect(homeHtml).toContain('frente a Plaza de las Américas');
+
+    // Ecuador-specific climbing terms
+    expect(homeHtml).toContain('autoaseguro');
+    expect(homeHtml).toContain('boulder');
+    expect(homeHtml).toContain('cuerda');
   });
 
   it('SPEC-P5-V3-06: Header APG Disclosure Retention Across All Pages (AC-VR-06)', () => {
@@ -292,7 +371,7 @@ describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification 
   });
 
   it('SPEC-P5-V3-09: Alternating Section Backgrounds Across All 8 Pages (AC-VR-09)', () => {
-    for (const { distFile, route } of routes) {
+    for (const { distFile } of routes) {
       const html = readFileSync(resolve(distDir, distFile), 'utf-8');
 
       // Every page has background rhythm classes
@@ -306,20 +385,88 @@ describe('Sprint v3 Wave 1: Package V3-P1 Visual Soul & Components Verification 
     }
   });
 
-  it('SPEC-P5-V3-10: Dialect & E-commerce Perimeter Invariance (OD-06, OD-07, AC-02, AC-10)', () => {
-    const forbiddenDialect = ['tenés', 'querés', 'sumate', 'escalá', 'magnesia', 'soga', 'rocódromo'];
-    const forbiddenSafety = ['cero riesgos', 'completamente seguro', '100% seguro', 'garantizad', 'riesgo cero'];
+  it('SPEC-P5-V3-10: Comprehensive Banned Vocabulary & Dialect Purge (AC-HF-04, A3, OD-06, OD-07, AC-02, AC-10)', () => {
+    const fullBannedList = [
+      'somos la bomba',
+      'parchar',
+      'parche',
+      'finde',
+      'brutal',
+      'mega bonus',
+      '/pax',
+      'cero riesgos',
+      'completamente seguro',
+      '100% seguro',
+      'garantizad',
+      'riesgo cero',
+      '100% confianza',
+      'tu tranquilidad está garantizada',
+      'premio sorpresa',
+      'parrillada los lunes',
+      'magnesia',
+      'soga',
+      'rocódromo',
+      'líder indiscutible',
+      'estándar mundial de oro',
+      'premium',
+      'experiencia única',
+      'inolvidable',
+      'soluciones',
+      'de primer nivel',
+      'tenés',
+      'querés',
+      'podés',
+      'sumate',
+      'anotate',
+      'reservá',
+      'escalá',
+      'vení',
+      'venite',
+      'mirá',
+      'probá',
+      'laburo',
+      'laburar',
+      'copado',
+      'buena onda',
+      'buenísimo onda',
+      'bárbaro',
+      'chabón',
+      'pibe',
+      'piba',
+      'boludo',
+      'quilombo',
+      'al toque',
+      'bondi',
+    ];
+
     const forbiddenEcom = ['carrito', 'checkout', 'comprar ahora', 'añadir al carrito', 'add to cart', 'tienda online'];
     const forbiddenPhones = ['98 319 4361', '98 471 9495', '983194361', '984719495'];
 
     for (const { distFile } of routes) {
       const html = readFileSync(resolve(distDir, distFile), 'utf-8').toLowerCase();
-      for (const term of [...forbiddenDialect, ...forbiddenSafety, ...forbiddenEcom]) {
-        expect(html).not.toContain(term.toLowerCase());
+
+      for (const term of fullBannedList) {
+        expect(html, `File ${distFile} contains banned term "${term}"`).not.toContain(term.toLowerCase());
+      }
+      for (const term of forbiddenEcom) {
+        expect(html, `File ${distFile} contains ecom term "${term}"`).not.toContain(term.toLowerCase());
       }
       for (const phone of forbiddenPhones) {
-        expect(html).not.toContain(phone);
+        expect(html, `File ${distFile} contains legacy phone "${phone}"`).not.toContain(phone);
       }
+
+      // Standalone regexes
+      expect(html).not.toMatch(/\bpax\b/i);
+      expect(html).not.toMatch(/\bche\b/i);
+      expect(html).not.toMatch(/\bvos\b/i);
+      expect(html).not.toMatch(/\bsos\b/i);
+      expect(html).not.toMatch(/\bposta\b/i);
+      expect(html).not.toMatch(/\bpiola\b/i);
+      expect(html).not.toMatch(/\bbondi\b/i);
+      expect(html).not.toMatch(/\bmina\b/i);
+      expect(html).not.toMatch(/\bpibe\b/i);
+      expect(html).not.toMatch(/\bpiba\b/i);
+      expect(html).not.toMatch(/\bre\s+buen[oa]\b/i);
     }
   });
 });

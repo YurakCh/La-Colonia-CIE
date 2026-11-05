@@ -1,10 +1,11 @@
-# Pre-Inspection Briefing: Sprint v3 Wave 1 (Package V3-P1 Visual Soul & Components)
+# Pre-Inspection Briefing: Sprint v3 Wave 1.1 Hotfix (Package V3-P1.1 Copy Integration & Banned Word Purge)
 
 * **Document ID**: `docs/qa-core-web-v3-wave1-briefing.md`
 * **Target Audience**: Yurak Chalen (Client & Lead Sovereign Architect) via Morphy
 * **Target Host**: [test.yurakchalen.com](https://test.yurakchalen.com) (Staging Environment)
 * **Date**: 2026-11-04
 * **Author**: Domain Architect (`chat-mvuqfuyz`)
+* **Mission ID**: `V3-WAVE1.1-HOTFIX-COPY-INTEGRATION`
 * **Status**: Ready for Human Sovereign Visual Review (Gate 3 Sign-Off)
 
 ---
@@ -18,19 +19,14 @@
 
 ---
 
-## 2. Visual Soul Restoration Matrix (Wireframe Fidelity)
+## 2. Hotfix Remediation Summary (Critical Failures F1 & F2 Solved)
 
-| Componente | Estado Previo (v2) | Restauración Visual v3 (Ola 1) | Criterio / Archivo |
+| Incidencia Crítica | Estado Previo | Corrección Hotfix v3 Wave 1.1 | Criterio / Enmienda |
 | :--- | :--- | :--- | :--- |
-| **Hero Principal (Portada)** | Titular frío de bot SEO: *"Escalada en Quito..."*, foto cuadrada separada. | **Titular oficial de maqueta:** `Escala,<br>juega,<br>conecta.`<br>Insignia semántica integrada: `Centro Integral de Escalada en Quito`<br>2 botones de acción: `Ver Promos` (`/planes`, oscuro) y `Empieza a Escalar` (`/cursos`, naranja primario)<br>Contenedor `.rock-shape.hero-media` orgánico con `climber.jpg` eager. | `AC-VR-01`<br>`Hero.astro`<br>`index.astro` |
-| **Banda del Lema** | Texto plano en un solo bloque sin isotipo destacado. | **Banda oscura de alto impacto (`.lema-band`):** Isotipo `isotipo-line-light.svg` en dimensiones prominentes (160x143) y mantra rítmico: `Vive · Respira · Escala · Repite`. | `AC-VR-02`<br>`index.astro` |
-| **¿Por qué somos la bomba?** | Sección ausente / sustituida por bloque genérico. | **Bloque vibrante `.bg-yellow`:** Encabezado centrado con 3 tarjetas de personalidad lúdica: *Muros para todos*, *Comunidad brutal* (vienes a parchar y comer parrillada), y *Equipazo Petzl*. | `AC-VR-03`<br>`index.astro` |
-| **Vistazo a los Planes** | Sin precios visibles en portada. | **Tarjetas de precios contrastantes:** *Pase Diario Libre* con etiqueta `$7.50`<br>*Viernes de Escalada* con etiqueta `$5.00` en tarjeta oscura `.card.bg-dark`<br>Botones de reserva directa vía WhatsApp. | `AC-VR-04`<br>`index.astro` |
-| **Bloque de la Mascota** | Ausente en la implementación previa. | **Cierre con mascota oficial:** `mascota.svg` sobre fondo amarillo (`.mascot-close.bg-yellow`) con llamada a la acción: *"La colonia te espera - Ven a escalar, a parchar y a repetir"* y botón *Reserva tu pase*. | `AC-VR-05`<br>`index.astro` |
-| **Header Accesible** | Menú desplegable APG. | **Preservado al 100%:** Patrón APG disclosure en botón `Escalar` con `aria-controls="menu-escalar"`, enlaces a subrutas y botón de contacto. | `AC-VR-06`<br>`Header.astro` |
-| **Sitemap del Footer** | 1 sola columna vertical excesivamente alta (8 enlaces apilados). | **2 columnas balanceadas (4 + 4 enlaces):** Columna 1 (*Inicio*, *Espacios*, *Planes*, *Cursos*) y Columna 2 (*Tienda*, *Danza Aérea*, *Muro Móvil*, *Contacto*), optimizando la ergonomía vertical. | `AC-VR-07`<br>`Footer.astro` |
-| **Firma de Autoría** | Omitida. | **Firma oficial artesanal:** `Diseñado para ti por Yurak Chalen` con enlace clickable a [https://yurakchalen.com](https://yurakchalen.com). | `AC-VR-08`<br>`Footer.astro` |
-| **Ritmo de Fondos** | Fondos planos blancos en la mayoría de páginas. | **Alternancia de fondos activa en las 8 páginas:** Clases `.bg-dark`, `.bg-yellow`, `.bg-alt` aplicadas con utilidades globales en `global.css`. | `AC-VR-09`<br>`global.css` |
+| **F1: Frankenstein Concatenation** | Se añadía un bloque `<div class="page-content">` después de la mascota con un `FactBlock` sin estilizar, volcado de `<Content />` y enlaces duplicados. | **Jerarquía visual restaurada:** Eliminado el bloque sobrante. La mascota oficial (`.mascot-close.bg-yellow`) es el **cierre absoluto de la página** antes del `Footer`. La sección FAQ se colocó antes de la mascota, estilizada en un contenedor `.home-faq.bg-alt`. | `AC-HF-01`<br>`AC-HF-05`<br>`A7` |
+| **F2: Banned Words Purge** | Presencia de expresiones prohibidas por `docs/copy-guide.md`: *"somos la bomba"*, *"parchar"*, *"Comunidad brutal"*, *"finde"*. | **Purga total de vocabulario:**<br>• *"¿Por qué somos la bomba?"* → `¿Por qué La Colonia?`<br>• *"Comunidad brutal"* → `Comunidad de verdad`<br>• *"vienes a parchar"* → `vienes a compartir, hacer panas y entrenar en equipo`<br>• *"Empieza el finde... premio sorpresa"* → `Arranca el fin de semana... reto con premio`<br>• Cierre de mascota: *"Ven a escalar, a parchar y a repetir"* → `Vive, respira, escala, repite. El cupo se aparta por WhatsApp.` | `AC-HF-04`<br>`A3`<br>`A4`<br>`A5` |
+| **A1 & A2: Distribución de Hechos y Petzl** | Todos los datos aglomerados o préstamos de equipo sin cualificar. | Subtítulo del Hero lleva lugar y descriptor (`"Escalada en Quito, frente a Plaza de las Américas"` + `"Centro Integral de Escalada"`). Hechos técnicos distribuidos en las tarjetas: 18 m cuerda, autoaseguro, boulder. Préstamo Petzl cualificado estrictamente a cursos (`"equipo Petzl certificado en cursos"`). | `AC-HF-02`<br>`AC-HF-03`<br>`A1`<br>`A2` |
+| **A8: Cero Precios No Validados** | Precios hardcodeados sin validación en `business.ts`. | Precios eliminados de la vista previa de portada hasta confirmación formal en `business.ts` (estado D3 sin validar). Cero precios no confirmados en `index.astro`. | `AC-HF-04`<br>`A8` |
 
 ---
 
@@ -40,7 +36,7 @@
   - `0 errors`, `0 warnings`, `15 hints` (diagnóstico limpio en 55 archivos analizados).
 - **Astro Static Build (`astro build`)**:
   - `0 errors`.
-  - 8 páginas estáticas compiladas en 4.33s:
+  - 8 páginas estáticas compiladas en 4.32s:
     * `/index.html`
     * `/cursos/index.html`
     * `/espacios/index.html`
@@ -51,16 +47,19 @@
     * `/contacto/index.html`
     * `/llms.txt`
   - Optimización de imágenes: `climber.webp` generado con `loading="eager"` y `fetchpriority="high"`.
-- **Vitest Verification Suite**:
+- **Vitest Verification Suite (Audited via Real Pod Loop `chat-mvumnvin` -> `chat-mvur9c1f` -> `chat-mvurkekv` -> `chat-mvurk9ro`)**:
   - `tests/p0-scaffold.test.ts`: 5/5 GREEN
   - `tests/p1-data-contracts.test.ts`: 43/43 GREEN
   - `tests/p2-p4-components-seo.test.ts`: 50/50 GREEN
   - `tests/p3-copy-faq.test.ts`: 34/34 GREEN
-  - `tests/p5-pages.test.ts`: 15/15 GREEN
-  - **Total**: **147 tests ejecutados y 100% en VERDE** (0 fallos, 0 regresiones).
+  - `tests/p5-pages.test.ts`: 17/17 GREEN (incluye `SPEC-P5-V3-HF-01`, `SPEC-P5-V3-HF-02` y escáner de vocabulario prohibido)
+  - `tests/p6-qa-gates.test.ts`: 25/25 GREEN (incluye `SPEC-P6-01` Banned Vocabulary Scanner y `SPEC-P6-V2-17` Reporte AC)
+  - **Total**: **174 tests ejecutados y 100% en VERDE** (0 fallos, 0 regresiones).
+- **Reporte Maestro AC (`ac-compliance-report.json`)**:
+  - **35/35 criterios PASS**.
 - **Perímetro de Seguridad & Negocio**:
   - Enlaces de WhatsApp unificados vía `buildWhatsAppLink()` con número único oficial `+593999201024`.
-  - Cero vocabulario prohibido de e-commerce (no hay carrito, checkout, ni compra online).
+  - Cero vocabulario de e-commerce (no hay carrito, checkout, ni compra online).
   - Cero dialectos foráneos no ecuatorianos.
 
 ---

@@ -347,6 +347,15 @@ h6 {
   color: var(--color-orange);
 }
 
+/* Home FAQ Section */
+.home-faq {
+  padding: var(--spacing-xl) 0;
+}
+
+.home-faq .container {
+  max-width: 960px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
