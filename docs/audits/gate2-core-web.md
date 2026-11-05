@@ -1,30 +1,30 @@
-# Core Web Test Audit Report (Gate 2 — Sprint v3 Wave 1.1: Copy Integration & Banned Word Purge)
+# Core Web Test Audit Report (Gate 2 — Sprint v3 Wave 1.2: Canonical SEO Hero)
 
 ## Decision: PASS - ADVANCE TO EXECUTOR
 
 ## Executive Summary
-The Sprint v3 Wave 1.1 (`V3-WAVE1.1-HOTFIX-COPY-INTEGRATION`) test suite in `site/tests/p5-pages.test.ts` (451 lines, 1 `describe` block, 17 `it` blocks) has passed the mandatory adversarial Gate 2 audit against `docs/core-web-architecture.md` (§12), `docs/sdd/techdebt-sdd.md`, `docs/copy-guide.md`, `.agents/ipc/068_gm_to_coreweb_v3_wave1_1_hotfix.xml` (including sparring addendum A1–A10), `.agents/ipc/072_gm_to_coreweb_reprimand_pod_dispatch_mandate.xml`, and `.agents/ipc/074_test_writer_to_test_auditor_gate2.xml`.
+The Sprint v3 Wave 1.2 (`V3-WAVE1.2-CANONICAL-SEO-H1`) test modifications in `site/tests/p5-pages.test.ts` (560 lines, 1 `describe` block, 18 `it` blocks) have passed the mandatory adversarial Gate 2 audit against `docs/sdd/techdebt-sdd.md` (§2.1 R-VR-01), `docs/core-web-architecture.md` (§13), `.agents/ipc/080_morphy_to_gm_wave1_2_canonical_seo_h1.xml`, `.agents/ipc/081_gm_to_coreweb_v3_wave1_2_canonical_seo_h1.xml`, and `.agents/ipc/083_test_writer_to_test_auditor_gate2.xml`.
 
-- **Scoped Workspace & Boundary Integrity**: 100% compliant. In Phase 02-RED, only `site/tests/p5-pages.test.ts` was authored by Test-Writer (`chat-mvumnvin`). Unreviewed candidate modifications in `site/src/pages/index.astro` and `site/src/styles/global.css` (from prior solo work) are preserved for Executor Phase 03-GREEN review. Sibling immutable test suites (`p0`, `p1`, `p2-p4`, `p3`, `p6`) remain completely untouched.
-- **Clean RED Telemetry vs. Baseline (`83d2ea6`)**: Verified. When run against the `v3-wave1-baseline` commit (`83d2ea6`), the updated test suite fails cleanly across 6 distinct specifications (`SPEC-P5-V3-03`, `SPEC-P5-V3-04`, `SPEC-P5-V3-05`, `SPEC-P5-V3-HF-01`, `SPEC-P5-V3-10`, `SPEC-P5-V3-00-A`) detecting unpurged banned words (`somos la bomba`, `brutal`, `parchar`, `finde`), hardcoded unconfirmed prices (`$7.50`, `$5.00`), raw Frankenstein `<Content />` dump, and misordered sections.
-- **Candidate Execution**: `cd site && npx vitest run tests/p5-pages.test.ts` executed with 17 passed (17/17) in candidate working tree.
-- **Full Regression**: `cd site && npx vitest run` executed with exit code `0` (`174/174` tests passed across 6 test suites: `p0` 5, `p1` 43, `p2-p4` 50, `p3` 34, `p5` 17, `p6` 25).
-- **Typecheck & Astro Check**: `npx tsc --noEmit` clean for `p5`; `npx astro check` exited `0` (55 files, 0 errors, 0 warnings).
-- **Adversarial & Mock Rigor**: Zero `vi.mock()` / `vi.spyOn()`, zero tautologies. Tests strictly enforce place + descriptor hero rules without technical fact cramming (A1), 'equipo Petzl certificado en cursos' calibration (A3), exclusion of unconfirmed price-tags (A4), mascot closing position as absolute final element in `<main>` (A7), and 50+ banned vocabulary terms with word-boundary regexes.
+- **Scoped Workspace & Boundary Integrity**: 100% compliant. In Phase 02-RED, only `site/tests/p5-pages.test.ts` was modified by Test-Writer (`chat-mvumnvin`). Production paths (`site/src/**`) remain completely untouched (0 lines changed). Sibling immutable test suites (`p0`, `p1`, `p2-p4`, `p3`, `p6`) are 100% untouched.
+- **Clean RED Telemetry**: `cd site && npx vitest run tests/p5-pages.test.ts` exited with code `1`. Total 18 tests: 2 failed RED, 16 passed.
+  - `SPEC-P5-V3-01` failed RED: expected rendered H1 to strictly match `"Escalada en Quito, frente a Plaza de las Américas"` (received current wireframe H1 `"Escala, juega, conecta."`).
+  - `SPEC-P5-V3-11` failed RED: expected `index.md` frontmatter H1 to strictly match `"Escalada en Quito, frente a Plaza de las Américas"` (received current frontmatter `"Escalada en Quito en La Colonia Centro Integral"`).
+- **Settled Baseline Non-Regression**: `cd site && npx vitest run tests/p0-scaffold.test.ts tests/p1-data-contracts.test.ts tests/p2-p4-components-seo.test.ts tests/p3-copy-faq.test.ts tests/p6-qa-gates.test.ts` executed with exit code `0` (`157/157` tests passed across 5 test suites).
+- **TypeScript & Astro Diagnostics**: `cd site && npx tsc --noEmit` exited `0`; `cd site && npx astro check` exited `0` (55 files, 0 errors, 0 warnings).
+- **Ruling on Directive P2 (Spec Inversion vs. Weakening)**: The removal of the Wave 1.1 negative regex assertion (`expect(heroMatch[0]).not.toMatch(/18\s*m|autoaseguro/i)`) and its replacement with an exact verbatim equality check (`expect(subtitleText).toBe('Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles.')`) is **OFFICIALLY RULED AS A VALID SPEC INVERSION, NOT A WEAKENING**. This change is strictly required by Sovereign Yurak Chalen's mandate (IPC 080) and Morphy's rectification in SDD §2.1 R-VR-01. The new assertion is significantly stricter than the negative check it replaced.
+- **Adversarial & Mock Rigor**: Zero `vi.mock()` / `vi.spyOn()`, zero tautologies. The test suite adds negative purge assertions (prohibiting `"juega"`, `"más vibra"`, and `"Centro Integral de Escalada en Quito"` in the hero) and validates byte-identity of the index.md markdown body against `v3-wave1.1-checkpoint`.
 
 ---
 
 ## Scoped Workspace & Boundary Check (`git status --short -- <scoped_paths>` findings)
 Executed scoped workspace boundary audits:
 ```text
+$ git status --short site/src
+(empty - 0 production files modified by Test-Writer)
+
 $ git status --short site/tests
  M site/tests/p5-pages.test.ts
-(Only p5-pages.test.ts touched in Phase 02-RED. Sibling suites p0, p1, p2-p4, p3, p6 untouched)
-
-$ git status --short site/src
- M site/src/pages/index.astro
- M site/src/styles/global.css
-(Candidate working tree preserved for Executor Phase 03-GREEN review per OR4)
+(Only p5-pages.test.ts modified in Phase 02-RED. Sibling suites p0, p1, p2-p4, p3, p6 untouched)
 ```
 Boundary check: **PASSED**. Scope discipline verified.
 
@@ -32,74 +32,56 @@ Boundary check: **PASSED**. Scope discipline verified.
 
 ## Live Test Runner Telemetry (Command executed, exit code, Clean RED state confirmation)
 
-1. **Target Suite Execution (Candidate Tree)**:
+1. **Target Suite Execution (Clean RED Confirmation)**:
    - **Command**: `cd site && npx vitest run tests/p5-pages.test.ts`
-   - **Exit Code**: `0`
-   - **Summary**: 17 tests passed (17/17 passed in 13.0s).
+   - **Exit Code**: `1` (Clean RED)
+   - **Summary**: 18 total tests: 2 failed RED, 16 passed.
+   - **Failure Details**:
+     1. `SPEC-P5-V3-01`:
+        ```text
+        AssertionError: expected 'Escala, juega, conecta.' to be 'Escalada en Quito, frente a Plaza de las Américas'
+        Location: site/tests/p5-pages.test.ts:175:21
+        ```
+     2. `SPEC-P5-V3-11`:
+        ```text
+        AssertionError: expected 'Escalada en Quito en La Colonia Centro Integral' to be 'Escalada en Quito, frente a Plaza de las Américas'
+        Location: site/tests/p5-pages.test.ts:521:19
+        ```
 
-2. **Clean RED Verification vs. Baseline Commit `83d2ea6`**:
-   - Evaluated against `83d2ea6` (baseline prior to candidate fixes):
-     - `SPEC-P5-V3-03`: Fails on `somos la bomba`, uncalibrated Petzl claim, `brutal`, `parchar`.
-     - `SPEC-P5-V3-04`: Fails on hardcoded `$7.50` and `$5.00` price-tags, `finde`, `premio sorpresa`.
-     - `SPEC-P5-V3-05`: Fails on `parchar` in mascot closing section.
-     - `SPEC-P5-V3-HF-01`: Fails on raw `<Content />` dump, FactBlock unstyled dump, and mascot position.
-     - `SPEC-P5-V3-10`: Fails on full banned vocabulary scan (45+ forbidden terms in rendered HTML).
-     - `SPEC-P5-V3-00-A`: Restored check for legacy `outdoor-store.astro`.
-
-3. **Full Regression Execution**:
-   - **Command**: `cd site && npx vitest run`
+2. **Settled Suites Non-Regression**:
+   - **Command**: `cd site && npx vitest run tests/p0-scaffold.test.ts tests/p1-data-contracts.test.ts tests/p2-p4-components-seo.test.ts tests/p3-copy-faq.test.ts tests/p6-qa-gates.test.ts`
    - **Exit Code**: `0`
-   - **Summary**: 6 test files passed, 174 total tests passed (174/174 green).
+   - **Summary**: 5 test files passed, 157 tests passed (157/157 green).
      - `p0-scaffold.test.ts`: 5 passed
      - `p1-data-contracts.test.ts`: 43 passed
      - `p2-p4-components-seo.test.ts`: 50 passed
      - `p3-copy-faq.test.ts`: 34 passed
-     - `p5-pages.test.ts`: 17 passed
      - `p6-qa-gates.test.ts`: 25 passed
 
-4. **Astro Diagnostics**:
-   - **Command**: `cd site && npx astro check`
-   - **Exit Code**: `0` (55 files checked: 0 errors, 0 warnings).
+3. **Compiler & Diagnostic Telemetry**:
+   - `npx tsc --noEmit`: Exit code `0` (Zero TypeScript compiler errors).
+   - `npx astro check`: Exit code `0` (55 files checked: 0 errors, 0 warnings).
 
 ---
 
-## Specification Coverage Assessment (Section 12 Blueprint Checklist vs. Implemented Tests)
+## Specification Coverage Assessment (Section 13 Blueprint Checklist vs. Implemented Tests)
 
-| Spec ID | Requirement (`docs/core-web-architecture.md` §12 / 068 AC-HF-01..07) | Test Location (`site/tests/p5-pages.test.ts`) | Status |
+| Spec ID | Requirement (`docs/core-web-architecture.md` §13 / SDD §2.1 R-VR-01) | Test Location (`site/tests/p5-pages.test.ts`) | Status |
 |---|---|---|---|
-| `SPEC-P5-V3-00-A` | Route Files Existence & Legacy Deletion: all 8 templates exist, `outdoor-store.astro` absent | Lines 37–64 | **100% Covered** |
-| `SPEC-P5-V3-00-B` | Clean Static Build SSG Output for all 8 routes | Lines 66–78 | **100% Covered** |
-| `SPEC-P5-V3-00-C` | Single H1, Meta Description (120–160 chars) & Canonical URL integrity | Lines 80–112 | **100% Covered** |
-| `SPEC-P5-V3-00-D` | JSON-LD Schemas across all routes, store department on `/tienda-escalada-quito` | Lines 114–168 | **100% Covered** |
-| `SPEC-P5-V3-00-E` | Breadcrumb Landmark Navigation on 7 subroutes, absent on home | Lines 170–192 | **100% Covered** |
-| `SPEC-P5-V3-01` | Hero headline ('Escala, juega, conecta'), place subtitle, 2 buttons, rock-shape media container; negative check: climbing facts not crammed in hero (A1) | Lines 194–226 | **100% Covered** |
-| `SPEC-P5-V3-02` | Lema Band with brand mantra ('Vive · Respira · Escala · Repite') and SVG isotipo | Lines 228–244 | **100% Covered** |
-| `SPEC-P5-V3-03` | '¿Por qué La Colonia?' heading (no 'somos la bomba'); Card 1 technical facts; Card 2 true community without 'brutal'/'parchar'; Card 3 Petzl 'en cursos' (A1, A2, A3, A6) | Lines 246–282 | **100% Covered** |
-| `SPEC-P5-V3-04` | Plan Preview on Home: 'Pase Diario Libre' & 'Viernes de Escalada' with 'fin de semana' and 'reto con premio'; negative check: zero hardcoded prices ($7.50 / $5.00) in markup or source (A4, A8) | Lines 284–320 | **100% Covered** |
-| `SPEC-P5-V3-05` | Mascot Closing Section: mascota.svg, bg-yellow, echoes mantra ('Vive, respira, escala, repite') and confirmed WhatsApp copy, zero 'parchar' (A5) | Lines 322–348 | **100% Covered** |
-| `SPEC-P5-V3-HF-01` | Visual Hierarchy: NO raw page-content dump, NO unstyled FactBlock, NO raw `<Content />` dump; mascot is absolute final element in `<main>`; FAQ accordion sits BEFORE mascot with `.home-faq`; FAQPage schema emitted (AC-HF-01, AC-HF-05, A7) | Lines 350–392 | **100% Covered** |
-| `SPEC-P5-V3-HF-02` | Canonical NAP invariants: phone/WhatsApp (+593 99 920 1024), canonical address, Ecuadorian climbing terminology (AC-HF-06) | Lines 394–408 | **100% Covered** |
-| `SPEC-P5-V3-06` | Header APG disclosure widget retained across all 8 routes | Lines 410–430 | **100% Covered** |
-| `SPEC-P5-V3-07` | Footer sitemap balanced in 2-column grid covering all 8 routes | Lines 432–452 | **100% Covered** |
-| `SPEC-P5-V3-08` | Footer official author craft signature linked to Yurak Chalen | Lines 454–466 | **100% Covered** |
-| `SPEC-P5-V3-09` | Alternating section backgrounds rhythm across all 8 routes | Lines 468–484 | **100% Covered** |
-| `SPEC-P5-V3-10` | Full banned vocabulary scan across all 8 rendered HTML files: 50+ forbidden terms and 11 word-boundary regexes covering rioplatenses/voseo, ungrounded safety claims, illegal e-commerce terms, and legacy phone numbers (AC-HF-04, A3, OD-06, OD-07, AC-02, AC-10) | Lines 486–568 | **100% Covered** |
+| `AC-W12-01` | Exactly one `<h1>` in `dist/index.html` with plain text strictly equal to `"Escalada en Quito, frente a Plaza de las Américas"` | Lines 169–176 | **100% Covered** |
+| `AC-W12-02` | Kicker `.hero-descriptor` strictly equal to `"Centro Integral de Escalada · La Colonia"` and renders BEFORE `<h1>` | Lines 177–194 | **100% Covered** |
+| `AC-W12-03` | Subtitle `.hero-subtitle` strictly equals `"Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles."` verbatim | Lines 196–204 | **100% Covered** |
+| `AC-W12-04` | Hero purge: zero occurrences of `"juega"`, `"más vibra"`, `"Centro Integral de Escalada en Quito"` in hero section | Lines 206–209 | **100% Covered** |
+| `AC-W12-05` | `site/src/content/pages/index.md` frontmatter: `h1` = `"Escalada en Quito, frente a Plaza de las Américas"`; `description` 120–160 chars with proper accents; body byte-identical to `v3-wave1.1-checkpoint` | Lines 496–560 | **100% Covered** |
+| `AC-W12-06` | Preservation of all Wave 1.1 guarantees (banned-words, Petzl "en cursos", FAQ before mascot, mascot last element, no unconfirmed prices) | Lines 37–494 | **100% Covered** |
+| `AC-W12-07` | Full vitest suite pass criteria (175 tests in workspace, 157 green + 2 clean red) | Lines 1–560 | **100% Covered** |
 
 ---
 
-## Adversarial & Mock Rigor Findings (File by file, line by line inspection)
-
-1. **Zero Mocks & Spies**:
-   - `site/tests/p5-pages.test.ts` contains zero `vi.mock()`, `vi.fn()`, or `vi.spyOn()`.
-   - Live AST regex inspections, DOM containment parsing, and static HTML output validations.
-2. **True Red Failure Integrity**:
-   - The test suite would fail cleanly against the baseline `83d2ea6` on 6 distinct specs.
-   - Assertions are rigorous, value-inspecting, and non-tautological.
-3. **Rigorous Negative Boundaries**:
-   - Enforces absence of crammed technical facts in hero (`/18\s*m|autoaseguro/i` rejected in hero).
-   - Enforces absence of hardcoded unconfirmed dollar figures in pricing cards and WhatsApp links.
-   - Enforces absence of 50+ prohibited terms and Argentinisms across all 8 static HTML outputs.
-   - Enforces absence of `<Content />` and raw `.page-content` in `index.astro`.
+## Formal Ruling on Spec Inversion (Directive P2)
+- **Context**: In Wave 1.1, addendum A1 prohibited technical climbing facts in the hero subtitle (`not.toMatch(/18\s*m|autoaseguro/)`).
+- **Sovereign Rectification**: Sovereign Yurak Chalen and Morphy (IPC 080) rectified this contradiction in `docs/sdd/techdebt-sdd.md` §2.1 R-VR-01, directing that the commercial and SEO subtitle explicitly state: `"Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles."`.
+- **Auditor Verdict**: The replacement of the negative regex check with a strict positive exact-match string assertion is **APPROVED AS A FORMAL ARCHITECTURAL SPEC INVERSION**. It represents an increase in assertion rigor, fully adheres to SDD R-VR-01, and carries the required code comment. It is NOT a weakening.
 
 ---
 

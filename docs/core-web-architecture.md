@@ -565,3 +565,37 @@ flowchart TD
 | **AC-HF-05** | `.mascot-close` is the absolute last section before `<Footer />`. FAQ accordion is rendered prior to Mascot. | `site/tests/p5-pages.test.ts` |
 | **AC-HF-06** | Pure es-EC vocabulary, official NAP address, and single WhatsApp perimeter (`+593 99 920 1024`). | `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
 | **AC-HF-07** | Full test baseline GREEN (147+ tests), `astro check` (0 errors), `astro build` (8 static routes). | `vitest run`, `astro check`, `astro build` |
+
+---
+
+## 13. Sprint v3 Wave 1.2 Architecture: Package V3-P1.2 (Canonical SEO Hero for index.astro)
+
+### 13.1 Mission Context & Sovereign Decision
+- **Mission**: `V3-WAVE1.2-CANONICAL-SEO-H1` per GM brief `.agents/ipc/081_gm_to_coreweb_v3_wave1_2_canonical_seo_h1.xml` and Sovereign mandate `.agents/ipc/080_morphy_to_gm_wave1_2_canonical_seo_h1.xml`.
+- **Baseline**: Commit `1a41950`, tag `v3-wave1.1-checkpoint` (Wave 1.1 accepted state + sealed SDD rectification). Clean RED is measured against this baseline tag.
+- **Sovereign Invariant**: *"Los H1 no se venden, SEO es SEO sin comprometer la marca pero dejándonos subir a Top 1"*.
+- **Canonical Contract (`docs/sdd/techdebt-sdd.md` §2.1 R-VR-01)**:
+  - **Kicker / Descriptor**: `Centro Integral de Escalada · La Colonia` (renders in `.hero-descriptor` before `<h1>`).
+  - **H1 (Topical authority & Local Pack anchor)**: `Escalada en Quito,<br>frente a Plaza de las Américas` (rendered plain text collapsing whitespace equals `Escalada en Quito, frente a Plaza de las Américas`).
+  - **Subtitle (Commercial & Technical Keywords)**: `Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles.` (verbatim).
+  - **Content Entry (`site/src/content/pages/index.md` frontmatter)**:
+    - `h1`: `Escalada en Quito, frente a Plaza de las Américas`
+    - `description`: Unique across 8 pages, 120-160 characters, contains `"escalada"` + `"Quito"` + `"Plaza de las Américas"` with proper es-EC accents, zero banned vocabulary. (Body, title, ogImage, factBlock remain 100% byte-identical to `v3-wave1.1-checkpoint`).
+
+### 13.2 Preflight Findings & Spec Inversion (P1, P2, P5)
+- **P1 (H1 Assertion Replacement)**: `site/tests/p5-pages.test.ts` previously asserted `Escala, juega, conecta` in `<h1>`. Test-Writer must replace this with the canonical SEO H1 assertion.
+- **P2 (A1 Hero Negative Superseded by R-VR-01)**: Wave 1.1 GM Addendum A1 forbade `/18\s*m|autoaseguro/` in the Hero section to avoid fact cramming. Under Sovereign-sealed SDD R-VR-01, the Hero subtitle intentionally and explicitly carries these exact terms. A1 negative assertion in `p5-pages.test.ts` (L182) is superseded and replaced by an exact positive assertion for the canonical subtitle.
+- **P5 (Kicker Tightening)**: Previous loose check `'Centro Integral de Escalada'` tightened to verify exact kicker `'Centro Integral de Escalada · La Colonia'` rendering before `<h1>`.
+
+### 13.3 Acceptance Criteria Matrix (Wave 1.2)
+
+| Criteria ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-W12-01** | Rendered `dist/index.html` has exactly one `<h1>`; its text (br stripped, whitespace collapsed) equals `"Escalada en Quito, frente a Plaza de las Américas"`. | `site/tests/p5-pages.test.ts` |
+| **AC-W12-02** | Kicker `.hero-descriptor` text equals `"Centro Integral de Escalada · La Colonia"` and renders BEFORE the `<h1>` inside the hero. | `site/tests/p5-pages.test.ts` |
+| **AC-W12-03** | `.hero-subtitle` text equals `"Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles."` verbatim. | `site/tests/p5-pages.test.ts` |
+| **AC-W12-04** | Zero occurrences of `"juega"`, `"más vibra"`, `"Centro Integral de Escalada en Quito"` in `dist/index.html` hero. | `site/tests/p5-pages.test.ts` |
+| **AC-W12-05** | `site/src/content/pages/index.md` frontmatter `h1` = canonical plain-text H1; `description` is 120-160 chars, unique, proper accents; body/title/ogImage/factBlock byte-identical to `v3-wave1.1-checkpoint`. | `site/tests/p3-copy-faq.test.ts`, `p5-pages.test.ts` |
+| **AC-W12-06** | All Wave 1.1 guarantees hold: banned-vocabulary scan, Petzl "en cursos", FAQ before `.mascot-close`, Mascot last before Footer, no unconfirmed prices. | `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
+| **AC-W12-07** | Full vitest suite GREEN (≥174 tests), `astro check` 0 errors, `astro build` exit 0. | `vitest run`, `astro check`, `astro build` |
+

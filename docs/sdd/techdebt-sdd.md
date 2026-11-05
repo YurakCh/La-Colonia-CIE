@@ -116,10 +116,11 @@ In the initial transition from `wireframes/` to `site/`, the automated engineeri
 * **R-TD-02 (Accessibility & SEO Validation):**
   * Real WCAG AA checks (axe-core via Playwright or AST inspection).
   * Single H1 per page, valid meta descriptions (120-160 chars), absolute canonical links.
-* **R-TD-03 (CSS Deduplication & Typography Hygiene):**
+* **R-TD-03 (CSS Deduplication & Design Token Hygiene):**
+  * **Elimination of Pseudo-Semantic Token Debt:** Reduce `:root` in `tokens.css` to the single clean brand palette (6 primitive colors: `--color-yellow`, `--color-orange`, `--color-charcoal`, `--color-lilac`, `--color-brown`, `--color-white`).
+  * Eliminate all redundant hardcoded aliases (`--bg-energy`, `--bg-earth`, `--bg-dark`, `--text-on-light`, `--text-on-yellow`, `--bg-warm`, `--text-on-dark-muted`) and refactor all components and `global.css` to reference canonical palette tokens directly.
   * Deduplicate repeated `<style>` blocks in `src/pages/*.astro` into shared CSS utility classes in `global.css`.
   * Ensure self-hosted `@fontsource/urbanist` and `@fontsource/montserrat` are active with `font-display: swap`.
-
 ### 3.2 Single Source of Truth for Business Facts
 * **R-TD-04 (Elimination of Hardcoded Literals):**
   * All prices, phone numbers, and NAP data rendered in pages must read directly from `site/src/data/business.ts`.
@@ -131,10 +132,10 @@ In the initial transition from `wireframes/` to `site/`, the automated engineeri
 
 | ID | Criterion | Target File / Verification |
 | :--- | :--- | :--- |
-| **AC-VR-01** | Home Hero renders exact wireframe headline `Escala, juega, conecta` + subtitle + 2 action buttons + rock-shape photo. | `site/src/pages/index.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-VR-01** | Home Hero renders Canonical SEO headline `Escalada en Quito, frente a Plaza de las Américas` + descriptor + subtitle + 2 action buttons + rock-shape photo. | `site/src/pages/index.astro`, `site/tests/p5-pages.test.ts` |
 | **AC-VR-02** | Home renders `.lema-band` with `isotipo-line-light.svg` and `Vive · Respira · Escala · Repite`. | `site/src/pages/index.astro` |
-| **AC-VR-03** | Home renders `.bg-yellow` section with `¿Por qué somos la bomba?` and 3 personality cards. | `site/src/pages/index.astro` |
-| **AC-VR-04** | Home renders plan preview with prominent `$7.50` and `$5.00` price tags. | `site/src/pages/index.astro` |
+| **AC-VR-03** | Home renders `.bg-yellow` section with `¿Por qué La Colonia?` and 3 personality cards (banned words purged). | `site/src/pages/index.astro` |
+| **AC-VR-04** | Home renders plan preview without unvalidated hardcoded price tags until confirmed in business.ts. | `site/src/pages/index.astro`
 | **AC-VR-05** | Home renders mascot section with `mascota.svg` and yellow background. | `site/src/pages/index.astro` |
 | **AC-VR-06** | Header retains APG disclosure `Escalar` with sublinks and Contacto CTA. | `site/src/components/Header.astro` |
 | **AC-VR-07** | Footer sitemap is structured in 2 columns (4 and 4 links), reducing vertical height. | `site/src/components/Footer.astro` |

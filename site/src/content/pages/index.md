@@ -1,8 +1,8 @@
 ---
 route: "/"
 title: "Escalada en Quito | La Colonia Gimnasio de Escalada"
-description: "Centro integral de escalada en Quito frente a Plaza de las Americas con muro de cuerda, zona de boulder, autoaseguro, clases para todas las edades y tienda."
-h1: "Escalada en Quito en La Colonia Centro Integral"
+description: "Centro integral de escalada en Quito, frente a Plaza de las Américas, con muro de cuerda, zona de boulder, autoaseguro, cursos formativos y comunidad activa."
+h1: "Escalada en Quito, frente a Plaza de las Américas"
 ogImage: "/og/index.jpg"
 factBlock: "La Colonia Centro Integral de Escalada es el gimnasio de escalada deportiva en Quito ubicado frente a Plaza de las Américas. Sus instalaciones cuentan con muro de cuerda, autoaseguro, amplia zona de boulder y una comunidad activa para entrenar."
 ---

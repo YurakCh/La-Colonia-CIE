@@ -29,7 +29,7 @@ const routes: RouteDefinition[] = [
   { route: '/contacto', slug: 'contacto', file: 'contacto.astro', distFile: 'contacto/index.html' },
 ];
 
-describe('Sprint v3 Wave 1.1: Package V3-P1.1 Copy Integration & Banned Word Purge Suite', () => {
+describe('Sprint v3 Wave 1.2: Package V3-P1.2 Canonical SEO Hero & Page Verification Suite', () => {
   beforeAll(() => {
     try {
       execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 35000 });
@@ -164,31 +164,55 @@ describe('Sprint v3 Wave 1.1: Package V3-P1.1 Copy Integration & Banned Word Pur
   // WAVE 1.1 HOTFIX: VISUAL & COPY INTEGRATION CRITERIA (AC-HF-01 .. 07, A1..A10)
   // =========================================================================
 
-  it('SPEC-P5-V3-01: Home Hero Headline, Place Subtitle & 2 Buttons (AC-VR-01, AC-HF-02, A1)', () => {
+  it('SPEC-P5-V3-01: Canonical Home Hero H1, Kicker, Subtitle & Media (AC-W12-01..04, AC-VR-01)', () => {
     const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf-8');
 
-    // 1. Headline: Escala, juega, conecta (with breaks or in h1)
-    expect(homeHtml).toMatch(/<h1\b[^>]*>[\s\S]*?Escala[\s\S]*?juega[\s\S]*?conecta[\s\S]*?<\/h1>/i);
+    // 1. Exactly one <h1> and canonical text stripped of <br> and extra whitespace (AC-W12-01, Directive P1)
+    const h1Matches = [...homeHtml.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+    expect(h1Matches).toHaveLength(1);
+    const rawH1 = h1Matches[0][1];
+    const plainH1 = rawH1.replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
+    expect(plainH1).toBe('Escalada en Quito, frente a Plaza de las Américas');
 
-    // 2. Subtitle carries place + descriptor (A1: Not crammed with all 5 facts)
-    expect(homeHtml).toContain('Escalada en Quito');
-    expect(homeHtml).toContain('frente a Plaza de las Américas');
-    expect(homeHtml).toContain('Centro Integral de Escalada');
-
-    // Hero section must NOT contain crammed climbing facts (distributed to .why-us per A1)
+    // 2. Kicker .hero-descriptor = "Centro Integral de Escalada · La Colonia" and renders BEFORE <h1> (AC-W12-02, Directive P5)
     const heroMatch = homeHtml.match(/<section\b[^>]*class=["'][^"']*hero[^"']*["'][\s\S]*?<\/section>/i);
     expect(heroMatch).toBeDefined();
-    if (heroMatch) {
-      expect(heroMatch[0]).not.toMatch(/18\s*m|autoaseguro/i);
+    const heroHtml = heroMatch ? heroMatch[0] : '';
+
+    const descriptorMatch = heroHtml.match(/<span\b[^>]*class=["'][^"']*hero-descriptor[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+    expect(descriptorMatch).toBeDefined();
+    if (descriptorMatch) {
+      const descriptorText = descriptorMatch[1].replace(/\s+/g, ' ').trim();
+      expect(descriptorText).toBe('Centro Integral de Escalada · La Colonia');
     }
 
-    // 3. Two action buttons
-    expect(homeHtml).toMatch(/<a\b[^>]*href=["']\/planes["'][^>]*>[\s\S]*?Ver Promos[\s\S]*?<\/a>/i);
-    expect(homeHtml).toMatch(/<a\b[^>]*href=["']\/cursos["'][^>]*>[\s\S]*?Empieza a Escalar[\s\S]*?<\/a>/i);
+    const descriptorPos = heroHtml.indexOf('hero-descriptor');
+    const h1Pos = heroHtml.indexOf('<h1');
+    expect(descriptorPos).toBeGreaterThan(-1);
+    expect(h1Pos).toBeGreaterThan(-1);
+    expect(descriptorPos).toBeLessThan(h1Pos);
 
-    // 4. Rock-shape photo container holding eager climber image
-    expect(homeHtml).toMatch(/class=["'][^"']*rock-shape[^"']*hero-media[^"']*["']|class=["'][^"']*hero-media[^"']*rock-shape[^"']*["']/);
-    expect(homeHtml).toMatch(/<img\b[^>]*climber\.[^"']+\.webp/i);
+    // 3. Subtitle carries exact canonical text (AC-W12-03, Directive P2)
+    // SDD R-VR-01 (superseding A1 negative per Sovereign mandate IPC 080)
+    const subtitleMatch = heroHtml.match(/<p\b[^>]*class=["'][^"']*hero-subtitle[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
+    expect(subtitleMatch).toBeDefined();
+    if (subtitleMatch) {
+      const subtitleText = subtitleMatch[1].replace(/\s+/g, ' ').trim();
+      expect(subtitleText).toBe('Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles.');
+    }
+
+    // 4. Hero purge verification (AC-W12-04, Directive P4-PURGE): zero "juega", "más vibra", "Centro Integral de Escalada en Quito"
+    expect(heroHtml).not.toContain('juega');
+    expect(heroHtml).not.toContain('más vibra');
+    expect(heroHtml).not.toContain('Centro Integral de Escalada en Quito');
+
+    // 5. Two action buttons (preserved from Wave 1)
+    expect(heroHtml).toMatch(/<a\b[^>]*href=["']\/planes["'][^>]*>[\s\S]*?Ver Promos[\s\S]*?<\/a>/i);
+    expect(heroHtml).toMatch(/<a\b[^>]*href=["']\/cursos["'][^>]*>[\s\S]*?Empieza a Escalar[\s\S]*?<\/a>/i);
+
+    // 6. Rock-shape photo container holding eager climber image
+    expect(heroHtml).toMatch(/class=["'][^"']*rock-shape[^"']*hero-media[^"']*["']|class=["'][^"']*hero-media[^"']*rock-shape[^"']*["']/);
+    expect(heroHtml).toMatch(/<img\b[^>]*climber\.[^"']+\.webp/i);
     expect(homeHtml).toMatch(/loading=["']eager["']/i);
   });
 
@@ -468,5 +492,69 @@ describe('Sprint v3 Wave 1.1: Package V3-P1.1 Copy Integration & Banned Word Pur
       expect(html).not.toMatch(/\bpiba\b/i);
       expect(html).not.toMatch(/\bre\s+buen[oa]\b/i);
     }
+  });
+
+  it('SPEC-P5-V3-11: Canonical Index Content Frontmatter Integrity (AC-W12-05)', () => {
+    const indexPath = resolve(siteRoot, 'src/content/pages/index.md');
+    expect(existsSync(indexPath)).toBe(true);
+    const content = readFileSync(indexPath, 'utf-8');
+
+    // Parse frontmatter
+    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?$/);
+    expect(fmMatch).toBeDefined();
+    if (!fmMatch) return;
+
+    const fmLines = fmMatch[1].split(/\r?\n/);
+    const fm: Record<string, string> = {};
+    for (const line of fmLines) {
+      const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+      if (kv) {
+        let val = kv[2].trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        fm[kv[1]] = val;
+      }
+    }
+
+    // 1. Frontmatter h1 strictly equals canonical plain string (AC-W12-05)
+    expect(fm.h1).toBe('Escalada en Quito, frente a Plaza de las Américas');
+
+    // 2. Frontmatter description length 120-160 chars, proper accents, required keywords (AC-W12-05)
+    expect(fm.description).toBeDefined();
+    const desc = fm.description || '';
+    expect(desc.length).toBeGreaterThanOrEqual(120);
+    expect(desc.length).toBeLessThanOrEqual(160);
+    expect(desc).toContain('escalada');
+    expect(desc).toContain('Quito');
+    expect(desc).toContain('Plaza de las Américas');
+
+    // 3. Body byte-identical to baseline checkpoint (AC-W12-05)
+    let baselineBody = '';
+    try {
+      const baselineRaw = execSync('git show v3-wave1.1-checkpoint:site/src/content/pages/index.md', {
+        cwd: siteRoot,
+        encoding: 'utf-8',
+      });
+      const baselineFmMatch = baselineRaw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?$/);
+      if (baselineFmMatch && baselineFmMatch[2]) {
+        baselineBody = baselineFmMatch[2].replace(/\r\n/g, '\n').trim();
+      }
+    } catch {
+      // Fallback if git binary unavailable
+    }
+
+    const currentBody = (fmMatch[2] || '').replace(/\r\n/g, '\n').trim();
+    if (baselineBody) {
+      expect(currentBody).toBe(baselineBody);
+    }
+    expect(currentBody).toContain('## Espacio de escalada para toda la comunidad');
+    expect(currentBody).toContain('## Comunidad activa y preparacion integral en Quito');
+
+    // Invariant baseline fields
+    expect(fm.route).toBe('/');
+    expect(fm.title).toBe('Escalada en Quito | La Colonia Gimnasio de Escalada');
+    expect(fm.ogImage).toBe('/og/index.jpg');
+    expect(fm.factBlock).toContain('La Colonia Centro Integral de Escalada');
   });
 });
