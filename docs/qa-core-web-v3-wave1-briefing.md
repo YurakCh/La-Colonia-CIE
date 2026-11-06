@@ -1,11 +1,11 @@
-# Pre-Inspection Briefing: Sprint v3 Wave 1.2 (Package V3-P1.2 Canonical SEO Hero for index.astro)
+# Pre-Inspection Briefing: Sprint v3 Wave 2 (Package V3-P2 Dual-Hierarchy Hero, Token Hygiene & Interior Harmonization)
 
 * **Document ID**: `docs/qa-core-web-v3-wave1-briefing.md`
 * **Target Audience**: Yurak Chalen (Client & Lead Sovereign Architect) via Morphy
 * **Target Host**: [test.yurakchalen.com](https://test.yurakchalen.com) (Staging Environment)
 * **Date**: 2026-11-05
 * **Author**: Domain Architect (`chat-mvuqfuyz`)
-* **Mission ID**: `V3-WAVE1.2-CANONICAL-SEO-H1`
+* **Mission ID**: `V3-WAVE2-DUAL-HERO-TOKENS-INTERIOR`
 * **Status**: Ready for Human Sovereign Visual Review (Gate 3 Sign-Off)
 
 ---
@@ -19,15 +19,15 @@
 
 ---
 
-## 2. Hotfix Remediation Summary (Critical Failures F1 & F2 Solved)
+## 2. Sprint v3 Evolution & Wave 2 Deliverables Summary
 
-| Incidencia Crítica | Estado Previo | Corrección Hotfix v3 Wave 1.1 | Criterio / Enmienda |
+| Hito / Entrega | Estado Previo | Implementación Wave 2 | Criterio / Enmienda |
 | :--- | :--- | :--- | :--- |
-| **F1: Frankenstein Concatenation** | Se añadía un bloque `<div class="page-content">` después de la mascota con un `FactBlock` sin estilizar, volcado de `<Content />` y enlaces duplicados. | **Jerarquía visual restaurada:** Eliminado el bloque sobrante. La mascota oficial (`.mascot-close.bg-yellow`) es el **cierre absoluto de la página** antes del `Footer`. La sección FAQ se colocó antes de la mascota, estilizada en un contenedor `.home-faq.bg-alt`. | `AC-HF-01`<br>`AC-HF-05`<br>`A7` |
-| **F2: Banned Words Purge** | Presencia de expresiones prohibidas por `docs/copy-guide.md`: *"somos la bomba"*, *"parchar"*, *"Comunidad brutal"*, *"finde"*. | **Purga total de vocabulario:**<br>• *"¿Por qué somos la bomba?"* → `¿Por qué La Colonia?`<br>• *"Comunidad brutal"* → `Comunidad de verdad`<br>• *"vienes a parchar"* → `vienes a compartir, hacer panas y entrenar en equipo`<br>• *"Empieza el finde... premio sorpresa"* → `Arranca el fin de semana... reto con premio`<br>• Cierre de mascota: *"Ven a escalar, a parchar y a repetir"* → `Vive, respira, escala, repite. El cupo se aparta por WhatsApp.` | `AC-HF-04`<br>`A3`<br>`A4`<br>`A5` |
-| **A1 & A2: Distribución de Hechos y Petzl** | Todos los datos aglomerados o préstamos de equipo sin cualificar. | Subtítulo del Hero lleva lugar y descriptor (`"Escalada en Quito, frente a Plaza de las Américas"` + `"Centro Integral de Escalada"`). Hechos técnicos distribuidos en las tarjetas: 18 m cuerda, autoaseguro, boulder. Préstamo Petzl cualificado estrictamente a cursos (`"equipo Petzl certificado en cursos"`). | `AC-HF-02`<br>`AC-HF-03`<br>`A1`<br>`A2` |
-| **A8: Cero Precios No Validados** | Precios hardcodeados sin validación en `business.ts`. | Precios eliminados de la vista previa de portada hasta confirmación formal en `business.ts` (estado D3 sin validar). Cero precios no confirmados en `index.astro`. | `AC-HF-04`<br>`A8` |
-| **Wave 1.2: Canonical SEO Hero** | H1 lúdico de wireframe ("Escala, juega, conecta") no optimizado para intención comercial y de búsqueda local. | **Contrato SEO Canónico (R-VR-01):**<br>• Kicker: `Centro Integral de Escalada · La Colonia`<br>• H1: `Escalada en Quito,<br>frente a Plaza de las Américas`<br>• Subtítulo: `Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles.`<br>• Frontmatter `index.md`: Sincronizado con H1 canónico y descripción de 152 caracteres con tildes es-EC correctas. | `AC-W12-01`<br>a<br>`AC-W12-07` |
+| **Dual-Hierarchy Hero** | Conflicto entre H1 puramente SEO vs H1 lúdico de wireframe. | **H1 Único Dual:** Un solo `<h1>` encapsula el ancla SEO (`.hero-descriptor`: *"Escalada en Quito · Frente a Plaza de las Américas"*) y el titular de marca lúdico (`.hero-headline`: *"Escala,<br>juega,<br>conecta."*). `Hero.astro` contiene estrictamente un solo `<h1` en código fuente. | `AC-W2-01`<br>`P1-DUAL-HERO` |
+| **Token Hygiene (R-TD-03)** | 9 alias duplicados (`--bg-energy`, `--bg-dark`, etc.) dispersos en componentes y CSS. | **6 Colores Canónicos:** `:root` en `tokens.css` consolidado únicamente a `--color-yellow`, `--color-orange`, `--color-brown`, `--color-lilac`, `--color-charcoal`, `--color-white`. Cero ocurrencias de los 9 alias en `src/`. | `AC-W2-02`<br>`P2-TOKENS` |
+| **CSS Deduplication (R-TD-04)** | Clases de maquetación repetidas en bloques `<style>` de 7 páginas interiores. | **Consolidación en `global.css`:** `.page-content`, `.section-container`, `.cards-grid`, `.photo-slot-hero`, `.photo-placeholder`, `.internal-links`, `.internal-links-list` centralizados en `global.css`. | `AC-W2-03`<br>`R-TD-03` |
+| **Armonización de Páginas Interiores** | Páginas interiores sin el contraste vibrante del wireframe. | **Ritmo Visual Completo:** `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito` cuentan con bandas contrastantes `.bg-yellow` y `.bg-dark`, marcos `.rock-shape`, migas de pan `<Breadcrumb />` y acordeón `<Faq />`. | `AC-W2-04`<br>`P3-INTERIOR` |
+| **Disciplina de Precios y Petzl** | Riesgo de precios no confirmados y menciones descalificadas de equipo. | **Perímetro de Negocio Blindado:** Préstamo Petzl cualificado a `"en cursos"`; cero precios inventados hardcodeados; `business.ts` 100% preservado; cero palabras prohibidas. | `AC-W2-05`<br>`P3-INTERIOR` |
 
 ---
 
@@ -37,7 +37,7 @@
   - `0 errors`, `0 warnings`, `15 hints` (diagnóstico limpio en 55 archivos analizados).
 - **Astro Static Build (`astro build`)**:
   - `0 errors`.
-  - 8 páginas estáticas compiladas en 4.31s:
+  - 8 páginas estáticas compiladas en 5.29s:
     * `/index.html`
     * `/cursos/index.html`
     * `/espacios/index.html`
@@ -49,13 +49,13 @@
     * `/llms.txt`
   - Optimización de imágenes: `climber.webp` generado con `loading="eager"` y `fetchpriority="high"`.
 - **Vitest Verification Suite (Audited via Real Pod Loop `chat-mvumnvin` -> `chat-mvur9c1f` -> `chat-mvurkekv` -> `chat-mvurk9ro`)**:
-  - `tests/p0-scaffold.test.ts`: 5/5 GREEN
+  - `tests/p0-scaffold.test.ts`: 6/6 GREEN (incluye verificación de tokens canónicos y purga de 9 alias)
   - `tests/p1-data-contracts.test.ts`: 43/43 GREEN
-  - `tests/p2-p4-components-seo.test.ts`: 50/50 GREEN
+  - `tests/p2-p4-components-seo.test.ts`: 50/50 GREEN (incluye L689: exactamente un `<h1` en `Hero.astro`)
   - `tests/p3-copy-faq.test.ts`: 34/34 GREEN
-  - `tests/p5-pages.test.ts`: 18/18 GREEN (incluye `SPEC-P5-V3-01` Canonical SEO Hero y `SPEC-P5-V3-01-SUB`)
+  - `tests/p5-pages.test.ts`: 21/21 GREEN (incluye `SPEC-P5-V3-01` Dual-Hierarchy Hero, `SPEC-P5-V3-01-SUB`, deduplicación CSS y armonización interior)
   - `tests/p6-qa-gates.test.ts`: 25/25 GREEN (incluye `SPEC-P6-01` Banned Vocabulary Scanner y `SPEC-P6-V2-17` Reporte AC)
-  - **Total**: **175 tests ejecutados y 100% en VERDE** (0 fallos, 0 regresiones).
+  - **Total**: **179 tests ejecutados y 100% en VERDE** (0 fallos, 0 regresiones).
 - **Reporte Maestro AC (`ac-compliance-report.json`)**:
   - **35/35 criterios PASS**.
 - **Perímetro de Seguridad & Negocio**:

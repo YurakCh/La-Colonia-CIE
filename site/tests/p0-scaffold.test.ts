@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 
@@ -16,13 +16,21 @@ describe('P0 Scaffold & Tokens Verification Suite', () => {
       expect(content.toUpperCase()).toContain(hex);
     }
 
-    const requiredTokens = [
+    // 6 canonical palette variables (AC-W2-02, SDD R-TD-03)
+    const canonicalPaletteTokens = [
       '--color-yellow',
       '--color-orange',
       '--color-brown',
       '--color-lilac',
       '--color-charcoal',
       '--color-white',
+    ];
+    for (const token of canonicalPaletteTokens) {
+      expect(content).toContain(token);
+    }
+
+    // SDD R-TD-03 & IPC 088: 9 redundant color aliases eliminated from tokens.css
+    const eliminatedAliases = [
       '--bg-main',
       '--bg-warm',
       '--bg-energy',
@@ -32,6 +40,12 @@ describe('P0 Scaffold & Tokens Verification Suite', () => {
       '--text-on-yellow',
       '--text-on-dark',
       '--text-on-dark-muted',
+    ];
+    for (const alias of eliminatedAliases) {
+      expect(content).not.toContain(alias);
+    }
+
+    const requiredNonColorTokens = [
       '--font-heading',
       '--font-body',
       '--tracking-descriptor',
@@ -40,7 +54,7 @@ describe('P0 Scaffold & Tokens Verification Suite', () => {
       '--border-radius-blob',
       '--border-radius-blob-hero',
     ];
-    for (const token of requiredTokens) {
+    for (const token of requiredNonColorTokens) {
       expect(content).toContain(token);
     }
 
@@ -60,6 +74,47 @@ describe('P0 Scaffold & Tokens Verification Suite', () => {
     const forbiddenHexes = ['#FFDC00', '#E05B2B', '#D4A373', '#0C0E12', '#FF6B35'];
     for (const badHex of forbiddenHexes) {
       expect(content.toUpperCase()).not.toContain(badHex);
+    }
+  });
+
+  it('enforces zero legacy color aliases across src/styles, src/components, and src/pages (R-TD-03, AC-W2-02)', () => {
+    const eliminatedAliases = [
+      '--bg-main',
+      '--bg-warm',
+      '--bg-energy',
+      '--bg-earth',
+      '--bg-dark',
+      '--text-on-light',
+      '--text-on-yellow',
+      '--text-on-dark',
+      '--text-on-dark-muted',
+    ];
+
+    const dirsToCheck = [
+      resolve(siteRoot, 'src/styles'),
+      resolve(siteRoot, 'src/components'),
+      resolve(siteRoot, 'src/pages'),
+    ];
+
+    function checkDir(dir: string) {
+      if (!existsSync(dir)) return;
+      const files = readdirSync(dir, { recursive: true });
+      for (const file of files) {
+        if (typeof file !== 'string') continue;
+        if (!file.endsWith('.astro') && !file.endsWith('.css')) continue;
+        const filePath = resolve(dir, file);
+        const fileContent = readFileSync(filePath, 'utf-8');
+        for (const alias of eliminatedAliases) {
+          expect(
+            fileContent,
+            `File ${file} in ${dir} must not contain eliminated alias ${alias}`
+          ).not.toContain(alias);
+        }
+      }
+    }
+
+    for (const dir of dirsToCheck) {
+      checkDir(dir);
     }
   });
 

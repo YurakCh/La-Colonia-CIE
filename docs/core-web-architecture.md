@@ -599,3 +599,87 @@ flowchart TD
 | **AC-W12-06** | All Wave 1.1 guarantees hold: banned-vocabulary scan, Petzl "en cursos", FAQ before `.mascot-close`, Mascot last before Footer, no unconfirmed prices. | `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
 | **AC-W12-07** | Full vitest suite GREEN (≥174 tests), `astro check` 0 errors, `astro build` exit 0. | `vitest run`, `astro check`, `astro build` |
 
+---
+
+## 14. Sprint v3 Wave 2 Architecture: Package V3-P2 (Dual-Hierarchy Hero, Design Token Hygiene & Interior Pages Harmonization)
+
+### 14.1 Mission Context & Sovereign Decision
+- **Mission**: `V3-WAVE2-DUAL-HERO-TOKENS-INTERIOR` per GM brief `.agents/ipc/089_gm_to_coreweb_v3_wave2_launch.xml` and Sovereign mandate `.agents/ipc/088_morphy_to_gm_launch_v3_wave2.xml`.
+- **Baseline**: Commit `8d05e80`, tag `v3-wave1.2-checkpoint` (Wave 1.2 Gate 3 Approved state). Clean RED is measured against this baseline tag.
+- **Sovereign Directive**: Implement the Dual-Hierarchy Hero on `index.astro`, eradicate redundant token aliases per SDD R-TD-03, deduplicate CSS across interior pages into `global.css`, and harmonize interior visual rhythms while maintaining strict pricing and vocabulary invariants.
+
+### 14.2 Dual-Hierarchy Hero Architecture
+- **Semantic Structure**:
+  To reconcile topical SEO authority with the playful brand soul of La Colonia, the single semantic `<h1>` on `index.astro` encapsulates both components:
+  1. Compact Eyebrow / SEO Anchor: `<span class="hero-descriptor">Escalada en Quito · Frente a Plaza de las Américas</span>`
+  2. Bold Playful Brand Headline: `<span class="hero-headline">Escala,<br>juega,<br>conecta.</span>`
+- **Component Implementation (`Hero.astro`)**:
+  - **Critical Invariant / Landmine**: `p2-p4-components-seo.test.ts` (L689) asserts `(heroContent.match(/<h1\b/g) || []).length === 1`. `Hero.astro` must contain **at most one literal `<h1` substring** in the entire file. Do NOT branch with multiple `<h1>` elements.
+  - Template pattern:
+    ```astro
+    <h1 id="hero-title" class="hero-heading">
+      {descriptor && <span class="hero-descriptor">{descriptor}</span>}
+      <span class="hero-headline" set:html={h1} />
+    </h1>
+    ```
+  - Styling: `.hero-descriptor` styled as `display: block` above `.hero-headline` inside `.hero-heading`.
+- **Subtitle**: `"Gimnasio de escalada con muro de cuerda de 18 m, autoaseguro y boulder para todos los niveles."` (verbatim).
+- **Spec Inversion (`SPEC-P5-V3-01`)**:
+  - `p5-pages.test.ts` updates `SPEC-P5-V3-01` to assert that the single `<h1>` contains BOTH `.hero-descriptor` and `.hero-headline` ("Escala", "juega", "conecta").
+  - The previous Wave 1.2 `not.toContain('juega')` check is removed (citing IPC 088 Dual-Hierarchy Mandate). `SPEC-P5-V3-01-SUB` (`index.md` frontmatter) is preserved intact.
+
+### 14.3 Design Token Hygiene (SDD §3.1 R-TD-03)
+- **Palette Consolidation in `site/src/styles/tokens.css`**:
+  `:root` color variables reduced to strictly the 6 canonical brand colors:
+  ```css
+  --color-yellow: #FFF32A;
+  --color-orange: #F37021;
+  --color-brown: #A1490C;
+  --color-lilac: #C0B6BB;
+  --color-charcoal: #353939;
+  --color-white: #FFFFFF;
+  ```
+- **Eliminated Aliases (9 tokens)**:
+  `--bg-main`, `--bg-warm`, `--bg-energy`, `--bg-earth`, `--bg-dark`, `--text-on-light`, `--text-on-yellow`, `--text-on-dark`, `--text-on-dark-muted`.
+- **Replacement Map Across Codebase**:
+  - `--bg-main` -> `--color-white`
+  - `--bg-warm` -> `--color-lilac`
+  - `--bg-energy` -> `--color-yellow`
+  - `--bg-earth` -> `--color-brown`
+  - `--bg-dark` -> `--color-charcoal`
+  - `--text-on-light` / `--text-on-yellow` -> `--color-charcoal`
+  - `--text-on-dark` -> `--color-white`
+  - `--text-on-dark-muted` -> `--color-lilac`
+- **Spec Inversion (`p0-scaffold.test.ts` L26-34)**:
+  - Invert the 9 alias checks in `p0-scaffold.test.ts` to `expect(content).not.toContain(alias)` citing SDD R-TD-03 & IPC 088.
+  - Positive assertions for all 6 `--color-*` tokens, typography, spacing, radius, and shadows remain active.
+  - Assert zero occurrences of the 9 eliminated aliases across `src/styles/**`, `src/components/**`, and `src/pages/**`.
+
+### 14.4 Interior Pages Harmonization & CSS Deduplication (SDD §3.2 R-TD-04)
+- **CSS Deduplication into `site/src/styles/global.css`**:
+  Extract repeated scoped classes from interior page `<style>` blocks into `global.css`:
+  - `.page-content`, `.section-container`, `.cards-grid`, `.photo-slot-hero`, `.photo-placeholder`, `.internal-links`, `.internal-links-list`.
+- **Visual Rhythm Harmonization**:
+  Ensure `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito` reflect wireframe contrast:
+  - Alternating `.bg-yellow` and `.bg-dark` (or `.bg-alt`) sections.
+  - `.rock-shape` photo frames.
+  - `<Breadcrumb />` and `<Faq />` present on all 4 pages.
+- **Contract & Price Discipline**:
+  - `site/src/data/business.ts` is strictly READ-ONLY.
+  - Prices on `/planes` and `/cursos` read exclusively from `business.ts` via `PriceTable.astro` / `isRenderable()`.
+  - Zero hardcoded unconfirmed dollar figures (`$7.50`, `$5.00`, `$8.00`, `$90`, `$110`) in markup.
+  - Zero banned words (`"somos la bomba"`, `"parchar"`, `"comunidad brutal"`, `"finde"`, `"pax"`, `"parrillada"`, `"premio sorpresa"`).
+  - Petzl gear loan strictly qualified to courses (`"equipo Petzl certificado en cursos"`).
+
+### 14.5 Acceptance Criteria Matrix (Wave 2)
+
+| Criteria ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-W2-01** | Dual-Hierarchy Hero on `/`: single `<h1>` contains `.hero-descriptor` ("Escalada en Quito · Frente a Plaza de las Américas") and `.hero-headline` ("Escala,<br>juega,<br>conecta."); subtitle verbatim; `Hero.astro` has exactly 1 `<h1` substring. | `site/src/pages/index.astro`, `site/src/components/Hero.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W2-02** | Token Hygiene (R-TD-03): `tokens.css` defines the 6 canonical `--color-*` tokens and 0 of the 9 legacy aliases; 0 occurrences of those 9 aliases across `src/styles/**`, `src/components/**`, `src/pages/**`. | `site/src/styles/tokens.css`, `site/tests/p0-scaffold.test.ts` |
+| **AC-W2-03** | CSS Deduplication (R-TD-03): Shared interior layout classes live in `global.css` instead of duplicated `<style>` tags in interior `.astro` pages. | `site/src/styles/global.css`, `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W2-04** | Interior Pages Harmonization: `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito` render both `.bg-yellow` and `.bg-dark` bands, `.rock-shape` frames, `<Breadcrumb />`, and `<Faq />`. | `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W2-05** | Petzl & Pricing Discipline: `/cursos` qualifies Petzl loan to `"en cursos"`; zero hardcoded unconfirmed prices; `business.ts` untouched; zero banned vocabulary across all 8 routes. | `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
+| **AC-W2-06** | Full Vitest suite 100% GREEN (all 6 test files), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
+
+

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-05T18:53:45.309Z",
+  "timestamp": "2026-11-05T21:16:03.320Z",
   "project": "La Colonia — Centro Integral de Escalada",
   "generator": "site/scripts/qa/run-ac-gates.ts",
   "summary": {
@@ -177,7 +177,7 @@
       "id": "AC-V2-08",
       "description": "Section color rhythm restored (>= 4 charcoal sections across site: .bg-dark, .bg-yellow, .bg-alt per SDD 9.1)",
       "status": "PASS",
-      "details": "4 charcoal sections verified across public pages"
+      "details": "5 charcoal sections verified across public pages"
     },
     "AC-V2-09": {
       "id": "AC-V2-09",

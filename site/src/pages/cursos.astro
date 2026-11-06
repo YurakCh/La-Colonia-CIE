@@ -8,7 +8,7 @@ import FactBlock from '../components/FactBlock.astro';
 import Card from '../components/Card.astro';
 import Faq from '../components/Faq.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { business } from '../data/business';
 import { INTERNAL_LINKS } from '../data/links';
 import {
@@ -25,7 +25,6 @@ const page = await getEntry('pages', 'cursos');
 if (!page) {
   throw new Error('Page entry not found for cursos');
 }
-const { Content } = await render(page);
 
 const faqEntry = await getEntry('faq', 'cursos');
 const resolvedFaq = faqEntry ? resolveFaq(faqEntry.data.items, business) : [];
@@ -61,24 +60,31 @@ const canonicalUrl = `${siteUrl}${route}`;
     <FactBlock text={page.data.factBlock} />
 
     <section class="page-intro" aria-labelledby="section-intro">
-      <Content />
+      <h2>Programas formativos para niños y adultos</h2>
+      <p>
+        Nuestros cursos estructurados combinan técnica en muro, preparación física y progresión sobre rutas graduadas. Las clases para niños y jóvenes abarcan de 5 a 15 años con 8 a 12 clases mensuales enfocadas en agilidad y confianza. Los adultos entrenan desde los 16 años con acceso guiado en cuerda y boulder para consolidar habilidades técnicas.
+      </p>
+      <h2>Seguridad certificada y salidas a roca natural</h2>
+      <p>
+        La práctica cuenta con protocolos de seguridad rigurosos y equipo Petzl certificado en cursos provisto en cada sesión formativa con instructores capacitados, coordinándose directamente por WhatsApp. Cada ciclo mensual incluye salida guiada a roca natural.
+      </p>
     </section>
 
     <div class="photo-slot-hero rock-shape" aria-hidden="true">
       <p class="photo-placeholder">Foto de clase de escalada con instructor</p>
     </div>
 
-    <section class="courses-section bg-alt" aria-label="Programas de cursos formativos">
+    <section class="courses-section bg-dark" aria-label="Programas de cursos formativos">
       <div class="section-container">
         <h2>Nuestros Programas Formativos</h2>
         <div class="cards-grid">
-          <Card title="Niños y Jóvenes (5–15 años)" variant="default">
-            <p>8 a 12 clases al mes con instructores calificados, equipo Petzl incluido y salidas periódicas a roca natural.</p>
+          <Card title="Niños y Jóvenes (5–15 años)" variant="dark">
+            <p>8 a 12 clases al mes con instructores calificados, equipo Petzl certificado en cursos y salidas periódicas a roca natural.</p>
           </Card>
-          <Card title="Adultos (16+ años)" variant="default">
+          <Card title="Adultos (16+ años)" variant="dark">
             <p>Entrenamiento técnico en cuerda y bloque, acceso libre al gimnasio en días fuera de clase y salidas a roca.</p>
           </Card>
-          <Card title="Cursos Vacacionales" variant="default">
+          <Card title="Cursos Vacacionales" variant="dark">
             <p>Ciclos intensivos durante periodos de vacaciones para iniciar en la escalada en un entorno controlado y dinámico.</p>
           </Card>
         </div>
@@ -162,7 +168,7 @@ const canonicalUrl = `${siteUrl}${route}`;
   .internal-links {
     margin: var(--spacing-xl) 0;
     padding: var(--spacing-md);
-    background-color: var(--bg-main);
+    background-color: var(--color-white);
     border-top: 3px solid var(--color-charcoal);
   }
 
@@ -184,13 +190,13 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-sm);
     border: 2px solid var(--color-charcoal);
     border-radius: var(--border-radius-sm);
-    background-color: var(--bg-warm);
+    background-color: var(--color-lilac);
   }
 
   .internal-links-list a {
     font-family: var(--font-heading);
     font-weight: 700;
-    color: var(--text-on-light);
+    color: var(--color-charcoal);
     text-decoration: underline;
   }
 

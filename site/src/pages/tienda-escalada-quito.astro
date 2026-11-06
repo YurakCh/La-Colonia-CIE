@@ -98,6 +98,15 @@ const canonicalUrl = `${siteUrl}${route}`;
       </div>
     </section>
 
+    <section class="store-highlight bg-yellow" aria-label="Asesoría y prueba de calce">
+      <div class="section-container">
+        <h2>Prueba tu Calce en el Muro</h2>
+        <p>
+          En La Colonia puedes probarte los pies de gato directamente antes de decidir. Nuestro equipo te asesora para que elijas la talla y tensión adecuada para tu nivel de escalada.
+        </p>
+      </div>
+    </section>
+
     <Faq items={resolvedFaq} headingId={faqEntry?.data.headingId} />
 
     <nav class="internal-links" aria-label="Enlaces relacionados">
@@ -186,7 +195,7 @@ const canonicalUrl = `${siteUrl}${route}`;
   .internal-links {
     margin: var(--spacing-xl) 0;
     padding: var(--spacing-md);
-    background-color: var(--bg-main);
+    background-color: var(--color-white);
     border-top: 3px solid var(--color-charcoal);
   }
 
@@ -208,13 +217,13 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-sm);
     border: 2px solid var(--color-charcoal);
     border-radius: var(--border-radius-sm);
-    background-color: var(--bg-warm);
+    background-color: var(--color-lilac);
   }
 
   .internal-links-list a {
     font-family: var(--font-heading);
     font-weight: 700;
-    color: var(--text-on-light);
+    color: var(--color-charcoal);
     text-decoration: underline;
   }
 

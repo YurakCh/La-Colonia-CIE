@@ -6,17 +6,6 @@
   --color-charcoal: #353939;
   --color-white: #FFFFFF;
 
-  --bg-main: #FFFFFF;
-  --bg-warm: #C0B6BB;
-  --bg-energy: #FFF32A;
-  --bg-earth: #A1490C;
-  --bg-dark: #353939;
-
-  --text-on-light: #353939;
-  --text-on-yellow: #353939;
-  --text-on-dark: #FFFFFF;
-  --text-on-dark-muted: #C0B6BB;
-
   --font-heading: 'Urbanist', 'Outfit', 'Montserrat', sans-serif;
   --font-body: 'Montserrat', sans-serif;
   --tracking-descriptor: 0.18em;

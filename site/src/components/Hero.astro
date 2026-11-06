@@ -43,8 +43,10 @@ const isSplit = variant === 'split';
 <section class:list={['hero', { 'hero--split': isSplit }]} aria-labelledby="hero-title">
   <div class:list={isSplit ? 'hero-split' : 'hero-content'}>
     <div class:list={isSplit ? 'hero-copy' : 'hero-main'}>
-      {descriptor && <span class="hero-descriptor">{descriptor}</span>}
-      <h1 id="hero-title" class="hero-heading" set:html={h1} />
+      <h1 id="hero-title" class="hero-heading">
+        {descriptor && <span class="hero-descriptor">{descriptor}</span>}
+        <span class="hero-headline" set:html={h1} />
+      </h1>
       {subtitle && <p class="hero-subtitle">{subtitle}</p>}
       {
         (secondaryButton || primaryButton) ? (
@@ -91,8 +93,8 @@ const isSplit = variant === 'split';
 
 <style>
   .hero {
-    background-color: var(--bg-energy);
-    color: var(--text-on-yellow);
+    background-color: var(--color-yellow);
+    color: var(--color-charcoal);
     border-bottom: 3px solid var(--color-charcoal);
   }
 
@@ -124,7 +126,7 @@ const isSplit = variant === 'split';
   }
 
   .hero-descriptor {
-    display: inline-block;
+    display: block;
     font-family: var(--font-body);
     font-weight: 700;
     font-size: 0.85rem;
@@ -132,6 +134,10 @@ const isSplit = variant === 'split';
     text-transform: uppercase;
     color: var(--color-charcoal);
     margin-bottom: var(--spacing-xs);
+  }
+
+  .hero-headline {
+    display: block;
   }
 
   .hero-heading {
@@ -142,7 +148,7 @@ const isSplit = variant === 'split';
     text-transform: uppercase;
     letter-spacing: -0.01em;
     margin: 0 0 var(--spacing-xs) 0;
-    color: var(--text-on-yellow);
+    color: var(--color-charcoal);
   }
 
   .hero-subtitle {
@@ -150,7 +156,7 @@ const isSplit = variant === 'split';
     line-height: 1.5;
     max-width: 36rem;
     margin: var(--spacing-xs) 0 var(--spacing-sm) 0;
-    color: var(--text-on-yellow);
+    color: var(--color-charcoal);
   }
 
   .hero-actions {
@@ -170,8 +176,8 @@ const isSplit = variant === 'split';
     padding: 0.65rem 1.25rem;
     font-family: var(--font-heading);
     font-weight: 700;
-    color: var(--text-on-light);
-    background-color: var(--bg-main);
+    color: var(--color-charcoal);
+    background-color: var(--color-white);
     border: 3px solid var(--color-charcoal);
     border-radius: var(--border-radius-md);
     box-shadow: var(--shadow-playful);

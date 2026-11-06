@@ -94,7 +94,7 @@ const renderableRows = rows.filter((row) => isRenderable(row.price));
     width: 100%;
     border-collapse: collapse;
     border: 3px solid var(--color-charcoal);
-    background-color: var(--bg-main);
+    background-color: var(--color-white);
     box-shadow: var(--shadow-playful);
   }
 
@@ -114,8 +114,8 @@ const renderableRows = rows.filter((row) => isRenderable(row.price));
   }
 
   .price-table thead th {
-    background-color: var(--bg-energy);
-    color: var(--text-on-yellow);
+    background-color: var(--color-yellow);
+    color: var(--color-charcoal);
     font-family: var(--font-heading);
   }
 
@@ -145,7 +145,7 @@ const renderableRows = rows.filter((row) => isRenderable(row.price));
       padding: var(--spacing-sm);
       border: 3px solid var(--color-charcoal);
       border-radius: var(--border-radius-md);
-      background-color: var(--bg-main);
+      background-color: var(--color-white);
       box-shadow: var(--shadow-playful);
     }
 
