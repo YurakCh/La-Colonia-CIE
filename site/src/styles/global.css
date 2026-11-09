@@ -77,8 +77,13 @@ h6 {
   color: var(--color-charcoal);
 }
 
+.bg-white {
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+}
+
 .bg-alt {
-  background-color: var(--color-lilac);
+  background-color: var(--color-white);
   color: var(--color-charcoal);
 }
 
@@ -418,7 +423,7 @@ h6 {
   padding: var(--spacing-sm);
   border: 2px solid var(--color-charcoal);
   border-radius: var(--border-radius-sm);
-  background-color: var(--color-lilac);
+  background-color: var(--color-white);
 }
 
 .internal-links-list a {

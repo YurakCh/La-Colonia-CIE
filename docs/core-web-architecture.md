@@ -682,4 +682,61 @@ flowchart TD
 | **AC-W2-05** | Petzl & Pricing Discipline: `/cursos` qualifies Petzl loan to `"en cursos"`; zero hardcoded unconfirmed prices; `business.ts` untouched; zero banned vocabulary across all 8 routes. | `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts`, `site/tests/p6-qa-gates.test.ts` |
 | **AC-W2-06** | Full Vitest suite 100% GREEN (all 6 test files), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
 
+---
+
+## 15. Sprint v3 Wave 2.5 Architecture: Package V3-P2.5 (FAQ Orange Badge & Gray Cement Slab Eradication)
+
+### 15.1 Context & Sovereign Directives
+- **Mission**: `V3-WAVE2.5-VISUAL-POLISH-FAQ-AND-BG-CLEANUP` per GM brief `.agents/ipc/097_gm_to_coreweb_v3_wave2_5_visual_polish.xml` and Sovereign mandate `.agents/ipc/096_morphy_to_gm_launch_v3_wave2_5_visual_polish.xml`.
+- **Baseline**: Commit `5ac714f`, tag `v3-wave2-checkpoint`. Clean RED is measured against this baseline tag.
+- **Sovereign Invariant**: Pure white canvas for FAQ and content cards; zero gray cement slabs (`#C0B6BB` / `--color-lilac`) used as full-bleed or card backgrounds; restore signature wireframe orange `"+"` / `"\2212"` badge on FAQ questions.
+
+### 15.2 Directive DIR-W2.5-01: FAQ Component Visual Polish (`site/src/components/Faq.astro`)
+- **Default Marker Suppression**: `<summary class="faq-question">` hides native browser disclosure triangles via `list-style: none` and `::-webkit-details-marker { display: none }`.
+- **Interactive Orange Badge (`.faq-question::after`)**:
+  - `content: "+"`
+  - `display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;`
+  - Dimensions: `width: 2rem; height: 2rem;`
+  - Palette: `background-color: var(--color-orange); color: var(--color-charcoal); border: 2px solid var(--color-charcoal); border-radius: var(--border-radius-sm);`
+  - Typography: `font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; line-height: 1;`
+  - Transition: `transition: transform 0.15s ease;`
+- **Open State Accordion (`.faq-item[open]`)**:
+  - Question header: `.faq-item[open] > .faq-question` has `background-color: var(--color-yellow); color: var(--color-charcoal); border-bottom: 3px solid var(--color-charcoal); border-radius: var(--border-radius-sm) var(--border-radius-sm) 0 0;`
+  - Badge text: `.faq-item[open] > .faq-question::after` renders `content: "\2212"` (minus sign).
+- **Focus & Hover States**:
+  - `.faq-question:focus-visible` with `outline: 3px solid var(--color-orange); outline-offset: 3px;`
+  - `.faq-item:hover` with `box-shadow: var(--shadow-hover);`
+
+### 15.3 Directive DIR-W2.5-02: Eradication of Gray Cement Slabs (Pure White Canvas)
+- **Canvas Modernization in `site/src/styles/global.css`**:
+  - `.bg-white` added to `global.css`.
+  - **Landmine Avoidance (`p2-p4-components-seo.test.ts` L1045)**: L1045 asserts `expect(content).toContain('.bg-alt')`. Therefore, `.bg-alt` selector MUST be preserved and co-defined with `.bg-white`:
+    ```css
+    .bg-white,
+    .bg-alt {
+      background-color: var(--color-white);
+      color: var(--color-charcoal);
+    }
+    ```
+- **Home Page FAQ Clean Canvas (`site/src/pages/index.astro`)**:
+  - Line 150 updated from `<section class="home-faq bg-alt"` to `<section class="home-faq bg-white"`.
+  - `dist/index.html` and `index.astro` contain ZERO occurrences of `bg-alt`.
+- **Complete Elimination of `--color-lilac` as Background**:
+  - `FactBlock.astro`: `background-color: var(--color-white)`.
+  - `global.css`: `.internal-links-list li` background changed to `var(--color-white)`.
+  - `espacios.astro`: `.photo-slot-item` background changed to `var(--color-white)`.
+  - The 7 interior `.astro` pages (`cursos`, `planes`, `espacios`, `tienda-escalada-quito`, `danza-aerea`, `muro-movil`, `contacto`) purge duplicated scoped layout rules from their `<style>` blocks.
+  - Zero occurrences of `background-color:\s*var\(--color-lilac\)` or `background:\s*var\(--color-lilac\)` across styles, components, or pages.
+
+### 15.4 Acceptance Criteria Matrix (Wave 2.5)
+
+| Criteria ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-W25-01** | FAQ Badge (DIR-W2.5-01): `Faq.astro` defines `list-style: none`, `::-webkit-details-marker { display: none }`, `.faq-question::after` with `content: "+"`, `background-color: var(--color-orange)`, `border: 2px solid var(--color-charcoal)`, `width: 2rem`, `height: 2rem`, open state `content: "\2212"` and `border-bottom: 3px solid var(--color-charcoal)`. | `site/src/components/Faq.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W25-02** | Home FAQ Pure White Canvas (DIR-W2.5-02): `index.astro` and `dist/index.html` render `<section class="home-faq bg-white"` and contain ZERO occurrences of `bg-alt`. | `site/src/pages/index.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W25-03** | Zero Gray Cement Slabs Across All 8 Routes (DIR-W2.5-02): `global.css` defines `.bg-white` and `.bg-alt` with `background-color: var(--color-white)`; ZERO occurrences of `background-color:\s*var\(--color-lilac\)` or `background:\s*var\(--color-lilac\)` in styles, components, pages, or dist HTML. | `site/src/styles/global.css`, `site/src/components/FactBlock.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W25-04** | True CSS Deduplication: The 7 interior `.astro` pages do not redeclare `.photo-slot-hero` or `.internal-links-list` in local `<style>` blocks. | `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W25-05** | Full Vitest suite 100% GREEN (all 6 test files), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
+
+
 

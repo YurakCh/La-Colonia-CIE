@@ -100,15 +100,6 @@ const canonicalUrl = `${siteUrl}${route}`;
     padding: var(--spacing-md);
   }
 
-  .photo-slot-hero {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 200px;
-    margin: var(--spacing-md) 0;
-    background-color: var(--color-lilac);
-  }
-
   .photo-placeholder {
     font-family: var(--font-heading);
     font-weight: 700;
@@ -138,33 +129,5 @@ const canonicalUrl = `${siteUrl}${route}`;
   .internal-links h2 {
     font-size: 1.5rem;
     margin-bottom: var(--spacing-sm);
-  }
-
-  .internal-links-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--spacing-md);
-  }
-
-  .internal-links-list li {
-    padding: var(--spacing-sm);
-    border: 2px solid var(--color-charcoal);
-    border-radius: var(--border-radius-sm);
-    background-color: var(--color-lilac);
-  }
-
-  .internal-links-list a {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--color-charcoal);
-    text-decoration: underline;
-  }
-
-  .internal-links-list p {
-    margin: var(--spacing-xs) 0 0 0;
-    font-size: 0.875rem;
   }
 </style>

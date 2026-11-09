@@ -1,11 +1,11 @@
-# Pre-Inspection Briefing: Sprint v3 Wave 2 (Package V3-P2 Dual-Hierarchy Hero, Token Hygiene & Interior Harmonization)
+# Pre-Inspection Briefing: Sprint v3 Wave 2.5 (Package V3-P2.5 Visual Polish: FAQ Orange Badge & Pure White Canvas)
 
 * **Document ID**: `docs/qa-core-web-v3-wave1-briefing.md`
 * **Target Audience**: Yurak Chalen (Client & Lead Sovereign Architect) via Morphy
 * **Target Host**: [test.yurakchalen.com](https://test.yurakchalen.com) (Staging Environment)
-* **Date**: 2026-11-05
+* **Date**: 2026-11-06
 * **Author**: Domain Architect (`chat-mvuqfuyz`)
-* **Mission ID**: `V3-WAVE2-DUAL-HERO-TOKENS-INTERIOR`
+* **Mission ID**: `V3-WAVE2.5-VISUAL-POLISH-FAQ-AND-BG-CLEANUP`
 * **Status**: Ready for Human Sovereign Visual Review (Gate 3 Sign-Off)
 
 ---
@@ -19,15 +19,14 @@
 
 ---
 
-## 2. Sprint v3 Evolution & Wave 2 Deliverables Summary
+## 2. Sprint v3 Evolution & Wave 2.5 Visual Polish Summary
 
-| Hito / Entrega | Estado Previo | Implementación Wave 2 | Criterio / Enmienda |
+| Hito / Entrega | Estado Previo | Implementación Wave 2.5 | Criterio / Enmienda |
 | :--- | :--- | :--- | :--- |
-| **Dual-Hierarchy Hero** | Conflicto entre H1 puramente SEO vs H1 lúdico de wireframe. | **H1 Único Dual:** Un solo `<h1>` encapsula el ancla SEO (`.hero-descriptor`: *"Escalada en Quito · Frente a Plaza de las Américas"*) y el titular de marca lúdico (`.hero-headline`: *"Escala,<br>juega,<br>conecta."*). `Hero.astro` contiene estrictamente un solo `<h1` en código fuente. | `AC-W2-01`<br>`P1-DUAL-HERO` |
-| **Token Hygiene (R-TD-03)** | 9 alias duplicados (`--bg-energy`, `--bg-dark`, etc.) dispersos en componentes y CSS. | **6 Colores Canónicos:** `:root` en `tokens.css` consolidado únicamente a `--color-yellow`, `--color-orange`, `--color-brown`, `--color-lilac`, `--color-charcoal`, `--color-white`. Cero ocurrencias de los 9 alias en `src/`. | `AC-W2-02`<br>`P2-TOKENS` |
-| **CSS Deduplication (R-TD-04)** | Clases de maquetación repetidas en bloques `<style>` de 7 páginas interiores. | **Consolidación en `global.css`:** `.page-content`, `.section-container`, `.cards-grid`, `.photo-slot-hero`, `.photo-placeholder`, `.internal-links`, `.internal-links-list` centralizados en `global.css`. | `AC-W2-03`<br>`R-TD-03` |
-| **Armonización de Páginas Interiores** | Páginas interiores sin el contraste vibrante del wireframe. | **Ritmo Visual Completo:** `/cursos`, `/planes`, `/espacios`, `/tienda-escalada-quito` cuentan con bandas contrastantes `.bg-yellow` y `.bg-dark`, marcos `.rock-shape`, migas de pan `<Breadcrumb />` y acordeón `<Faq />`. | `AC-W2-04`<br>`P3-INTERIOR` |
-| **Disciplina de Precios y Petzl** | Riesgo de precios no confirmados y menciones descalificadas de equipo. | **Perímetro de Negocio Blindado:** Préstamo Petzl cualificado a `"en cursos"`; cero precios inventados hardcodeados; `business.ts` 100% preservado; cero palabras prohibidas. | `AC-W2-05`<br>`P3-INTERIOR` |
+| **FAQ Interactive Badge** | Acordeón sin el badge interactivo de wireframe; flechas nativas del navegador. | **Badge Naranja `+`/`−`:** Marcadores nativos ocultos. Pseudo-elemento `::after` con badge de 2rem x 2rem naranja (`--color-orange`), borde oscuro de 2px, tipografía en negrita. En estado abierto conmuta a `\2212` (`−`), fondo amarillo y borde inferior de 3px. Focus accesible en naranja. | `AC-W25-01`<br>`DIR-W2.5-01` |
+| **Pure White Canvas** | Fondos completos en `#C0B6BB` (gris cemento) apagaban el contraste en la sección FAQ de Home. | **Lienzo Blanco Puro:** Reemplazado `.bg-alt` por `.bg-white` en `index.astro` (cero `bg-alt` en portada). Co-definido `.bg-white, .bg-alt` a blanco en `global.css` preservando la suite `p2-p4`. | `AC-W25-02`<br>`DIR-W2.5-02` |
+| **Purga de Bloques Gris Cemento** | `FactBlock.astro` y listas de enlaces interiores tenían fondo gris `--color-lilac`. | **Purga Total de Fondos Lilas:** `FactBlock` y enlaces interiores usan fondo blanco de tarjeta con sombra lúdica. Cero ocurrencias de `background-color: var(--color-lilac)` en componentes, estilos o páginas. | `AC-W25-03`<br>`DIR-W2.5-02` |
+| **Deduplicación CSS Interior Real** | Estilos locales redundantes persistían en las 7 páginas interiores. | **Limpieza de `<style>`:** Eliminadas las reglas duplicadas en `cursos`, `planes`, `espacios`, `tienda-escalada-quito`, `danza-aerea`, `muro-movil` y `contacto`. `global.css` actúa como única fuente de verdad. | `AC-W25-04` |
 
 ---
 
@@ -37,7 +36,7 @@
   - `0 errors`, `0 warnings`, `15 hints` (diagnóstico limpio en 55 archivos analizados).
 - **Astro Static Build (`astro build`)**:
   - `0 errors`.
-  - 8 páginas estáticas compiladas en 5.29s:
+  - 8 páginas estáticas compiladas en 4.89s:
     * `/index.html`
     * `/cursos/index.html`
     * `/espacios/index.html`
@@ -51,11 +50,11 @@
 - **Vitest Verification Suite (Audited via Real Pod Loop `chat-mvumnvin` -> `chat-mvur9c1f` -> `chat-mvurkekv` -> `chat-mvurk9ro`)**:
   - `tests/p0-scaffold.test.ts`: 6/6 GREEN (incluye verificación de tokens canónicos y purga de 9 alias)
   - `tests/p1-data-contracts.test.ts`: 43/43 GREEN
-  - `tests/p2-p4-components-seo.test.ts`: 50/50 GREEN (incluye L689: exactamente un `<h1` en `Hero.astro`)
+  - `tests/p2-p4-components-seo.test.ts`: 50/50 GREEN (incluye L689: exactamente un `<h1` en `Hero.astro` y co-definición `.bg-alt`)
   - `tests/p3-copy-faq.test.ts`: 34/34 GREEN
-  - `tests/p5-pages.test.ts`: 21/21 GREEN (incluye `SPEC-P5-V3-01` Dual-Hierarchy Hero, `SPEC-P5-V3-01-SUB`, deduplicación CSS y armonización interior)
+  - `tests/p5-pages.test.ts`: 23/23 GREEN (incluye `SPEC-P5-V3-15` FAQ orange badge y `SPEC-P5-V3-16` pure white canvas / zero lilac background)
   - `tests/p6-qa-gates.test.ts`: 25/25 GREEN (incluye `SPEC-P6-01` Banned Vocabulary Scanner y `SPEC-P6-V2-17` Reporte AC)
-  - **Total**: **179 tests ejecutados y 100% en VERDE** (0 fallos, 0 regresiones).
+  - **Total**: **181 tests ejecutados y 100% en VERDE** (0 fallos, 0 regresiones).
 - **Reporte Maestro AC (`ac-compliance-report.json`)**:
   - **35/35 criterios PASS**.
 - **Perímetro de Seguridad & Negocio**:

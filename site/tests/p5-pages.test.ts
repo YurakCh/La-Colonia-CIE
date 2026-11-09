@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execSync } from 'node:child_process';
 import { business } from '../src/data/business';
@@ -29,7 +29,7 @@ const routes: RouteDefinition[] = [
   { route: '/contacto', slug: 'contacto', file: 'contacto.astro', distFile: 'contacto/index.html' },
 ];
 
-describe('Sprint v3 Wave 2: Dual-Hierarchy Hero, Token Hygiene & Interior Harmonization Suite', () => {
+describe('Sprint v3 Wave 2.5: Visual Polish — FAQ Badge & Pure White Canvas Suite', () => {
   beforeAll(() => {
     try {
       execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 35000 });
@@ -402,6 +402,7 @@ describe('Sprint v3 Wave 2: Dual-Hierarchy Hero, Token Hygiene & Interior Harmon
       const hasBackgroundColors =
         html.includes('bg-dark') ||
         html.includes('bg-yellow') ||
+        html.includes('bg-white') ||
         html.includes('bg-alt') ||
         html.includes('lema-band');
 
@@ -628,6 +629,105 @@ describe('Sprint v3 Wave 2: Dual-Hierarchy Hero, Token Hygiene & Interior Harmon
       const html = readFileSync(resolve(distDir, distFile), 'utf-8').toLowerCase();
       for (const word of coreBannedWords) {
         expect(html, `Route ${distFile} contains banned word "${word}"`).not.toContain(word);
+      }
+    }
+  });
+
+  it('SPEC-P5-V3-15: FAQ Orange "+"/"−" Badge Component Specification (DIR-W2.5-01, AC-W25-01)', () => {
+    const faqPath = resolve(siteRoot, 'src/components/Faq.astro');
+    expect(existsSync(faqPath)).toBe(true);
+    const faqContent = readFileSync(faqPath, 'utf-8');
+
+    // 1. Native marker removal & list-style: none
+    expect(faqContent).toMatch(/\.faq-question\b[\s\S]*?list-style:\s*none/i);
+    expect(faqContent).toMatch(/::-webkit-details-marker\s*\{\s*display:\s*none\s*;?\s*\}/i);
+
+    // 2. Closed state (+) badge with orange background, charcoal border, bold font
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?content:\s*["']\+["']/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?display:\s*inline-flex/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?width:\s*2rem/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?height:\s*2rem/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?background-color:\s*var\(--color-orange\)/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?color:\s*var\(--color-charcoal\)/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?border:\s*2px\s+solid\s+var\(--color-charcoal\)/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?border-radius:\s*var\(--border-radius-sm\)/i);
+    expect(faqContent).toMatch(/\.faq-question::after\s*\{[\s\S]*?font-family:\s*var\(--font-heading\)/i);
+
+    // 3. Open state (details[open]): question yellow bg, 3px solid charcoal border-bottom, minus badge
+    expect(faqContent).toMatch(/\.faq-item\[open\]\s*(?:>\s*)?\.faq-question\s*\{[\s\S]*?background-color:\s*var\(--color-yellow\)/i);
+    expect(faqContent).toMatch(/\.faq-item\[open\]\s*(?:>\s*)?\.faq-question\s*\{[\s\S]*?border-bottom:\s*3px\s+solid\s+var\(--color-charcoal\)/i);
+    expect(faqContent).toMatch(/\.faq-item\[open\]\s*(?:>\s*)?\.faq-question::after\s*\{[\s\S]*?content:\s*["']\\2212["']/i);
+
+    // 4. Focus & hover interaction states
+    expect(faqContent).toMatch(/\.faq-question:focus-visible\s*\{[\s\S]*?outline:\s*3px\s+solid\s+var\(--color-orange\)/i);
+    expect(faqContent).toMatch(/\.faq-item:hover\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-hover\)/i);
+  });
+
+  it('SPEC-P5-V3-16: Pure White Canvas & Eradication of Gray Cement Slabs (DIR-W2.5-02, AC-W25-02..04)', () => {
+    // 1. Home FAQ has bg-white, zero bg-alt
+    const homeIndexPath = resolve(pagesDir, 'index.astro');
+    const homeDistPath = resolve(distDir, 'index.html');
+    const homeSrc = readFileSync(homeIndexPath, 'utf-8');
+    const homeDist = readFileSync(homeDistPath, 'utf-8');
+
+    expect(homeSrc).toMatch(/class=["'][^"']*home-faq\s+bg-white[^"']*["']/);
+    expect(homeSrc).not.toMatch(/class=["'][^"']*home-faq[^"']*bg-alt/);
+    expect(homeDist).toMatch(/class=["'][^"']*home-faq\s+bg-white[^"']*["']/);
+    expect(homeDist).not.toMatch(/class=["'][^"']*home-faq[^"']*bg-alt/);
+
+    // 2. Global CSS defines .bg-white and .bg-alt as white, and internal-links-list li uses white
+    const globalCssPath = resolve(siteRoot, 'src/styles/global.css');
+    const globalCss = readFileSync(globalCssPath, 'utf-8');
+    expect(globalCss).toMatch(/\.bg-white/);
+    expect(globalCss).toMatch(/\.bg-alt/);
+    expect(globalCss).toMatch(/\.bg-white[^{]*\{[^}]*background-color:\s*var\(--color-white\)/i);
+    expect(globalCss).toMatch(/\.internal-links-list\s+li\s*\{[^}]*background-color:\s*var\(--color-white\)/i);
+
+    // 3. FactBlock component uses white background
+    const factBlockPath = resolve(siteRoot, 'src/components/FactBlock.astro');
+    const factBlockSrc = readFileSync(factBlockPath, 'utf-8');
+    expect(factBlockSrc).toMatch(/background-color:\s*var\(--color-white\)/i);
+    expect(factBlockSrc).not.toMatch(/background-color:\s*var\(--color-lilac\)/i);
+
+    // 4. Absolute zero background: var(--color-lilac) in src/
+    const srcDirs = [
+      resolve(siteRoot, 'src/styles'),
+      resolve(siteRoot, 'src/components'),
+      resolve(siteRoot, 'src/pages'),
+    ];
+
+    for (const dir of srcDirs) {
+      const files = readdirSync(dir, { recursive: true });
+      for (const file of files) {
+        if (typeof file !== 'string') continue;
+        if (!file.endsWith('.astro') && !file.endsWith('.css')) continue;
+        const filePath = resolve(dir, file);
+        const content = readFileSync(filePath, 'utf-8');
+        expect(
+          content,
+          `File ${file} in ${dir} must NOT use --color-lilac as background`
+        ).not.toMatch(/background(?:-color)?:\s*var\(--color-lilac\)/i);
+      }
+    }
+
+    // 5. Interior pages local CSS deduplication: no redeclarations of .photo-slot-hero or .internal-links-list
+    const interiorPageFiles = [
+      'cursos.astro',
+      'planes.astro',
+      'espacios.astro',
+      'tienda-escalada-quito.astro',
+      'danza-aerea.astro',
+      'muro-movil.astro',
+      'contacto.astro',
+    ];
+
+    for (const pageFile of interiorPageFiles) {
+      const pageSrc = readFileSync(resolve(pagesDir, pageFile), 'utf-8');
+      const styleMatch = pageSrc.match(/<style>([\s\S]*?)<\/style>/i);
+      if (styleMatch) {
+        const localStyle = styleMatch[1];
+        expect(localStyle, `Page ${pageFile} local <style> should not redeclare .photo-slot-hero`).not.toContain('.photo-slot-hero');
+        expect(localStyle, `Page ${pageFile} local <style> should not redeclare .internal-links-list`).not.toContain('.internal-links-list');
       }
     }
   });
