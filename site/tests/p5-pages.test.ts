@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 import { business } from '../src/data/business';
 import { INTERNAL_LINKS, type RoutePath } from '../src/data/links';
@@ -29,7 +30,7 @@ const routes: RouteDefinition[] = [
   { route: '/contacto', slug: 'contacto', file: 'contacto.astro', distFile: 'contacto/index.html' },
 ];
 
-describe('Sprint v3 Wave 2.6: Assets, Brand Images, Favicons & Hrefs Audit Suite', () => {
+describe('Sprint v3 Wave 2.7: Staging No-Index & Zero-Cache Governance Suite', () => {
   beforeAll(() => {
     try {
       execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 35000 });
@@ -933,5 +934,135 @@ describe('Sprint v3 Wave 2.6: Assets, Brand Images, Favicons & Hrefs Audit Suite
     expect(totalImagesChecked).toBeGreaterThan(0);
     expect(totalOgImagesChecked).toBe(8);
     expect(totalLinksChecked).toBeGreaterThan(0);
+  });
+
+  it('SPEC-P5-V3-19: Staging Server No-Index & Disallow Robots Governance (DIR-STG-01, AC-STG-01)', async () => {
+    // 1. Script existence on disk
+    const stagingServerPath = resolve(siteRoot, 'scripts/staging-server.mjs');
+    expect(existsSync(stagingServerPath), 'site/scripts/staging-server.mjs must exist on disk').toBe(true);
+
+    // 2. package.json preview:staging wiring
+    const pkgJsonPath = resolve(siteRoot, 'package.json');
+    const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf-8'));
+    expect(pkgJson.scripts?.['preview:staging'], 'package.json must contain preview:staging script').toBe(
+      'node scripts/staging-server.mjs'
+    );
+
+    // 3. Dynamic import of createStagingServer
+    const { createStagingServer } = await import(pathToFileURL(stagingServerPath).href);
+    expect(typeof createStagingServer, 'createStagingServer must be exported as a function').toBe('function');
+
+    // 4. Spin up server on ephemeral port (0)
+    const server = createStagingServer(distDir);
+    await new Promise<void>((res) => server.listen(0, res));
+
+    try {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      expect(port).toBeGreaterThan(0);
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      const endpoints = ['/', '/cursos', '/assets/brand/mascota.svg', '/robots.txt'];
+
+      for (const endpoint of endpoints) {
+        const response = await fetch(`${baseUrl}${endpoint}`);
+
+        // 6. Assert x-robots-tag header
+        expect(
+          response.headers.get('x-robots-tag'),
+          `Response for ${endpoint} must have strict x-robots-tag`
+        ).toBe('noindex, nofollow, noarchive, nosnippet');
+
+        if (endpoint === '/') {
+          // 7. Assert HTML contains injected robots meta tag
+          const html = await response.text();
+          expect(html).toMatch(/<meta\b[^>]*?\bname=["']robots["'][^>]*?\bcontent=["']noindex,\s*nofollow,\s*noarchive,\s*nosnippet["']/i);
+        } else if (endpoint === '/robots.txt') {
+          // 8. Assert robots.txt contains Disallow: / and NOT Allow: /
+          const robotsTxt = await response.text();
+          expect(robotsTxt).toContain('Disallow: /');
+          expect(robotsTxt).not.toContain('Allow: /');
+        }
+      }
+    } finally {
+      // 9. Cleanly close server
+      await new Promise<void>((res) => server.close(() => res()));
+    }
+  });
+
+  it('SPEC-P5-V3-20: Staging Zero-Cache Headers & Production SEO Preservation (DIR-STG-02, AC-STG-02, AC-STG-03)', async () => {
+    // 1. Script existence & dynamic import
+    const stagingServerPath = resolve(siteRoot, 'scripts/staging-server.mjs');
+    expect(existsSync(stagingServerPath), 'site/scripts/staging-server.mjs must exist on disk').toBe(true);
+
+    const { createStagingServer } = await import(pathToFileURL(stagingServerPath).href);
+    const server = createStagingServer(distDir);
+    await new Promise<void>((res) => server.listen(0, res));
+
+    try {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      expect(port).toBeGreaterThan(0);
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      // 2. Anti-cache headers on HTML, static asset, and redirect
+      const checkEndpoints = [
+        { url: '/', expectStatus: 200 },
+        { url: '/assets/brand/isotipo-line-light.svg', expectStatus: 200 },
+        { url: '/outdoor-store', expectStatus: 301 },
+      ];
+
+      for (const { url, expectStatus } of checkEndpoints) {
+        const res = await fetch(`${baseUrl}${url}`, { redirect: 'manual' });
+        expect(res.status, `Status for ${url} should match`).toBe(expectStatus);
+
+        // 3. Strict zero-cache headers
+        expect(
+          res.headers.get('cache-control'),
+          `cache-control on ${url} must forbid caching`
+        ).toBe('no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+
+        expect(res.headers.get('pragma'), `pragma on ${url} must be no-cache`).toBe('no-cache');
+        expect(res.headers.get('expires'), `expires on ${url} must be 0`).toBe('0');
+        expect(res.headers.get('cdn-cache-control'), `cdn-cache-control on ${url} must be no-store`).toBe('no-store');
+        expect(
+          res.headers.get('cloudflare-cdn-cache-control'),
+          `cloudflare-cdn-cache-control on ${url} must be no-store`
+        ).toBe('no-store');
+
+        // 4. Assert 301 redirect destination
+        if (url === '/outdoor-store') {
+          const location = res.headers.get('location');
+          expect(location, 'Redirect location for /outdoor-store must point to /tienda-escalada-quito').toMatch(
+            /\/tienda-escalada-quito\/?$/
+          );
+        }
+      }
+    } finally {
+      // 5. Cleanly close server
+      await new Promise<void>((res) => server.close(() => res()));
+    }
+
+    // 6. Validate Production Static Artifacts on disk
+    const distIndexPath = resolve(distDir, 'index.html');
+    const distIndexHtml = readFileSync(distIndexPath, 'utf-8');
+    expect(
+      distIndexHtml,
+      'Production site/dist/index.html on disk must NOT contain noindex meta tag'
+    ).not.toContain('<meta name="robots" content="noindex');
+
+    const publicRobotsPath = resolve(siteRoot, 'public/robots.txt');
+    const publicRobotsTxt = readFileSync(publicRobotsPath, 'utf-8');
+    expect(publicRobotsTxt, 'Production robots.txt must contain Allow: /').toContain('Allow: /');
+    expect(publicRobotsTxt, 'Production robots.txt must reference production sitemap').toContain(
+      'Sitemap: https://lacolonia.yurakchalen.com/sitemap-index.xml'
+    );
+
+    const publicHeadersPath = resolve(siteRoot, 'public/_headers');
+    const publicHeaders = readFileSync(publicHeadersPath, 'utf-8');
+    expect(
+      publicHeaders,
+      'Production _headers must retain immutable cache for /_astro/*'
+    ).toContain('Cache-Control: public, max-age=31536000, immutable');
   });
 });

@@ -1,4 +1,4 @@
-# Core Web Code Audit Report (Sprint v3 Wave 2.6 — Package V3-P2.6 Brand Assets, Favicons, Interior Photo Slots & Href Integrity)
+# Core Web Code Audit Report (Sprint v3 Wave 2.7 — Package V3-STAGING-ENV Staging No-Index & Zero-Cache Governance)
 
 ## Decision: APPROVED (Round 1)
 
@@ -7,45 +7,48 @@
 **Auditor**: `chat-mvurk9ro` (Principal Domain Code Auditor & Security Inspector)  
 **Target Executor**: `chat-mvurkekv`  
 **Supervisor / Architect**: `chat-mvuqfuyz`  
-**Mission**: `V3-WAVE2.6-ASSETS-IMAGES-ICONS-AND-HREFS-AUDIT`  
-**Governing Brief**: `.agents/ipc/106_gm_to_coreweb_v3_wave2_6_images_icons_hrefs.xml`  
-**Gate 2 Verdict**: `.agents/ipc/109_gate2_verdict_core-web_v3_w2_6.xml`  
+**Mission**: `V3-STAGING-NOCACHE-AND-NOINDEX-GOVERNANCE`  
+**Governing Brief**: `.agents/ipc/116_gm_to_coreweb_v3_staging_nocache_and_noindex.xml`  
+**Gate 2 Verdict**: `.agents/ipc/119_gate2_verdict_core-web_v3_stg.xml`  
 
 ---
 
 ## 1. Executive Summary
 
-Sprint v3 Wave 2.6 (**Package V3-P2.6: Brand Assets, Favicons, Interior Photo Slots & Exhaustive Href Integrity**) implemented by the Core Web Executor (`chat-mvurkekv`) has passed adversarial code audit across all 6 Morphy standard axes with **zero defects, zero test tampering, zero boundary violations, and 100% acceptance criteria compliance**.
+Sprint v3 Wave 2.7 (**Package V3-STAGING-ENV: Staging No-Index & Zero-Cache Governance**) implemented by the Core Web Executor (`chat-mvurkekv`) has passed adversarial code audit across all 6 Morphy standard axes with **zero defects, zero test tampering, zero boundary violations, and 100% acceptance criteria compliance**.
 
-- **Specification Reference**: `docs/core-web-architecture.md` (§16), `.agents/ipc/106_gm_to_coreweb_v3_wave2_6_images_icons_hrefs.xml`, and `decisions.md` (`DEC-20261109-W2.6-01` .. `DEC-20261109-W2.6-04`).
-- **Core Wave 2.6 Deliverables**:
-  1. **Brand SVG Assets & Tienda OG Image (`DIR-W2.6-01`, `AC-W26-01`)**:
-     - All 4 canonical brand SVGs (`mascota.svg`, `isotipo-line-light.svg`, `isotipo-line.svg`, `isotipo-color.svg`) copied to `site/public/assets/brand/`.
-     - Static routes `/assets/brand/mascota.svg` and `/assets/brand/isotipo-line-light.svg` return HTTP 200 directly from static output `site/dist/assets/brand/` (0 404s).
-     - Dedicated Tienda OG image `site/public/og/tienda-escalada-quito.jpg` deployed with non-zero size (167,910 bytes), ensuring 100% of `<meta property="og:image">` tags across all 8 routes resolve to valid images on disk.
-  2. **Favicons in Head Across All 8 Routes (`DIR-W2.6-02`, `AC-W26-02`)**:
-     - Modern SVG favicon `site/public/favicon.svg` (14,838 bytes) and legacy binary fallback `site/public/favicon.ico` (1,150 bytes) provided in `site/public/`.
-     - `site/src/layouts/BaseLayout.astro` registers both favicons in `<head>`:
-       ```astro
-       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-       <link rel="icon" href="/favicon.ico" />
-       ```
-     - Verified across all 8 built HTML pages in `dist/`.
-  3. **Interior Page Visual Imagery (`DIR-W2.6-03`, `AC-W26-03`)**:
-     - Eradicated all `<p class="photo-placeholder">` elements across all 7 interior pages (`cursos`, `planes`, `espacios`, `tienda-escalada-quito`, `danza-aerea`, `muro-movil`, `contacto`).
-     - Rendered real, high-resolution `<img>` elements within `.photo-slot-hero`, `.photo-slot-item`, and `.product-stage-slot` containers using authentic project imagery (`/og/*.jpg`, `/assets/img/climber.jpg`, `/assets/img/muro-externo.png`).
-     - Every image contains descriptive Spanish alt text, explicit `width`/`height` attributes, `loading="lazy"`, and `decoding="async"`.
-     - Removed obsolete `aria-hidden="true"` attributes now that semantic visual content is rendered.
-     - Child image sizing rules added to `site/src/styles/global.css` (`width: 100%; height: 100%; object-fit: cover; display: block; overflow: hidden;`), while retaining `.photo-slot-hero` and `.photo-placeholder` selectors for backwards compatibility.
-  4. **Exhaustive Asset & Link Integrity (`DIR-W2.6-04`, `AC-W26-04`)**:
-     - Verified 100% of `<img src="...">` resolve to existing files on disk with non-zero byte size (0 broken images).
-     - Verified 100% of `og:image` tags resolve to existing files in `dist/og/` (0 broken OG images).
-     - Verified 100% of `<a href="...">` resolve to canonical routes, valid in-page `#id` targets, or approved external protocols (`wa.me`, `tel:`, `instagram`, `maps`, `yurakchalen.com`). Zero empty `href=""`, zero anchor `href="#"`, zero `javascript:`, zero obsolete `/outdoor-store` links.
+- **Specification Reference**: `docs/core-web-architecture.md` (§17), `.agents/ipc/116_gm_to_coreweb_v3_staging_nocache_and_noindex.xml`, and `decisions.md` (`DEC-20261109-W2.7-01`, `DEC-20261109-W2.7-02`).
+- **Sovereign Directive Context**: Sovereign Yurak Chalen issued a mandatory governance directive for the staging environment (`https://test.yurakchalen.com`) to prevent public search engine indexing and eliminate browser/CDN caching so every iteration is immediately visible upon page refresh.
+- **Core Wave 2.7 Deliverables**:
+  1. **Zero-Dependency Staging HTTP Server (`site/scripts/staging-server.mjs`, DIR-STG-01, DIR-STG-02)**:
+     - Implements a standalone Node.js HTTP server exporting `createStagingServer(distDir)` and running CLI mode on `process.env.PORT || 8787` bound to `process.env.HOST || 0.0.0.0`.
+     - Zero external npm runtime dependencies; utilizes native `node:http`, `node:fs`, `node:path`, and `node:url`.
+     - Secure path traversal prevention via `path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '')`.
+  2. **Staging Anti-Indexing Governance (`DIR-STG-01`, `AC-STG-01`)**:
+     - Emits `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` across 100% of HTTP responses (200, 301, 404, HTML, and all static assets).
+     - Dynamically intercepts `GET /robots.txt` on staging to return `User-agent: *\nDisallow: /\n` (`text/plain; charset=utf-8`), blocking search crawlers from indexing `test.yurakchalen.com`.
+     - Injects `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">` in-flight into `<head>` for all HTML responses at response time.
+  3. **Staging Zero-Cache Governance (`DIR-STG-02`, `AC-STG-02`)**:
+     - Emits strict anti-cache headers for browsers, proxy caches, and Cloudflare Edge/Tunnel:
+       - `Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0`
+       - `Pragma: no-cache`
+       - `Expires: 0`
+       - `Surrogate-Control: no-store`
+       - `CDN-Cache-Control: no-store`
+       - `Cloudflare-CDN-Cache-Control: no-store`
+     - Reads files fresh from `distDir` on disk on every request with zero in-memory caching and no `304 Not Modified` responses.
+     - Preserves 301 redirect for `/outdoor-store` and `/outdoor-store/` -> `/tienda-escalada-quito`.
+  4. **Production SEO & Caching Invariant Preservation (`AC-STG-03`)**:
+     - `site/dist/index.html` on disk contains zero `noindex` tags (pristine static output for production).
+     - `site/public/robots.txt` retains `Allow: /` and production sitemap (`https://lacolonia.yurakchalen.com/sitemap-index.xml`).
+     - `site/public/_headers` retains immutable caching rules (`Cache-Control: public, max-age=31536000, immutable`).
+  5. **NPM Script Wiring (`AC-STG-04`)**:
+     - Added `"preview:staging": "node scripts/staging-server.mjs"` to `site/package.json` while keeping all existing scripts intact.
 - **Telemetry Verification**:
-  - Target test suite (`site/tests/p5-pages.test.ts`): **25/25 tests GREEN** (including `SPEC-P5-V3-17` and `SPEC-P5-V3-18`).
-  - Full Vitest Test Suite (6 test files): **183/183 tests GREEN** (`p0`: 6, `p1`: 43, `p2-p4`: 50, `p3`: 34, `p5`: 25, `p6`: 25).
-  - `astro check`: **0 errors, 0 warnings** across 55 files (exit code 0).
-  - `astro build`: **8 static HTML routes, sitemap-index.xml, and optimized assets generated** in 4.33s (exit code 0).
+  - Target test suite (`site/tests/p5-pages.test.ts`): **27/27 tests GREEN** (including `SPEC-P5-V3-19` and `SPEC-P5-V3-20`).
+  - Full Vitest Test Suite (6 test files): **185/185 tests GREEN** (`p0`: 6, `p1`: 43, `p2-p4`: 50, `p3`: 34, `p5`: 27, `p6`: 25).
+  - `astro check`: **0 errors, 0 warnings** across 56 files (exit code 0).
+  - `astro build`: **8 static HTML routes, sitemap-index.xml, and optimized assets generated** in 8.07s (exit code 0).
   - Master AC Compliance (`site/reports/ac-compliance-report.json`): **35/35 criteria PASS**.
 
 ---
@@ -55,16 +58,13 @@ Sprint v3 Wave 2.6 (**Package V3-P2.6: Brand Assets, Favicons, Interior Photo Sl
 ### Axis 1: Boundary & Scope Discipline
 - **Status**: `PASS`
 - **Mutated Production Files**:
-  - Layout: `site/src/layouts/BaseLayout.astro`.
-  - Styles: `site/src/styles/global.css`.
-  - Pages: `site/src/pages/cursos.astro`, `planes.astro`, `espacios.astro`, `tienda-escalada-quito.astro`, `danza-aerea.astro`, `muro-movil.astro`, `contacto.astro`.
-  - Public Assets: `site/public/assets/brand/*`, `site/public/assets/img/*`, `site/public/favicon.svg`, `site/public/favicon.ico`, `site/public/og/tienda-escalada-quito.jpg`.
+  - `site/scripts/staging-server.mjs` (new zero-dependency server module).
+  - `site/package.json` (added `preview:staging` script).
 - **Forbidden Paths Strictly Preserved (Zero Mutation)**:
-  - `site/src/data/**`: Untouched (read-only).
-  - `site/src/lib/**`: Untouched (read-only).
-  - `site/src/content/**`: Untouched (read-only).
-  - `site/src/styles/tokens.css`: Untouched (read-only).
-  - `site/tests/**`: Untouched by executor (timestamp strictly precedes Gate 2 approval).
+  - `site/src/**`: Untouched (100% read-only).
+  - `site/public/robots.txt`: Untouched (production SEO preserved).
+  - `site/public/_headers`: Untouched (production asset caching rules preserved).
+  - `site/src/data/**`, `site/src/lib/**`, `site/src/content/**`, `site/src/styles/**`: Untouched.
   - `docs/sdd/sdd.md`: Untouched.
   - `wireframes/**`: Untouched.
 - **Sovereign Production Lock (`OD-16`)**:
@@ -75,55 +75,54 @@ Sprint v3 Wave 2.6 (**Package V3-P2.6: Brand Assets, Favicons, Interior Photo Sl
 ### Axis 2: Zero Technical Debt & Runtime Compliance
 - **Status**: `PASS`
 - **Audit Findings**:
-  - `npx astro check`: 0 errors, 0 warnings across 55 files.
+  - `npx astro check`: 0 errors, 0 warnings across 56 files.
   - `npm run build`: 8 static HTML pages generated cleanly with zero build warnings.
-  - Exactly one `<h1>` per page verified in `dist/`.
-  - Single canonical URL per page pointing to `https://lacolonia.yurakchalen.com`.
-  - Responsive layouts preserved across all viewport breakpoints.
-  - No orphaned CSS classes, no inline styles, no broken imports.
+  - `site/scripts/staging-server.mjs` has no external npm dependencies, uses proper stream piping (`fs.createReadStream(filePath).pipe(res)`), cleans URL paths safely, and handles 404 responses cleanly.
+  - Server binds gracefully to dynamic ports in test harnesses and supports standard `PORT`/`HOST` environment variables.
 
 ---
 
 ### Axis 3: Test Suite Integrity & Zero Test Tampering
 - **Status**: `PASS`
 - **Audit Findings**:
-  - Physical file timestamp of `site/tests/p5-pages.test.ts` (`11/9/26 9:57:19 AM`) strictly precedes Gate 2 approval (`11/9/26 10:12:28 AM`). The executor committed zero test mutations during Phase 03-GREEN.
+  - Physical file timestamp of `site/tests/p5-pages.test.ts` (`11/9/26 3:03:52 PM`) strictly precedes Gate 2 approval (`11/9/26 3:17:16 PM`).
+  - The executor committed zero test mutations during Phase 03-GREEN.
   - Immutable test suites (`p0`, `p1`, `p2-p4`, `p3`, `p6`) remain completely unmodified.
-  - All 183 tests run deterministically and pass GREEN.
+  - All 185 tests run deterministically and pass GREEN.
 
 ---
 
-### Axis 4: Contract Adherence (AC-W26-01 .. AC-W26-05)
+### Axis 4: Contract Adherence (AC-STG-01 .. AC-STG-05)
 - **Status**: `PASS`
 - **Detailed Evaluation**:
-  - **AC-W26-01 (Brand Assets & OG Images in `public/`)**: `PASS`. All 4 SVGs exist in `site/public/assets/brand/` with non-zero bytes. `/assets/brand/mascota.svg` and `isotipo-line-light.svg` return HTTP 200 from `dist`. `tienda-escalada-quito.jpg` exists in `site/public/og/` (167 KB).
-  - **AC-W26-02 (Favicon & Head Web Icons)**: `PASS`. `favicon.svg` and binary `favicon.ico` present in `site/public/`. Both `<link rel="icon">` tags rendered in `<head>` across all 8 built routes.
-  - **AC-W26-03 (Interior Visual Imagery)**: `PASS`. Zero `<p class="photo-placeholder">` tags in `dist/`. Real `<img>` tags rendered in all 7 interior routes with descriptive Spanish alt text and dimensions. Child image sizing rules in `global.css`.
-  - **AC-W26-04 (Exhaustive Asset & Href Audit)**: `PASS`. 100% of `<img src>`, `og:image`, and `<a href>` resolve cleanly. 0 broken images, 0 broken OG images, 0 broken links, 0 empty hrefs, 0 empty `#`, 0 `javascript:`, 0 `/outdoor-store`.
-  - **AC-W26-05 (CI Gates)**: `PASS`. Vitest suite 183/183 GREEN, `astro check` 0 errors/0 warnings, `npm run build` exits 0.
+  - **AC-STG-01 (Staging No-Index Governance)**: `PASS`. Emits `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` across all endpoints; dynamically injects `<meta name="robots">` on HTML; `/robots.txt` on staging serves `Disallow: /`.
+  - **AC-STG-02 (Staging Zero-Cache Governance)**: `PASS`. Emits `Cache-Control: no-store...`, `Pragma: no-cache`, `Expires: 0`, and CDN no-store headers on all responses; reads files directly from disk per request.
+  - **AC-STG-03 (Production SEO Preservation)**: `PASS`. `site/dist/index.html` has no `noindex`; `site/public/robots.txt` retains `Allow: /` and sitemap; `site/public/_headers` retains immutable asset caching.
+  - **AC-STG-04 (Package Wiring)**: `PASS`. `"preview:staging": "node scripts/staging-server.mjs"` present in `package.json`.
+  - **AC-STG-05 (Regression Immunity & CI Gates)**: `PASS`. Vitest suite 185/185 GREEN, `astro check` 0 errors/0 warnings, `npm run build` exits 0.
 
 ---
 
 ### Axis 5: Security & Single Perimeter Invariance
 - **Status**: `PASS`
 - **Audit Findings**:
-  - Single canonical WhatsApp phone (`+593999201024`) preserved throughout.
-  - External links enforce secure attributes (`rel="noopener"` where appropriate).
-  - All asset paths are sandboxed within the project domain perimeter.
-  - Zero cart/checkout or e-commerce transactions.
+  - Prevents accidental indexation or snippet caching of staging iterations by Google/Bing.
+  - Path traversal protection via sanitization: `let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');` prevents directory breakout attacks.
+  - Server only serves within the bounds of `distDir`.
+  - Canonical phone (`+593999201024`) and single perimeter untouched.
 
 ---
 
-### Axis 6: Craft & Visual Integrity
+### Axis 6: Craft & Operational Integrity
 - **Status**: `PASS`
 - **Audit Findings**:
-  - Eliminates the unfinished look of text placeholders with real, engaging photography of climbing, boulder walls, aerial silk dance, and community events.
-  - Distinctive brand identity reinforced through the brand mascot and rock-shaped geometric masks.
-  - Professional browser presentation with dual SVG and ICO favicons in the browser tab.
+  - Clean, idiomatic Node.js implementation that runs seamlessly in local dev, staging tunnels (`cloudflared`), or containerized environments.
+  - Informative console logging upon startup showing port, directory, and active governance mode.
+  - Instant turnaround for Sovereign visual inspection on `test.yurakchalen.com`.
 
 ---
 
 ## 3. Final Audit Verdict
 
 **ROUND 1: APPROVED WITHOUT CONDITIONS**  
-Package `V3-P2.6` (Wave 2.6 Brand Images, Favicons, Interior Photo Slots & Href Integrity) is certified. Codebase is in release candidate state and ready for Gate 3 Sovereign Inspection.
+Package `V3-STAGING-ENV` (Wave 2.7 Staging Governance) is certified. Codebase is in release candidate state and ready for staging deployment and Sovereign verification.

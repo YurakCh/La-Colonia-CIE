@@ -802,6 +802,89 @@ flowchart TD
 | **AC-W26-04** | Exhaustive Link & Asset Audit: 100% of `<img src>`, `og:image`, and `<a href>` resolve to valid assets, routes, or protocols; 0 broken links, 0 broken images across all 8 routes. | `site/tests/p5-pages.test.ts` (`SPEC-P5-V3-18`) |
 | **AC-W26-05** | Full Vitest suite 100% GREEN (all 6 test files, 183/183 tests), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
 
+---
+
+## 17. Staging No-Index & Zero-Cache Governance Architecture (Sprint v3 Wave 2.7 / Package V3-STAGING-ENV)
+
+### 17.1 Context & Sovereign Mandate
+- **Mission**: `V3-STAGING-NOCACHE-AND-NOINDEX-GOVERNANCE` per GM brief `.agents/ipc/116_gm_to_coreweb_v3_staging_nocache_and_noindex.xml` and Morphy brief `.agents/ipc/115_morphy_to_gm_staging_nocache_and_noindex.xml`.
+- **Sovereign Directive**: Yurak Chalen mandated:
+  > *"Hey esta es pagina de pruebas quitale el indexado a web. y que el no guarde cache en navegador porque yo debo poder ver cada cambio"*
+- **Architectural Challenge & Dual-Environment Invariant**:
+  - The staging site (`https://test.yurakchalen.com`) is served via Cloudflare Tunnel from local port `8787` (`preview:staging`).
+  - The production site (`https://lacolonia.yurakchalen.com`) is deployed to Cloudflare Pages/Workers via `wrangler deploy` using the static build in `site/dist/`.
+  - **CRITICAL INVARIANT**: Any change to static source files (`site/public/robots.txt`, `site/public/_headers`, or static HTML templates) would corrupt production SEO on `lacolonia.yurakchalen.com`. Therefore, **all staging-specific no-index and zero-cache rules MUST be enforced at the runtime/server layer in `site/scripts/staging-server.mjs`**, leaving production static artifacts 100% indexable and properly cached.
+
+### 17.2 Directive DIR-STG-01: Remove Web Indexing on Staging (`test.yurakchalen.com`)
+1. **Module Contract (`site/scripts/staging-server.mjs`)**:
+   - Zero-dependency Node HTTP module exporting `createStagingServer(distDir)`.
+   - When run directly as CLI entrypoint (`node scripts/staging-server.mjs`), starts listening on `process.env.PORT || 8787` bound to `0.0.0.0`.
+2. **HTTP Header Invariant**:
+   - Every response served by `createStagingServer` across all status codes (200, 301, 404) and asset types (HTML, CSS, JS, SVG, WebP, JPG, PNG, ICO) MUST emit:
+     `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet`
+3. **Dynamic Staging `/robots.txt`**:
+   - When `GET /robots.txt` is requested, the staging server intercepts the request and serves dynamically:
+     ```text
+     User-agent: *
+     Disallow: /
+     ```
+     with `Content-Type: text/plain; charset=utf-8`, overriding any static `robots.txt` in `distDir`.
+4. **Dynamic In-Flight `<meta name="robots">` Injection**:
+   - For all HTML responses (`Content-Type: text/html`), the server injects `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">` immediately after `<head>` or before `</head>` in the response buffer.
+   - The underlying files in `site/dist/**/*.html` on disk remain pristine and indexable for production release.
+
+### 17.3 Directive DIR-STG-02: Zero Browser & Edge Cache on Staging
+1. **Strict Anti-Cache Response Headers**:
+   - Every response served by `createStagingServer` MUST emit:
+     - `Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0`
+     - `Pragma: no-cache`
+     - `Expires: 0`
+     - `Surrogate-Control: no-store`
+     - `CDN-Cache-Control: no-store`
+     - `Cloudflare-CDN-Cache-Control: no-store`
+2. **Fresh Disk Reads (No In-Memory Caching)**:
+   - On every incoming request, the server reads files directly from `distDir` using Node `fs.readFileSync` or `fs.createReadStream`.
+   - Never cache file contents in Node process memory.
+   - Never return `304 Not Modified` or parse client `If-None-Match` / `If-Modified-Since` headers. Every change built into `dist/` is instantly visible on the next request.
+3. **Preservation of 301 Redirects**:
+   - Handles `/outdoor-store` and `/outdoor-store/` -> 301 redirect to `/tienda-escalada-quito` with the same no-cache and no-index headers.
+4. **Package Script Wiring**:
+   - `site/package.json` adds script:
+     `"preview:staging": "node scripts/staging-server.mjs"`
+   - Preserves all existing npm scripts (`dev`, `build`, `preview`, `test`, `check`).
+
+### 17.4 Directive DIR-STG-03: Automated Test Specifications in `site/tests/p5-pages.test.ts`
+1. **`SPEC-P5-V3-19` (Staging Server No-Index & Disallow Robots Governance - DIR-STG-01)**:
+   - Verifies `site/scripts/staging-server.mjs` exists on disk and `site/package.json` contains `"preview:staging": "node scripts/staging-server.mjs"`.
+   - Imports `createStagingServer`, binds to an ephemeral port (`0`), and performs HTTP requests to `/`, `/cursos`, `/assets/brand/mascota.svg`, and `/robots.txt`.
+   - Asserts `x-robots-tag` equals `'noindex, nofollow, noarchive, nosnippet'` across all routes and assets.
+   - Asserts HTML response for `/` contains `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">`.
+   - Asserts `GET /robots.txt` returns `Disallow: /` and does NOT contain `Allow: /`.
+   - Closes ephemeral server cleanly.
+2. **`SPEC-P5-V3-20` (Staging Zero-Cache Headers & Production SEO Preservation - DIR-STG-02)**:
+   - Spins up `createStagingServer` on an ephemeral port.
+   - Asserts headers on `/`, `/_astro/...` (or static SVG), and `/outdoor-store` (301 redirect):
+     - `cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0`
+     - `pragma: no-cache`
+     - `expires: 0`
+     - `cdn-cache-control: no-store`
+     - `cloudflare-cdn-cache-control: no-store`
+   - Validates Production Static SEO Preservation:
+     - `site/dist/index.html` on disk does NOT contain `<meta name="robots" content="noindex`.
+     - `site/public/robots.txt` contains `Allow: /` and `Sitemap: https://lacolonia.yurakchalen.com/sitemap-index.xml`.
+     - `site/public/_headers` preserves immutable asset caching rules (`Cache-Control: public, max-age=31536000, immutable`).
+
+### 17.5 Acceptance Criteria Matrix (Wave 2.7 / Staging Governance)
+
+| Criteria ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-STG-01** | Staging No-Index: `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` on all responses; `<meta name="robots" content="noindex...">` injected into HTML; `/robots.txt` returns `Disallow: /`. | `site/scripts/staging-server.mjs`, `SPEC-P5-V3-19` |
+| **AC-STG-02** | Staging Zero-Cache: `Cache-Control: no-store...`, `Pragma: no-cache`, `Expires: 0`, `CDN-Cache-Control: no-store`, `Cloudflare-CDN-Cache-Control: no-store` on all responses; fresh file read on every request. | `site/scripts/staging-server.mjs`, `SPEC-P5-V3-20` |
+| **AC-STG-03** | Production SEO Invariant: `site/dist/` HTML files on disk contain no `noindex`; `site/public/robots.txt` retains `Allow: /` and sitemap; `site/public/_headers` retains immutable asset caching. | `site/public/robots.txt`, `site/public/_headers`, `SPEC-P5-V3-20` |
+| **AC-STG-04** | Package Wiring: `"preview:staging": "node scripts/staging-server.mjs"` added to `site/package.json`; all standard scripts preserved. | `site/package.json` |
+| **AC-STG-05** | Regression Immunity: Full Vitest suite 100% GREEN (185/185 tests across 6 files), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
+
+
 
 
 
