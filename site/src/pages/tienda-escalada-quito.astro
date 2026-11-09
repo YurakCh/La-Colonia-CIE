@@ -65,8 +65,15 @@ const canonicalUrl = `${siteUrl}${route}`;
       <Content />
     </section>
 
-    <div class="photo-slot-hero rock-shape" aria-hidden="true">
-      <p class="photo-placeholder">Foto de la tienda</p>
+    <div class="photo-slot-hero rock-shape">
+      <img
+        src="/og/tienda-escalada-quito.jpg"
+        alt="Tienda de escalada dentro del gimnasio La Colonia en Quito"
+        width="1200"
+        height="630"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
 
     <section class="store-features bg-dark" aria-label="Categorías de equipo de escalada">
@@ -87,8 +94,15 @@ const canonicalUrl = `${siteUrl}${route}`;
           </Card>
         </div>
 
-        <div class="product-stage-slot" aria-hidden="true">
-          <p class="photo-placeholder">Foto de pies de gato, arneses y magnesio en la tienda</p>
+        <div class="product-stage-slot">
+          <img
+            src="/og/outdoor-store.jpg"
+            alt="Pies de gato, arneses y magnesio en la tienda de La Colonia"
+            width="1200"
+            height="630"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
 
         <div class="store-cta-block">
@@ -132,12 +146,6 @@ const canonicalUrl = `${siteUrl}${route}`;
     max-width: 960px;
     margin: 0 auto;
     padding: var(--spacing-md);
-  }
-
-  .photo-placeholder {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--color-charcoal);
   }
 
   .store-features {

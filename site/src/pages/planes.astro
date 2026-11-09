@@ -80,8 +80,15 @@ const canonicalUrl = `${siteUrl}${route}`;
       <Content />
     </section>
 
-    <div class="photo-slot-hero rock-shape" aria-hidden="true">
-      <p class="photo-placeholder">Foto de escalador en pase libre</p>
+    <div class="photo-slot-hero rock-shape">
+      <img
+        src="/og/planes.jpg"
+        alt="Escalador entrenando con pase diario en La Colonia"
+        width="1200"
+        height="630"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
 
     <section class="pricing-section bg-yellow" aria-label="Tarifas y pases de escalada">
@@ -125,12 +132,6 @@ const canonicalUrl = `${siteUrl}${route}`;
     max-width: 960px;
     margin: 0 auto;
     padding: var(--spacing-md);
-  }
-
-  .photo-placeholder {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--color-charcoal);
   }
 
   .pricing-section {

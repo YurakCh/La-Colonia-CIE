@@ -70,8 +70,15 @@ const canonicalUrl = `${siteUrl}${route}`;
       </p>
     </section>
 
-    <div class="photo-slot-hero rock-shape" aria-hidden="true">
-      <p class="photo-placeholder">Foto de clase de escalada con instructor</p>
+    <div class="photo-slot-hero rock-shape">
+      <img
+        src="/og/cursos.jpg"
+        alt="Instructor guiando una clase de escalada en La Colonia"
+        width="1200"
+        height="630"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
 
     <section class="courses-section bg-dark" aria-label="Programas de cursos formativos">
@@ -123,12 +130,6 @@ const canonicalUrl = `${siteUrl}${route}`;
     max-width: 960px;
     margin: 0 auto;
     padding: var(--spacing-md);
-  }
-
-  .photo-placeholder {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--color-charcoal);
   }
 
   .courses-section {

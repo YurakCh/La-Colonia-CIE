@@ -64,8 +64,15 @@ const canonicalUrl = `${siteUrl}${route}`;
       <Content />
     </section>
 
-    <div class="photo-slot-hero rock-shape" aria-hidden="true">
-      <p class="photo-placeholder">Foto del muro en un evento</p>
+    <div class="photo-slot-hero rock-shape">
+      <img
+        src="/og/muro-movil.jpg"
+        alt="Muro móvil de escalada de La Colonia en un evento"
+        width="1200"
+        height="630"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
 
     <section class="modalities-section bg-yellow" aria-label="Modalidades para eventos">
@@ -110,12 +117,6 @@ const canonicalUrl = `${siteUrl}${route}`;
     max-width: 960px;
     margin: 0 auto;
     padding: var(--spacing-md);
-  }
-
-  .photo-placeholder {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--color-charcoal);
   }
 
   .modalities-section {

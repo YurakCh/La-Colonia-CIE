@@ -29,7 +29,7 @@ const routes: RouteDefinition[] = [
   { route: '/contacto', slug: 'contacto', file: 'contacto.astro', distFile: 'contacto/index.html' },
 ];
 
-describe('Sprint v3 Wave 2.5: Visual Polish — FAQ Badge & Pure White Canvas Suite', () => {
+describe('Sprint v3 Wave 2.6: Assets, Brand Images, Favicons & Hrefs Audit Suite', () => {
   beforeAll(() => {
     try {
       execSync('npx astro build', { cwd: siteRoot, stdio: 'pipe', timeout: 35000 });
@@ -730,5 +730,208 @@ describe('Sprint v3 Wave 2.5: Visual Polish — FAQ Badge & Pure White Canvas Su
         expect(localStyle, `Page ${pageFile} local <style> should not redeclare .internal-links-list`).not.toContain('.internal-links-list');
       }
     }
+  });
+
+  it('SPEC-P5-V3-17: Brand Assets, Favicons & Interior Visual Imagery Resolution (DIR-W2.6-04-A, AC-W26-01..03)', () => {
+    // 1. Brand Assets and Favicons on Disk in public/
+    const publicBrandDir = resolve(siteRoot, 'public/assets/brand');
+    const requiredAssets = [
+      resolve(publicBrandDir, 'mascota.svg'),
+      resolve(publicBrandDir, 'isotipo-line-light.svg'),
+      resolve(publicBrandDir, 'isotipo-color.svg'),
+      resolve(siteRoot, 'public/favicon.svg'),
+      resolve(siteRoot, 'public/favicon.ico'),
+      resolve(siteRoot, 'public/og/tienda-escalada-quito.jpg'),
+    ];
+
+    for (const filePath of requiredAssets) {
+      expect(existsSync(filePath), `Required asset on disk must exist: ${filePath}`).toBe(true);
+      expect(statSync(filePath).size, `Asset must have non-zero size: ${filePath}`).toBeGreaterThan(0);
+    }
+
+    // 2. Favicons in HTML Head Across All 8 Routes
+    for (const { distFile, route } of routes) {
+      const htmlPath = resolve(distDir, distFile);
+      expect(existsSync(htmlPath), `Dist file for route ${route} must exist`).toBe(true);
+      const html = readFileSync(htmlPath, 'utf-8');
+      const headMatch = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+      expect(headMatch, `Route ${route} must contain a <head> element`).toBeTruthy();
+      const headContent = headMatch ? headMatch[1] : '';
+
+      // Check SVG favicon: <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+      const hasSvgFavicon =
+        /<link\b[^>]*?\brel=["']icon["'][^>]*?\bhref=["']\/favicon\.svg["'][^>]*?>/i.test(headContent) ||
+        /<link\b[^>]*?\bhref=["']\/favicon\.svg["'][^>]*?\brel=["']icon["'][^>]*?>/i.test(headContent);
+      expect(hasSvgFavicon, `Route ${route} must include <link rel="icon" ... href="/favicon.svg"> in <head>`).toBe(true);
+
+      // Check ICO favicon fallback: <link rel="icon" href="/favicon.ico">
+      const hasIcoFavicon =
+        /<link\b[^>]*?\brel=["']icon["'][^>]*?\bhref=["']\/favicon\.ico["'][^>]*?>/i.test(headContent) ||
+        /<link\b[^>]*?\bhref=["']\/favicon\.ico["'][^>]*?\brel=["']icon["'][^>]*?>/i.test(headContent);
+      expect(hasIcoFavicon, `Route ${route} must include <link rel="icon" ... href="/favicon.ico"> in <head>`).toBe(true);
+    }
+
+    // 3. Interior Visual Imagery: real <img> tags and ZERO <p class="photo-placeholder">
+    const interiorRoutes = routes.filter((r) => r.route !== '/');
+    for (const { distFile, route } of interiorRoutes) {
+      const html = readFileSync(resolve(distDir, distFile), 'utf-8');
+
+      // Zero photo placeholders
+      expect(
+        html,
+        `Route ${route} must have ZERO <p class="photo-placeholder"> elements`
+      ).not.toContain('class="photo-placeholder"');
+
+      // Must render real <img> elements inside photo containers (.photo-slot-hero, .photo-slot-item, .product-stage-slot)
+      const containerRegex = /<(?:div|figure|aside)\b[^>]*?class=["'][^"']*(?:photo-slot-hero|photo-slot-item|product-stage-slot)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|figure|aside)>/gi;
+      const containers = [...html.matchAll(containerRegex)];
+      expect(
+        containers.length,
+        `Route ${route} must contain at least one photo container (.photo-slot-hero, .photo-slot-item, or .product-stage-slot)`
+      ).toBeGreaterThan(0);
+
+      for (const containerMatch of containers) {
+        const containerHtml = containerMatch[0];
+        const imgMatch = containerHtml.match(/<img\b[^>]*?>/i);
+        expect(
+          imgMatch,
+          `Photo container in route ${route} must render a real <img> element:\n${containerHtml}`
+        ).toBeTruthy();
+
+        if (imgMatch) {
+          const imgTag = imgMatch[0];
+          const altMatch = imgTag.match(/\balt=["']([^"']*)["']/i);
+          expect(
+            altMatch && altMatch[1].trim().length > 0,
+            `<img> element in route ${route} photo container must have non-empty alt attribute:\n${imgTag}`
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('SPEC-P5-V3-18: Exhaustive <img src>, og:image, and <a href> Integrity Across All 8 Built Routes (DIR-W2.6-04-B, AC-W26-04)', () => {
+    const validRoutes = new Set([
+      '/',
+      '/cursos',
+      '/planes',
+      '/espacios',
+      '/tienda-escalada-quito',
+      '/danza-aerea',
+      '/muro-movil',
+      '/contacto',
+    ]);
+
+    let totalImagesChecked = 0;
+    let totalOgImagesChecked = 0;
+    let totalLinksChecked = 0;
+
+    for (const { distFile, route } of routes) {
+      const htmlPath = resolve(distDir, distFile);
+      expect(existsSync(htmlPath), `Dist file for route ${route} must exist`).toBe(true);
+      const html = readFileSync(htmlPath, 'utf-8');
+
+      // 1. Exhaustive Image Resolution (0 Broken Images)
+      const imgMatches = [...html.matchAll(/<img\b[^>]*?\bsrc=["']([^"']+)["']/gi)];
+      expect(imgMatches.length, `Route ${route} must render at least one <img>`).toBeGreaterThan(0);
+
+      for (const imgMatch of imgMatches) {
+        const src = imgMatch[1];
+        totalImagesChecked++;
+
+        // Only validate local assets; external image CDNs if any would be checked differently
+        if (!src.startsWith('http://') && !src.startsWith('https://') && !src.startsWith('data:')) {
+          const localPath = resolve(distDir, src.replace(/^\//, ''));
+          expect(
+            existsSync(localPath),
+            `Local image src="${src}" in route ${route} must resolve to an existing file in dist`
+          ).toBe(true);
+          expect(
+            statSync(localPath).size,
+            `Local image src="${src}" in route ${route} must have non-zero size`
+          ).toBeGreaterThan(0);
+        }
+      }
+
+      // 2. Exhaustive OG Image Resolution (0 Broken og:image)
+      const ogMatch =
+        html.match(/<meta\b[^>]*?property=["']og:image["'][^>]*?content=["']([^"']+)["']/i) ||
+        html.match(/<meta\b[^>]*?content=["']([^"']+)["'][^>]*?property=["']og:image["']/i);
+      expect(ogMatch, `Route ${route} must have an og:image meta tag`).toBeTruthy();
+
+      if (ogMatch) {
+        const ogUrl = ogMatch[1];
+        totalOgImagesChecked++;
+        // Extract pathname from full canonical URL or relative path
+        const pathname = ogUrl.replace(/^https?:\/\/[^\/]+/, '');
+        const ogLocalPath = resolve(distDir, pathname.replace(/^\//, ''));
+        expect(
+          existsSync(ogLocalPath),
+          `OG image "${ogUrl}" in route ${route} must resolve to an existing file in dist (${ogLocalPath})`
+        ).toBe(true);
+        expect(
+          statSync(ogLocalPath).size,
+          `OG image "${ogUrl}" in route ${route} must have non-zero size`
+        ).toBeGreaterThan(0);
+      }
+
+      // 3. Exhaustive Link Integrity (0 Broken Links)
+      const linkMatches = [...html.matchAll(/<a\b[^>]*?\bhref=["']([^"']+)["']/gi)];
+      expect(linkMatches.length, `Route ${route} must contain navigation links`).toBeGreaterThan(0);
+
+      for (const linkMatch of linkMatches) {
+        const href = linkMatch[1];
+        totalLinksChecked++;
+
+        // Banned link formats per DIR-W2.6-04-B
+        expect(href, `Route ${route} contains empty href`).not.toBe('');
+        expect(href, `Route ${route} contains empty anchor href="#"`).not.toBe('#');
+        expect(href, `Route ${route} contains javascript: href`).not.toMatch(/^javascript:/i);
+        expect(href, `Route ${route} contains obsolete /outdoor-store href`).not.toContain('/outdoor-store');
+
+        // Valid link classification
+        let isValid = false;
+
+        // (a) Canonical route
+        if (validRoutes.has(href)) {
+          isValid = true;
+        }
+        // (b) In-page anchor: #id exists in this file
+        else if (href.startsWith('#')) {
+          const targetId = href.slice(1);
+          const hasId =
+            html.includes(`id="${targetId}"`) ||
+            html.includes(`id='${targetId}'`) ||
+            html.includes(`id=${targetId}`);
+          expect(
+            hasId,
+            `In-page anchor href="${href}" in route ${route} must reference an existing element id`
+          ).toBe(true);
+          isValid = true;
+        }
+        // (c) Approved external protocol / domain
+        else if (
+          href.startsWith('https://wa.me/593999201024') ||
+          href.startsWith('https://www.instagram.com/') ||
+          href.startsWith('https://instagram.com/') ||
+          href.startsWith('https://yurakchalen.com') ||
+          href.startsWith('tel:+593999201024') ||
+          href.startsWith('https://maps.google.com/') ||
+          href.startsWith('https://www.google.com/maps/') ||
+          href.startsWith('https://goo.gl/maps')
+        ) {
+          isValid = true;
+        }
+
+        expect(
+          isValid,
+          `Route ${route} contains unauthorized or unresolvable href: "${href}"`
+        ).toBe(true);
+      }
+    }
+
+    expect(totalImagesChecked).toBeGreaterThan(0);
+    expect(totalOgImagesChecked).toBe(8);
+    expect(totalLinksChecked).toBeGreaterThan(0);
   });
 });

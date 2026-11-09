@@ -738,5 +738,70 @@ flowchart TD
 | **AC-W25-04** | True CSS Deduplication: The 7 interior `.astro` pages do not redeclare `.photo-slot-hero` or `.internal-links-list` in local `<style>` blocks. | `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts` |
 | **AC-W25-05** | Full Vitest suite 100% GREEN (all 6 test files), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
 
+---
+
+## 16. Sprint v3 Wave 2.6 Architecture: Package V3-P2.6 (Brand Assets in public/, Favicons, Interior Page Visual Imagery & Exhaustive Href/Asset Audit)
+
+### 16.1 Context & Sovereign Mandate
+- **Mission**: `V3-WAVE2.6-ASSETS-IMAGES-ICONS-AND-HREFS-AUDIT` per GM brief `.agents/ipc/106_gm_to_coreweb_v3_wave2_6_images_icons_hrefs.xml` and Sovereign mandate `.agents/ipc/105_morphy_to_gm_launch_v3_wave2_6_images_icons_and_hrefs.xml`.
+- **Baseline**: Commit `e44e426`, tag `v3-wave2.5-checkpoint`. Clean RED is measured against this baseline tag.
+- **Sovereign Directive**: *"las imagenes siguen sin verse, que active su pod para que iconos y todos los href estén bien"*.
+- **Root Cause Analysis**:
+  1. `index.astro` requested `/assets/brand/isotipo-line-light.svg` and `/assets/brand/mascota.svg`, but the SVG files existed only in `site/src/assets/brand/` and were never exposed to root `site/public/assets/brand/`.
+  2. No `<link rel="icon">` existed in `<head>`, and `/favicon.ico` returned 404.
+  3. The 7 interior pages rendered wireframe text placeholders (`<p class="photo-placeholder">Foto de ...</p>`) inside `.photo-slot-hero` and `.photo-slot-item` containers with zero rendered `<img>` elements.
+  4. `tienda-escalada-quito.md` referenced `/og/tienda-escalada-quito.jpg`, but only `/og/outdoor-store.jpg` existed in `site/public/og/`.
+
+### 16.2 Directive DIR-W2.6-01: Brand Assets in `public/` & OG Images
+- **Brand SVG Assets**:
+  - Copy all 4 canonical SVG brand assets from `site/src/assets/brand/` (`mascota.svg`, `isotipo-line-light.svg`, `isotipo-line.svg`, `isotipo-color.svg`) into `site/public/assets/brand/`.
+  - Guarantees that `/assets/brand/mascota.svg` and `/assets/brand/isotipo-line-light.svg` return HTTP 200 directly from static output `site/dist/assets/brand/`.
+  - Preserves exact markup in `index.astro` so existing regression specs (`SPEC-P5-V3-02`, `SPEC-P5-V3-05`) remain green.
+- **OG Image Resolution**:
+  - Copy `site/public/og/outdoor-store.jpg` to `site/public/og/tienda-escalada-quito.jpg`.
+  - Guarantees that 100% of `<meta property="og:image">` tags across all 8 routes resolve to valid images on disk.
+
+### 16.3 Directive DIR-W2.6-02: Favicon & Head Web Icons
+- Provide `site/public/favicon.svg` (copied from `isotipo-color.svg`) and a valid binary `site/public/favicon.ico`.
+- In `site/src/layouts/BaseLayout.astro` inside `<head>`, register both icons:
+  ```astro
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" />
+  ```
+
+### 16.4 Directive DIR-W2.6-03: Interior Page Visual Imagery
+- **Real Imagery in Photo Slots**:
+  - Replace `<p class="photo-placeholder">...</p>` across all 7 interior `.astro` pages (`cursos`, `planes`, `espacios`, `tienda-escalada-quito`, `danza-aerea`, `muro-movil`, `contacto`) with real rendered `<img>` elements.
+  - Utilize available project photography (`site/src/assets/img/climber.jpg`, `site/public/og/*.jpg`, or assets copied into `site/src/assets/img/`).
+  - Provide descriptive Spanish alt text matching `PHOTO_SLOTS` (`site/src/data/photo-slots.ts`), explicit width/height, `loading="lazy"`, and `decoding="async"`.
+  - Remove `aria-hidden="true"` from photo containers now that accessible images are present.
+- **Styling & Regression Guardrails in `site/src/styles/global.css`**:
+  - Style child images within `.photo-slot-hero`, `.photo-slot-item`, and `.product-stage-slot`:
+    `width: 100%; height: 100%; object-fit: cover; display: block; overflow: hidden;`
+  - Retain selector names `.photo-slot-hero` and `.photo-placeholder` in `global.css` to satisfy immutable test `SPEC-P5-V3-12`.
+  - Retain container classes `.photo-slot-hero.rock-shape` and `.rock-shape.photo-slot-item` on interior pages (`SPEC-P5-V3-13`).
+  - Do NOT redeclare `.photo-slot-hero` or `.internal-links-list` in interior local `<style>` blocks (`SPEC-P5-V3-16`).
+
+### 16.5 Directive DIR-W2.6-04: Automated Integrity Test Specifications
+- **SPEC-P5-V3-17 (Brand Assets, Favicons & Interior Visual Imagery)**:
+  - Assert existence and non-zero size of `site/public/assets/brand/{mascota,isotipo-line-light,isotipo-color}.svg`, `site/public/favicon.{svg,ico}`, and `site/public/og/tienda-escalada-quito.jpg`.
+  - Assert all 8 built routes include favicon `<link>` tags in `<head>`.
+  - Assert all 7 interior routes render real `<img>` elements in photo slots and zero `<p class="photo-placeholder">` elements.
+- **SPEC-P5-V3-18 (Exhaustive `<img src>`, `og:image`, and `<a href>` Integrity Across 8 Routes)**:
+  - Assert 100% of `<img src="...">` resolve to existing files in `site/dist/`.
+  - Assert 100% of `og:image` meta tags resolve to existing files in `site/dist/og/`.
+  - Assert 100% of `<a href="...">` resolve to canonical routes, valid in-page `#id` anchors, or approved external protocols (`wa.me`, `tel:`, `instagram`, `maps`, `yurakchalen.com`). Zero empty `href=""`, `href="#"`, `javascript:`, or `/outdoor-store`.
+
+### 16.6 Acceptance Criteria Matrix (Wave 2.6)
+
+| Criteria ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-W26-01** | Brand Assets in `public/`: SVGs exist in `site/public/assets/brand/`; `/assets/brand/mascota.svg` and `isotipo-line-light.svg` return HTTP 200; `/og/tienda-escalada-quito.jpg` exists on disk. | `site/public/assets/brand/`, `site/public/og/`, `site/tests/p5-pages.test.ts` |
+| **AC-W26-02** | Favicon & Head Icons: `favicon.svg` and `favicon.ico` present in `site/public/`; `<link rel="icon">` tags present in `<head>` across all 8 routes. | `site/src/layouts/BaseLayout.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W26-03** | Interior Visual Imagery: All 7 interior pages render real `<img>` elements in photo slots with non-empty Spanish alt text; zero `<p class="photo-placeholder">` in `dist/`. | `site/src/pages/*.astro`, `site/tests/p5-pages.test.ts` |
+| **AC-W26-04** | Exhaustive Link & Asset Audit: 100% of `<img src>`, `og:image`, and `<a href>` resolve to valid assets, routes, or protocols; 0 broken links, 0 broken images across all 8 routes. | `site/tests/p5-pages.test.ts` (`SPEC-P5-V3-18`) |
+| **AC-W26-05** | Full Vitest suite 100% GREEN (all 6 test files, 183/183 tests), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
+
+
 
 

@@ -1,19 +1,20 @@
-# Core Web Test Audit Report (Gate 2 — Sprint v3 Wave 2.5: Visual Polish — FAQ Badge & Pure White Canvas)
+# Core Web Test Audit Report (Gate 2 — Sprint v3 Wave 2.6: Brand Images, Favicons & Hrefs Integrity)
 
 ## Decision: PASS - ADVANCE TO EXECUTOR
 
 ## Executive Summary
-The Sprint v3 Wave 2.5 (`V3-WAVE2.5-VISUAL-POLISH-FAQ-AND-BG-CLEANUP`, package `V3-P2.5`) test modifications in `site/tests/p5-pages.test.ts` (23 tests: 2 failed clean RED, 21 passed) have passed the mandatory adversarial Gate 2 audit against `docs/core-web-architecture.md` (§15), `decisions.md` (DEC-20261106-W2.5-01, DEC-20261106-W2.5-02), `.agents/ipc/096_morphy_to_gm_launch_v3_wave2_5_visual_polish.xml`, `.agents/ipc/097_gm_to_coreweb_v3_wave2_5_visual_polish.xml`, `.agents/ipc/098_arch_core-web_to_test_writer_v3_w2_5.xml`, and `.agents/ipc/099_test_writer_to_test_auditor_gate2.xml`.
+The Sprint v3 Wave 2.6 (`V3-WAVE2.6-ASSETS-IMAGES-ICONS-AND-HREFS-AUDIT`, package `V3-P2.6`) test modifications in `site/tests/p5-pages.test.ts` (25 tests: 2 failed clean RED, 23 passed) have passed the mandatory adversarial Gate 2 audit against `docs/core-web-architecture.md` (§16), `decisions.md` (DEC-20261109-W2.6-01), `.agents/ipc/105_morphy_to_gm_launch_v3_wave2_6_images_icons_and_hrefs.xml`, `.agents/ipc/106_gm_to_coreweb_v3_wave2_6_images_icons_hrefs.xml`, `.agents/ipc/107_arch_core-web_to_test_writer_v3_w2_6.xml`, and `.agents/ipc/108_test_writer_to_test_auditor_gate2.xml`.
 
 - **Scoped Workspace & Boundary Integrity**: 100% compliant. In Phase 02-RED, only `site/tests/p5-pages.test.ts` was modified by Test-Writer (`chat-mvumnvin`). Production paths (`site/src/**`) remain completely untouched (0 lines changed). Sibling immutable test suites (`p0`, `p1`, `p2-p4`, `p3`, `p6`) are 100% untouched.
-- **Clean RED Telemetry**: `npm --prefix site test tests/p5-pages.test.ts` exited with code `1`. Total 23 tests in audited suite: 2 failed clean RED, 21 passed green.
-  - `SPEC-P5-V3-15` failed RED: `site/src/components/Faq.astro` currently lacks required CSS rules for marker suppression (`list-style: none`, `::-webkit-details-marker`) and the interactive orange `"+"` / `"\2212"` badge pseudo-elements.
-  - `SPEC-P5-V3-16` failed RED: `site/src/pages/index.astro` currently renders `<section class="home-faq bg-alt"` instead of `class="home-faq bg-white"`, `global.css` does not yet define `.bg-white`, `FactBlock.astro` still uses `var(--color-lilac)`, and interior pages still contain duplicated scoped layout CSS.
+- **Clean RED Telemetry**: `npm --prefix site test tests/p5-pages.test.ts` exited with code `1`. Total 25 tests in audited suite: 2 failed clean RED, 23 passed green.
+  - `SPEC-P5-V3-17` failed RED: `site/public/assets/brand/mascota.svg` does not yet exist on disk, favicons are missing from `<head>` across built routes, and interior pages still render `<p class="photo-placeholder">` elements instead of real `<img>` tags.
+  - `SPEC-P5-V3-18` failed RED: Local image `src="/assets/brand/isotipo-line-light.svg"` in route `/` does not yet resolve to an existing file in `site/dist/`.
 - **Settled Baseline Non-Regression**: `npm --prefix site test tests/p0-scaffold.test.ts tests/p1-data-contracts.test.ts tests/p2-p4-components-seo.test.ts tests/p3-copy-faq.test.ts tests/p6-qa-gates.test.ts` executed with exit code `0` (`158/158` tests passed across 5 test suites with zero regressions).
 - **TypeScript & Astro Diagnostics**: `cd site; npx tsc --noEmit` exited `0`; `npm --prefix site run check` (`astro check`) exited `0` (55 files checked: 0 errors, 0 warnings).
-- **Formal Ruling on Directive P1 (FAQ Orange Badge)**: The implementation of the signature wireframe `"+"` / `"\2212"` badge (`--color-orange`, charcoal border, bold font) on accordion summary questions in `Faq.astro` is **APPROVED AS AN ESSENTIAL BRAND UI RECOVERY** per Sovereign Directive `DIR-W2.5-01`.
-- **Formal Ruling on Directive P2 (Pure White Canvas & Landmine Avoidance)**: Purging full-bleed cement-like `#C0B6BB` / `--color-lilac` from section backgrounds across all routes, replacing it with pure white canvas (`--color-white`), and co-defining `.bg-white` and `.bg-alt` to `background-color: var(--color-white)` in `global.css` is **APPROVED AS A VALID SPEC-DRIVEN REFINEMENT (DIR-W2.5-02)**. It smartly neutralizes the gray slab aesthetic while safely honoring the immutable regression check in `p2-p4-components-seo.test.ts` line 1045.
-- **Adversarial & Mock Rigor**: Zero `vi.mock()` / `vi.spyOn()`, zero tautologies. The test suite enforces strict real-world AST/CSS and HTML regex inspection, disk-level directory scanning, and production build verification.
+- **Formal Ruling on Directives DIR-W2.6-01 & DIR-W2.6-02 (Brand Assets & Favicons)**: Mirroring brand SVGs to `public/assets/brand/`, providing `favicon.svg` and `favicon.ico` in `public/`, and declaring canonical favicon `<link>` tags in `<head>` is **APPROVED AS AN ESSENTIAL ASSET ARCHITECTURE REQUIREMENT** per Sovereign Mandate IPC 105.
+- **Formal Ruling on Directive DIR-W2.6-03 (Interior Visual Imagery)**: Replacing empty wireframe text placeholders (`<p class="photo-placeholder">`) with real rendered `<img>` elements containing descriptive Spanish alt text matching `photo-slots.ts` across all 7 interior pages is **APPROVED AS A MANDATORY VISUAL UPGRADE**.
+- **Formal Ruling on Directive DIR-W2.6-04 (Exhaustive Asset & Link Integrity)**: Enforcing 0 broken images, 0 broken og:images, and 0 broken links across all 8 routes provides airtight regression prevention.
+- **Adversarial & Mock Rigor**: Zero `vi.mock()` / `vi.spyOn()`, zero tautologies. The test suite enforces strict real-world disk existence, non-zero file sizes, exhaustive HTML parsing, and complete link validation.
 
 ---
 
@@ -36,17 +37,17 @@ Boundary check: **PASSED**. Scope discipline verified.
 1. **Target Suite Execution (Clean RED Confirmation)**:
    - **Command**: `npm --prefix site test tests/p5-pages.test.ts`
    - **Exit Code**: `1` (Clean RED)
-   - **Summary**: 23 total tests: 2 failed RED, 21 passed green.
+   - **Summary**: 25 total tests: 2 failed RED, 23 passed green.
    - **Failure Details**:
-     1. `tests/p5-pages.test.ts > SPEC-P5-V3-15: FAQ Orange "+"/"−" Badge Component Specification (DIR-W2.5-01, AC-W25-01)`:
+     1. `tests/p5-pages.test.ts > SPEC-P5-V3-17: Brand Assets, Favicons & Interior Visual Imagery Resolution (DIR-W2.6-04-A, AC-W26-01..03)`:
         ```text
-        AssertionError: expected '--- ...' to match /\.faq-question\b[\s\S]*?list-style:\s*none/i
-        Location: site/tests/p5-pages.test.ts:642:24
+        AssertionError: Required asset on disk must exist: C:\Users\yurak\Documents\Proyectos\La-Colonia\site\public\assets\brand\mascota.svg: expected false to be true
+        Location: site/tests/p5-pages.test.ts:748:86
         ```
-     2. `tests/p5-pages.test.ts > SPEC-P5-V3-16: Pure White Canvas & Eradication of Gray Cement Slabs (DIR-W2.5-02, AC-W25-02..04)`:
+     2. `tests/p5-pages.test.ts > SPEC-P5-V3-18: Exhaustive <img src>, og:image, and <a href> Integrity Across All 8 Built Routes (DIR-W2.6-04-B, AC-W26-04)`:
         ```text
-        AssertionError: expected '--- ...' to match /class=["'][^"']*home-faq\s+bg-white[^"']*["']/
-        Location: site/tests/p5-pages.test.ts:673:21
+        AssertionError: Local image src="/assets/brand/isotipo-line-light.svg" in route / must resolve to an existing file in dist: expected false to be true
+        Location: site/tests/p5-pages.test.ts:848:13
         ```
 
 2. **Settled Regression Suites Verification**:
@@ -65,48 +66,33 @@ Boundary check: **PASSED**. Scope discipline verified.
 
 ---
 
-## Specification Coverage Assessment (Section 15 Blueprint Checklist vs. Implemented Tests)
+## Specification Coverage Assessment (Section 16 Blueprint Checklist vs. Implemented Tests)
 
-| Spec ID | Requirement (`docs/core-web-architecture.md` §15 / IPC 096 / IPC 098) | Test Location | Status |
+| Spec ID | Requirement (`docs/core-web-architecture.md` §16 / IPC 105 / IPC 106) | Test Location | Status |
 |---|---|---|---|
-| `AC-W25-01` | FAQ Badge (`DIR-W2.5-01`): `Faq.astro` defines `list-style: none`, `::-webkit-details-marker { display: none }`, `.faq-question::after` with `content: "+"`, `background-color: var(--color-orange)`, `border: 2px solid var(--color-charcoal)`, `width: 2rem`, `height: 2rem`, open state `content: "\2212"` and `border-bottom: 3px solid var(--color-charcoal)`. | `site/tests/p5-pages.test.ts` lines 636–667 | **100% Covered** |
-| `AC-W25-02` | Home FAQ Pure White Canvas (`DIR-W2.5-02`): `index.astro` and `dist/index.html` render `<section class="home-faq bg-white"` and contain ZERO occurrences of `bg-alt`. | `site/tests/p5-pages.test.ts` lines 669–680 | **100% Covered** |
-| `AC-W25-03` | Zero Gray Cement Slabs Across All 8 Routes (`DIR-W2.5-02`): `global.css` defines `.bg-white` and `.bg-alt` with `background-color: var(--color-white)`; ZERO occurrences of `background-color:\s*var\(--color-lilac\)` or `background:\s*var\(--color-lilac\)` in styles, components, pages, or dist HTML. | `site/tests/p5-pages.test.ts` lines 682–715 | **100% Covered** |
-| `AC-W25-04` | True CSS Deduplication in Interior Pages: The 7 interior `.astro` pages do not redeclare `.photo-slot-hero` or `.internal-links-list` in local `<style>` blocks. | `site/tests/p5-pages.test.ts` lines 717–732 | **100% Covered** |
-| `AC-W25-05` | Full Vitest suite target: 181 total tests (179 green + 2 clean RED). | `site/tests/**` | **100% Covered** |
-
----
-
-## Formal Ruling on Architectural Refinements (Directives P1 & P2)
-
-### 1. Ruling on Directive P1 (FAQ Component Visual Polish)
-- **Context**: In Wave 2, accordion questions in `Faq.astro` lacked native marker suppression and the interactive signature `"+"` / `"\2212"` badge with orange fill specified in `wireframes/style.css` lines 668–725.
-- **Sovereign Directive**: Sovereign Yurak Chalen (IPC 096) mandated restoring the playful, punchy orange badge on all accordion questions.
-- **Auditor Verdict**: The assertions in `SPEC-P5-V3-15` rigorously verify CSS properties, pseudo-elements, dimensions, interactive focus/hover states, and accordion open states. **APPROVED**.
-
-### 2. Ruling on Directive P2 (Pure White Canvas & Eradication of Gray Cement Slabs)
-- **Context**: Full-bleed `#C0B6BB` (`--color-lilac`) on `.bg-alt` in `index.astro` created an unappealing cement-like aesthetic on staging.
-- **Sovereign Directive**: Sovereign Yurak Chalen (IPC 096) mandated Option A (Pure White Canvas), eliminating lilac as a section background across all routes.
-- **Regression Constraint**: `site/tests/p2-p4-components-seo.test.ts` line 1045 strictly asserts that `global.css` contains `.bg-alt`.
-- **Auditor Verdict**: Co-defining `.bg-white, .bg-alt { background-color: var(--color-white); color: var(--color-charcoal); }` satisfies both the visual mandate of pure white canvas and the immutable test suite constraint. The recursive scan across `src/styles`, `src/components`, and `src/pages` for `var(--color-lilac)` backgrounds provides airtight protection against visual regression. **APPROVED**.
+| `AC-W26-01` | Brand Assets in `public/`: SVGs exist in `site/public/assets/brand/`; `/assets/brand/mascota.svg` and `isotipo-line-light.svg` return HTTP 200; `/og/tienda-escalada-quito.jpg` exists on disk. | `site/tests/p5-pages.test.ts` lines 735–749 | **100% Covered** |
+| `AC-W26-02` | Favicon & Head Icons: `favicon.svg` and `favicon.ico` present in `site/public/`; `<link rel="icon">` tags present in `<head>` across all 8 routes. | `site/tests/p5-pages.test.ts` lines 751–772 | **100% Covered** |
+| `AC-W26-03` | Interior Visual Imagery: All 7 interior pages render real `<img>` elements in photo slots with non-empty Spanish alt text; zero `<p class="photo-placeholder">` in `dist/`. | `site/tests/p5-pages.test.ts` lines 774–812 | **100% Covered** |
+| `AC-W26-04` | Exhaustive Link & Asset Audit: 100% of `<img src>`, `og:image`, and `<a href>` resolve to valid assets, routes, or protocols; 0 broken links, 0 broken images across all 8 routes. | `site/tests/p5-pages.test.ts` lines 815–936 | **100% Covered** |
+| `AC-W26-05` | Full Vitest suite target: 183 total tests (181 green + 2 clean RED). | `site/tests/**` | **100% Covered** |
 
 ---
 
 ## Phase 03-GREEN Execution Guidelines for Executor (`chat-mvurkekv`)
 1. **Allowed Files for Modification**:
-   - `site/src/components/Faq.astro`: Implement `DIR-W2.5-01` (`list-style: none`, `::-webkit-details-marker { display: none }`, `.faq-question::after` with `+`, `var(--color-orange)`, charcoal border, `2rem` box, open state `\2212`, `border-bottom: 3px solid var(--color-charcoal)`, `:focus-visible`, `:hover`).
-   - `site/src/styles/global.css`: Add `.bg-white` and co-define `.bg-white, .bg-alt { background-color: var(--color-white); color: var(--color-charcoal); }`. In `.internal-links-list li`, change background to `var(--color-white)`.
-   - `site/src/pages/index.astro`: Change `<section class="home-faq bg-alt"` to `<section class="home-faq bg-white"`. Ensure ZERO occurrences of `bg-alt` in `index.astro`.
-   - `site/src/components/FactBlock.astro`: Change `background-color: var(--color-lilac)` to `background-color: var(--color-white)`.
-   - `site/src/pages/espacios.astro`: In `.photo-slot-item`, change background to `var(--color-white)`.
-   - `site/src/pages/cursos.astro`, `planes.astro`, `espacios.astro`, `tienda-escalada-quito.astro`, `danza-aerea.astro`, `muro-movil.astro`, `contacto.astro`: Clean up local `<style>` blocks by removing duplicated declarations of `.photo-slot-hero` and `.internal-links-list`.
+   - `site/public/assets/brand/*`: Copy `mascota.svg`, `isotipo-line-light.svg`, `isotipo-line.svg`, `isotipo-color.svg` from `site/src/assets/brand/`.
+   - `site/public/og/tienda-escalada-quito.jpg`: Copy from `site/public/og/outdoor-store.jpg`.
+   - `site/public/favicon.svg` & `site/public/favicon.ico`: Provide valid SVG and binary ICO favicons.
+   - `site/src/layouts/BaseLayout.astro`: Add `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` and `<link rel="icon" href="/favicon.ico" />` in `<head>`.
+   - `site/src/styles/global.css`: Ensure child `img` inside `.photo-slot-hero`, `.photo-slot-item`, `.product-stage-slot` have `width: 100%; height: 100%; object-fit: cover; display: block;`. (DO NOT remove `.photo-placeholder` or `.photo-slot-hero` selector names from global.css).
+   - `site/src/pages/{cursos,planes,espacios,tienda-escalada-quito,danza-aerea,muro-movil,contacto}.astro`: Replace `<p class="photo-placeholder">` with real rendered `<img>` elements with non-empty alt text. Remove unused local `.photo-placeholder` rules.
 2. **Forbidden Files**:
    - `site/src/data/**` (STRICTLY READ-ONLY).
    - `site/src/lib/**`, `site/src/content/**` (STRICTLY READ-ONLY).
    - `site/src/styles/tokens.css` (STRICTLY READ-ONLY).
    - `site/tests/**` (ABSOLUTELY FORBIDDEN FOR EXECUTOR TO MODIFY ANY TEST FILE).
 3. **Target Telemetry for Gate 3**:
-   - All 181 Vitest tests across 6 suites must be 100% GREEN.
+   - All 183 Vitest tests across 6 suites must be 100% GREEN.
    - `npx astro check` must yield 0 errors, 0 warnings.
    - `npm run build` must succeed with exit code 0.
 
