@@ -1065,4 +1065,205 @@ describe('Sprint v3 Wave 2.7: Staging No-Index & Zero-Cache Governance Suite', (
       'Production _headers must retain immutable cache for /_astro/*'
     ).toContain('Cache-Control: public, max-age=31536000, immutable');
   });
+
+  it('SPEC-P5-V3-21: Curated Real WebP Photography & Canonical Manifest Alt Integrity (DIR-W2.8-01, DIR-W2.8-02, AC-W28-01..03)', () => {
+    interface CuratedSlotSpec {
+      route: RoutePath;
+      distFile: string;
+      webp: string;
+      alt: string;
+    }
+
+    const curatedSlots: CuratedSlotSpec[] = [
+      {
+        route: '/cursos',
+        distFile: 'cursos/index.html',
+        webp: 'la-colonia-muro-interior-ninos-clase.webp',
+        alt: 'Niños escalando en muro interior de La Colonia en Quito',
+      },
+      {
+        route: '/planes',
+        distFile: 'planes/index.html',
+        webp: 'la-colonia-muro-exterior-quito-2.webp',
+        alt: 'Escaladores en muro exterior de La Colonia en Quito, Ecuador',
+      },
+      {
+        route: '/espacios',
+        distFile: 'espacios/index.html',
+        webp: 'la-colonia-muro-interior-escalada-boulder.webp',
+        alt: 'Escalada en muro interior del gimnasio La Colonia en Quito',
+      },
+      {
+        route: '/espacios',
+        distFile: 'espacios/index.html',
+        webp: 'la-colonia-muro-exterior-quito.webp',
+        alt: 'Escalador en muro exterior de La Colonia en Quito, Ecuador',
+      },
+      {
+        route: '/espacios',
+        distFile: 'espacios/index.html',
+        webp: 'la-colonia-comunidad-grupal-escalada-quito.webp',
+        alt: 'Grupo en La Colonia, Quito, con equipo de escalada en sala interior',
+      },
+      {
+        route: '/tienda-escalada-quito',
+        distFile: 'tienda-escalada-quito/index.html',
+        webp: 'la-colonia-muro-interior-escalada-quetzal-2.webp',
+        alt: 'Equipos de escalada en La Colonia, Quito, para entrenamiento interior',
+      },
+      {
+        route: '/tienda-escalada-quito',
+        distFile: 'tienda-escalada-quito/index.html',
+        webp: 'la-colonia-muro-interior-escalada-quetzal-3.webp',
+        alt: 'Equipos de escalada en La Colonia, Quito, para entrenamiento interior',
+      },
+      {
+        route: '/danza-aerea',
+        distFile: 'danza-aerea/index.html',
+        webp: 'la-colonia-danza-aerea-telas-interior.webp',
+        alt: 'Danza aérea en telas en La Colonia, Quito, dentro del gimnasio',
+      },
+      {
+        route: '/muro-movil',
+        distFile: 'muro-movil/index.html',
+        webp: 'la-colonia-muro-movil-evento-quito.webp',
+        alt: 'La Colonia en Quito con muro móvil para eventos al aire libre',
+      },
+      {
+        route: '/contacto',
+        distFile: 'contacto/index.html',
+        webp: 'la-colonia-muro-exterior-quito-5.webp',
+        alt: 'Muro exterior de La Colonia en Quito con escalador y equipo de mantenimiento',
+      },
+    ];
+
+    // 1. Cross-Verification Against Canonical img/manifest.json (AC-W28-02)
+    const manifestPath = resolve(siteRoot, '../img/manifest.json');
+    expect(existsSync(manifestPath), 'Canonical manifest img/manifest.json must exist').toBe(true);
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8')) as Array<{
+      webp: string;
+      alt: string;
+    }>;
+    const manifestByWebp = new Map(manifest.map((entry) => [entry.webp, entry.alt]));
+
+    for (const slot of curatedSlots) {
+      expect(
+        manifestByWebp.has(slot.webp),
+        `Curated image ${slot.webp} must exist in canonical img/manifest.json`
+      ).toBe(true);
+      expect(
+        manifestByWebp.get(slot.webp),
+        `Curated alt for ${slot.webp} must match img/manifest.json byte-for-byte`
+      ).toBe(slot.alt);
+    }
+
+    // 2. Selective Curated WebP Assets on Disk (AC-W28-01)
+    const publicImgDir = resolve(siteRoot, 'public/assets/img');
+    const distImgDir = resolve(distDir, 'assets/img');
+    expect(existsSync(publicImgDir), 'site/public/assets/img directory must exist').toBe(true);
+
+    for (const { webp } of curatedSlots) {
+      const publicPath = resolve(publicImgDir, webp);
+      const distPath = resolve(distImgDir, webp);
+
+      expect(existsSync(publicPath), `Curated WebP must exist in public/assets/img: ${webp}`).toBe(true);
+      expect(statSync(publicPath).size, `Curated WebP in public/assets/img must have size > 0: ${webp}`).toBeGreaterThan(0);
+
+      expect(existsSync(distPath), `Curated WebP must exist in dist/assets/img: ${webp}`).toBe(true);
+      expect(statSync(distPath).size, `Curated WebP in dist/assets/img must have size > 0: ${webp}`).toBeGreaterThan(0);
+    }
+
+    // Prevent bloat: ONLY the 10 curated .webp files in site/public/assets/img/ (not all 49)
+    const publicWebpFiles = readdirSync(publicImgDir).filter(
+      (f) => typeof f === 'string' && f.endsWith('.webp')
+    );
+    expect(
+      publicWebpFiles.length,
+      `site/public/assets/img must contain ONLY the 10 curated .webp files (found ${publicWebpFiles.length})`
+    ).toBe(10);
+
+    // 3. Interior Route HTML, Exact SEO Alt & Zero Generic Fallbacks (AC-W28-02, AC-W28-03)
+    const slotsByDistFile = new Map<string, CuratedSlotSpec[]>();
+    for (const slot of curatedSlots) {
+      const list = slotsByDistFile.get(slot.distFile) ?? [];
+      list.push(slot);
+      slotsByDistFile.set(slot.distFile, list);
+    }
+
+    const containerRegex =
+      /<(?:div|figure|aside)\b[^>]*?class=["'][^"']*(?:photo-slot-hero|photo-slot-item|product-stage-slot)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|figure|aside)>/gi;
+
+    for (const [distFile, expectedSlots] of slotsByDistFile.entries()) {
+      const htmlPath = resolve(distDir, distFile);
+      expect(existsSync(htmlPath), `Built HTML for ${distFile} must exist`).toBe(true);
+      const html = readFileSync(htmlPath, 'utf-8');
+
+      const containers = [...html.matchAll(containerRegex)];
+      expect(
+        containers.length,
+        `Route ${distFile} must render ${expectedSlots.length} photo slot container(s)`
+      ).toBeGreaterThanOrEqual(expectedSlots.length);
+
+      const containerImgTags: string[] = [];
+      for (const containerMatch of containers) {
+        const innerImgs = [...containerMatch[0].matchAll(/<img\b[^>]*?>/gi)].map((m) => m[0]);
+        expect(
+          innerImgs.length,
+          `Photo slot container in ${distFile} must contain an <img> element:\n${containerMatch[0]}`
+        ).toBeGreaterThan(0);
+        containerImgTags.push(...innerImgs);
+      }
+
+      // 4. Zero Generic Placeholder Fallbacks inside interior photo slot containers (AC-W28-03)
+      for (const imgTag of containerImgTags) {
+        const srcMatch = imgTag.match(/\bsrc=["']([^"']+)["']/i);
+        const src = srcMatch ? srcMatch[1] : '';
+        expect(src, `Photo slot <img> in ${distFile} must NOT reference climber.jpg`).not.toContain('climber.jpg');
+        expect(src, `Photo slot <img> in ${distFile} must NOT reference muro-externo.png`).not.toContain('muro-externo.png');
+        expect(src, `Photo slot <img> in ${distFile} must NOT fall back to /og/*.jpg`).not.toMatch(/\/og\/[^"']+\.jpg/i);
+      }
+
+      // Assert every assigned curated (src, alt) is rendered with required performance attributes
+      for (const slot of expectedSlots) {
+        const expectedSrc = `/assets/img/${slot.webp}`;
+        const matchingImg = containerImgTags.find((tag) => {
+          const srcMatch = tag.match(/\bsrc=["']([^"']+)["']/i);
+          return srcMatch !== null && srcMatch[1] === expectedSrc;
+        });
+
+        expect(
+          matchingImg,
+          `Route ${slot.route} (${distFile}) must render curated <img src="${expectedSrc}"> inside a photo slot container`
+        ).toBeTruthy();
+
+        if (matchingImg) {
+          const altMatch = matchingImg.match(/\balt=["']([^"']*)["']/i);
+          expect(
+            altMatch ? altMatch[1] : null,
+            `Route ${slot.route} image ${slot.webp} must have exact canonical SEO alt from img/manifest.json`
+          ).toBe(slot.alt);
+
+          expect(
+            matchingImg,
+            `Route ${slot.route} image ${slot.webp} must include loading="lazy"`
+          ).toMatch(/\bloading=["']lazy["']/i);
+
+          expect(
+            matchingImg,
+            `Route ${slot.route} image ${slot.webp} must include decoding="async"`
+          ).toMatch(/\bdecoding=["']async["']/i);
+
+          expect(
+            matchingImg,
+            `Route ${slot.route} image ${slot.webp} must include explicit numeric width attribute`
+          ).toMatch(/\bwidth=["']\d+["']/i);
+
+          expect(
+            matchingImg,
+            `Route ${slot.route} image ${slot.webp} must include explicit numeric height attribute`
+          ).toMatch(/\bheight=["']\d+["']/i);
+        }
+      }
+    }
+  });
 });

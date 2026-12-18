@@ -884,6 +884,61 @@ flowchart TD
 | **AC-STG-04** | Package Wiring: `"preview:staging": "node scripts/staging-server.mjs"` added to `site/package.json`; all standard scripts preserved. | `site/package.json` |
 | **AC-STG-05** | Regression Immunity: Full Vitest suite 100% GREEN (185/185 tests across 6 files), `npx astro check` 0 errors, `npm run build` exits 0. | `vitest run`, `astro check`, `astro build` |
 
+---
+
+## 18. Real WebP Photography Curation & Canonical SEO Alt Architecture (Sprint v3 Wave 2.8 / Package V3-P2.8)
+
+### 18.1 Context & Sovereign Mandate
+- **Mission**: `V3-WAVE2.8-REAL-PHOTOGRAPHY-CURATION-AND-SEO-ALT` per GM brief `.agents/ipc/124_gm_to_coreweb_v3_wave2_8_real_photography_curation.xml`.
+- **Baseline**: `v3-wave2.7-staging-governance` (commit `0f28d8d`).
+- **Sovereign Directive**: Yurak Chalen provided a curated library of 49 optimized WebP photographs and a canonical SEO alt manifest (`img/manifest.json`):
+  > *"En la carpeta img vas a tener muchas imagenes nuevas. y un manifesto con alt para seo. La idea es poner las imagenes donde mejor correspondan. No hace falta ocupar todas simplemente son las opciones que tenemos"*
+- **Architectural Principles**:
+  - **Selective Asset Curation**: Copy **ONLY the 10 curated `.webp` files** from root `img/` into `site/public/assets/img/`. Do NOT copy all 49 candidate files into `site/public/`, preventing bundle/deployment bloat.
+  - **Home Hero Immunity**: Keep `site/src/pages/index.astro` and `site/src/assets/img/climber.jpg` 100% untouched (`SPEC-P5-V3-01` asserts optimized `climber.*.webp` on `/`).
+  - **Canonical SEO Alt Fidelity**: Every interior `<img>` MUST carry the exact Spanish SEO `alt` string from `img/manifest.json` (verified zero banned vocabulary violations under `AC-02` / `SPEC-P5-V3-10` / `SPEC-P6-01`).
+  - **Production & Staging Invariants**: Zero changes to `site/src/data/**`, `site/src/lib/**`, `site/src/content/**`, `site/src/styles/tokens.css`, `site/public/robots.txt`, `site/public/_headers`, or `site/public/og/*.jpg` (OG meta images remain valid and intact).
+
+### 18.2 Curated 10-Photo Mapping Matrix (`DIR-W2.8-01` & `DIR-W2.8-02`)
+
+| Route | Source File | Photo Container | Curated WebP (`site/public/assets/img/...`) | Exact Canonical SEO `alt` (`img/manifest.json`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `/cursos` | `site/src/pages/cursos.astro` | `.photo-slot-hero` | `la-colonia-muro-interior-ninos-clase.webp` | `Niños escalando en muro interior de La Colonia en Quito` |
+| `/planes` | `site/src/pages/planes.astro` | `.photo-slot-hero` | `la-colonia-muro-exterior-quito-2.webp` | `Escaladores en muro exterior de La Colonia en Quito, Ecuador` |
+| `/espacios` | `site/src/pages/espacios.astro` | `.photo-slot-item` (1: Boulder) | `la-colonia-muro-interior-escalada-boulder.webp` | `Escalada en muro interior del gimnasio La Colonia en Quito` |
+| `/espacios` | `site/src/pages/espacios.astro` | `.photo-slot-item` (2: Entrenamiento) | `la-colonia-muro-exterior-quito.webp` | `Escalador en muro exterior de La Colonia en Quito, Ecuador` |
+| `/espacios` | `site/src/pages/espacios.astro` | `.photo-slot-item` (3: Comunidad) | `la-colonia-comunidad-grupal-escalada-quito.webp` | `Grupo en La Colonia, Quito, con equipo de escalada en sala interior` |
+| `/tienda-escalada-quito` | `site/src/pages/tienda-escalada-quito.astro` | `.photo-slot-hero` | `la-colonia-muro-interior-escalada-quetzal-2.webp` | `Equipos de escalada en La Colonia, Quito, para entrenamiento interior` |
+| `/tienda-escalada-quito` | `site/src/pages/tienda-escalada-quito.astro` | `.product-stage-slot` | `la-colonia-muro-interior-escalada-quetzal-3.webp` | `Equipos de escalada en La Colonia, Quito, para entrenamiento interior` |
+| `/danza-aerea` | `site/src/pages/danza-aerea.astro` | `.photo-slot-hero` | `la-colonia-danza-aerea-telas-interior.webp` | `Danza aérea en telas en La Colonia, Quito, dentro del gimnasio` |
+| `/muro-movil` | `site/src/pages/muro-movil.astro` | `.photo-slot-hero` | `la-colonia-muro-movil-evento-quito.webp` | `La Colonia en Quito con muro móvil para eventos al aire libre` |
+| `/contacto` | `site/src/pages/contacto.astro` | `.photo-slot-hero` | `la-colonia-muro-exterior-quito-5.webp` | `Muro exterior de La Colonia en Quito con escalador y equipo de mantenimiento` |
+
+### 18.3 Directive Implementation Constraints
+1. **Asset Deployment (`DIR-W2.8-01`)**:
+   - Copy ONLY the 10 curated `.webp` files listed in §18.2 from `img/<filename>` to `site/public/assets/img/<filename>`.
+   - Unused legacy placeholders (`site/public/assets/img/climber.jpg`, `site/public/assets/img/muro-externo.png`) may be kept or removed ONLY if zero tests or pages reference them (`SPEC-P5-V3-17` and `SPEC-P5-V3-18` must remain 100% GREEN).
+2. **Interior Page Markup (`DIR-W2.8-02`)**:
+   - Replace `src` and `alt` inside `.photo-slot-hero`, `.photo-slot-item`, and `.product-stage-slot` across the 7 interior `.astro` pages with `/assets/img/<curated-webp>` and exact manifest `alt`.
+   - Retain `loading="lazy"`, `decoding="async"`, explicit positive `width` and `height` attributes on every interior `<img>`.
+   - Preserve all layout container classes (`.photo-slot-hero.rock-shape`, `.rock-shape.photo-slot-item`, `.product-stage-slot`) and do NOT redeclare `.photo-slot-hero` or `.internal-links-list` in local `<style>` blocks (`SPEC-P5-V3-16`).
+3. **Automated Test Specification (`DIR-W2.8-03` — `SPEC-P5-V3-21`)**:
+   - Added exclusively in `site/tests/p5-pages.test.ts`.
+   - Asserts all 10 curated `.webp` files exist in both `site/public/assets/img/` and `site/dist/assets/img/` with `size > 0`, and that `site/public/assets/img/` contains exactly 10 `.webp` files (not all 49).
+   - Asserts each of the 7 built interior HTML routes in `site/dist/` renders its assigned curated `/assets/img/<webp>` `<img>` tag(s) with exact canonical SEO `alt` from `img/manifest.json` plus `loading="lazy"`, `decoding="async"`, `width`, and `height`.
+   - Asserts none of the 7 interior photo slot containers fall back to generic `climber.jpg`, `muro-externo.png`, or `/og/*.jpg` placeholder images.
+
+### 18.4 Acceptance Criteria Matrix (Wave 2.8)
+
+| Criteria ID | Specification | Verification Target |
+| :--- | :--- | :--- |
+| **AC-W28-01** | Selective Curation: Exactly 10 curated `.webp` files copied to `site/public/assets/img/` and built into `site/dist/assets/img/` with `size > 0` (not all 49). | `site/public/assets/img/`, `SPEC-P5-V3-21` |
+| **AC-W28-02** | Exact Manifest SEO Alt & WebP Wiring: All 7 interior pages render their assigned `/assets/img/*.webp` with exact `alt` from `img/manifest.json`, `loading="lazy"`, `decoding="async"`, `width`, and `height`. | `site/src/pages/*.astro`, `SPEC-P5-V3-21` |
+| **AC-W28-03** | Zero Generic Fallbacks in Photo Slots: None of the 7 interior photo slot containers render `climber.jpg`, `muro-externo.png`, or `/og/*.jpg`. | `site/dist/**/index.html`, `SPEC-P5-V3-21` |
+| **AC-W28-04** | Boundary & Home Immunity: `index.astro`, `site/src/data/**`, `site/src/lib/**`, `site/src/content/**`, `site/src/styles/tokens.css`, `site/public/robots.txt`, and `site/public/_headers` remain 100% untouched. | `git diff v3-wave2.7-staging-governance` |
+| **AC-W28-05** | Regression Immunity: Full Vitest suite 100% GREEN (`186/186` tests across 6 files), `npx astro check` 0 errors, `npm run build` exits 0, `OD-16` enforced (no production deploy). | `vitest run`, `astro check`, `astro build` |
+
+
 
 
 
